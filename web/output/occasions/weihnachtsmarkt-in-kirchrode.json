@@ -12,22 +12,12 @@
     "location": "Jakobikirche (Gemeindehaus)",
     "description": "Weihnachtsmarkt in Kirchrode at Jakobikirche (Gemeindehaus). See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-in-Kirchrode",
-    "status": "happening_now",
+    "status": "final_weekend",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/weihnachtsmarkt-in-kirchrode.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-11-27",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-28",
-        "startTime": "15:00",
-        "endTime": "22:00"
-      },
       {
         "date": "2026-11-29",
         "startTime": "11:00",
