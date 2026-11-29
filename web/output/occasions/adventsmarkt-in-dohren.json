@@ -12,17 +12,12 @@
     "location": "Fiedelerplatz",
     "description": "Adventsmarkt in Döhren at Fiedelerplatz. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-in-Döhren",
-    "status": "upcoming",
+    "status": "happening_now",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/adventsmarkt-in-dohren.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-11-28",
-        "startTime": "14:00",
-        "endTime": "20:00"
-      },
       {
         "date": "2026-11-29",
         "startTime": "12:00",
