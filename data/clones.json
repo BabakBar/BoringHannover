@@ -592,5 +592,11 @@
     "timestamp": "2026-11-27T00:00:00Z",
     "count": 95,
     "uniques": 30
+  },
+  {
+    "date": "2026-11-28",
+    "timestamp": "2026-11-28T00:00:00Z",
+    "count": 31,
+    "uniques": 15
   }
 ]

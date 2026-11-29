@@ -4814,19 +4814,19 @@
         {
           "path": "/BabakBar/BoringHannover/pulls",
           "title": "/pulls",
-          "count": 22,
+          "count": 21,
           "uniques": 1
         },
         {
           "path": "/BabakBar/BoringHannover",
           "title": "Overview",
-          "count": 20,
+          "count": 15,
           "uniques": 1
         },
         {
           "path": "/BabakBar/BoringHannover/issues",
           "title": "/issues",
-          "count": 15,
+          "count": 7,
           "uniques": 1
         },
         {
@@ -4878,7 +4878,7 @@
     {
       "path": "/BabakBar/BoringHannover/pulls",
       "title": "/pulls",
-      "latest_count": 22,
+      "latest_count": 21,
       "latest_uniques": 1,
       "max_count": 27,
       "max_uniques": 1,
@@ -4888,7 +4888,7 @@
     {
       "path": "/BabakBar/BoringHannover",
       "title": "Overview",
-      "latest_count": 20,
+      "latest_count": 15,
       "latest_uniques": 1,
       "max_count": 23,
       "max_uniques": 2,
@@ -4898,7 +4898,7 @@
     {
       "path": "/BabakBar/BoringHannover/issues",
       "title": "/issues",
-      "latest_count": 15,
+      "latest_count": 7,
       "latest_uniques": 1,
       "max_count": 15,
       "max_uniques": 1,

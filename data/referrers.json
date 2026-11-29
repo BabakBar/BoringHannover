@@ -839,7 +839,7 @@
       "referrers": [
         {
           "referrer": "github.com",
-          "count": 6,
+          "count": 4,
           "uniques": 1
         }
       ]
@@ -848,7 +848,7 @@
   "all_time": [
     {
       "referrer": "github.com",
-      "latest_count": 6,
+      "latest_count": 4,
       "latest_uniques": 1,
       "max_count": 6,
       "max_uniques": 4,
