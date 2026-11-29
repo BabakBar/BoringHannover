@@ -19,16 +19,6 @@
     "preview": [],
     "occurrences": [
       {
-        "date": "2026-11-27",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-11-28",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
         "date": "2026-11-29",
         "startTime": "11:00",
         "endTime": "21:00"
@@ -165,6 +155,16 @@
       },
       {
         "date": "2026-12-27",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2026-12-28",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2026-12-29",
         "startTime": "11:00",
         "endTime": "21:00"
       }
