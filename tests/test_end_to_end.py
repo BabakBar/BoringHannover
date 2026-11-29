@@ -388,15 +388,31 @@ def test_christmas_facts_survive_carry_forward_and_reach_the_detail_sheet(
         for item in json.loads((root / "web_events.json").read_text())["occasions"]
     } == {item["slug"]: item for item in original["occasions"]}
     dist = tmp_path / "dist"
+    # Render the captured season at the same Berlin instant as scrape and export.
+    clock = tmp_path / "clock.mjs"
+    clock.write_text(
+        'import { setSystemTime } from "bun:test";\n'
+        f"setSystemTime(new Date({json.dumps(now.isoformat())}));\n",
+        encoding="utf-8",
+    )
     env = {
         key: value
         for key, value in os.environ.items()
         if not key.startswith(("WEB_DATA_", "PUBLIC_UMAMI_"))
     }
     build = subprocess.run(
-        [BUN, str(ASTRO), "build", "--root", str(WEB), "--outDir", str(dist)],
+        [
+            BUN,
+            "--preload",
+            str(clock),
+            str(ASTRO),
+            "build",
+            "--root",
+            str(WEB),
+            "--outDir",
+            str(dist),
+        ],
         cwd=tmp_path,
-        # Captured source dates deliberately stay fixed, even after this season.
         env={
             **env,
             "WEB_DATA_ROOT": str(root),
