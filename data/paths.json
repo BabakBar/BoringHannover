@@ -4880,25 +4880,25 @@
         {
           "path": "/BabakBar/BoringHannover/pulls",
           "title": "/pulls",
-          "count": 21,
+          "count": 18,
           "uniques": 1
         },
         {
           "path": "/BabakBar/BoringHannover",
           "title": "Overview",
-          "count": 15,
+          "count": 14,
           "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/actions/workflows/deploy.yml",
+          "title": "/actions/workflows/deploy.yml",
+          "count": 6,
+          "uniques": 3
         },
         {
           "path": "/BabakBar/BoringHannover/issues",
           "title": "/issues",
-          "count": 7,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pull/104",
-          "title": "/pull/104",
-          "count": 3,
+          "count": 6,
           "uniques": 1
         },
         {
@@ -4908,15 +4908,15 @@
           "uniques": 1
         },
         {
-          "path": "/BabakBar/BoringHannover/pull/105",
-          "title": "/pull/105",
+          "path": "/BabakBar/BoringHannover/pull/109",
+          "title": "/pull/109",
           "count": 2,
           "uniques": 1
         },
         {
-          "path": "/BabakBar/BoringHannover/pull/109",
-          "title": "/pull/109",
-          "count": 2,
+          "path": "/BabakBar/BoringHannover/actions/runs/46322090860",
+          "title": "/actions/runs/46322090860",
+          "count": 1,
           "uniques": 1
         },
         {
@@ -4944,7 +4944,7 @@
     {
       "path": "/BabakBar/BoringHannover/pulls",
       "title": "/pulls",
-      "latest_count": 21,
+      "latest_count": 18,
       "latest_uniques": 1,
       "max_count": 27,
       "max_uniques": 1,
@@ -4954,7 +4954,7 @@
     {
       "path": "/BabakBar/BoringHannover",
       "title": "Overview",
-      "latest_count": 15,
+      "latest_count": 14,
       "latest_uniques": 1,
       "max_count": 23,
       "max_uniques": 2,
@@ -4964,7 +4964,7 @@
     {
       "path": "/BabakBar/BoringHannover/issues",
       "title": "/issues",
-      "latest_count": 7,
+      "latest_count": 6,
       "latest_uniques": 1,
       "max_count": 15,
       "max_uniques": 1,
@@ -4980,6 +4980,16 @@
       "max_uniques": 1,
       "first_seen": "2026-11-07",
       "last_seen": "2026-11-21"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/actions/workflows/deploy.yml",
+      "title": "/actions/workflows/deploy.yml",
+      "latest_count": 6,
+      "latest_uniques": 3,
+      "max_count": 6,
+      "max_uniques": 3,
+      "first_seen": "2026-11-30",
+      "last_seen": "2026-11-30"
     },
     {
       "path": "/BabakBar/BoringHannover/blob/master/README.md",
@@ -5299,6 +5309,16 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-11-25",
+      "last_seen": "2026-11-30"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/actions/runs/46322090860",
+      "title": "/actions/runs/46322090860",
+      "latest_count": 1,
+      "latest_uniques": 1,
+      "max_count": 1,
+      "max_uniques": 1,
+      "first_seen": "2026-11-30",
       "last_seen": "2026-11-30"
     }
   ]

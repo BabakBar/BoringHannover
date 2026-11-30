@@ -2,17 +2,17 @@
 
 > Long-term historical archive preserving full repository traffic beyond GitHub's default 14-day retention window.
 
-**Last Synced:** `2026-11-30T03:09:15.894720+00:00`  
-**Archive Range:** `2026-08-21` to `2026-11-28` (`100` days recorded)
+**Last Synced:** `2026-11-30T15:06:44.174674+00:00`  
+**Archive Range:** `2026-08-21` to `2026-11-29` (`101` days recorded)
 
 ## 🚀 High-Level KPI Summary
 
 | Metric | All-Time Total | Last 14 Days | Last 7 Days |
 | :--- | :---: | :---: | :---: |
-| **Page Views** | **212** | 56 | 0 |
-| **Unique Visitors (summed daily)** | **57** | 3 | 0 |
-| **Git Clones** | **5,762** | 1,334 | 427 |
-| **Unique Cloners (summed daily)** | **1,989** | 378 | 145 |
+| **Page Views** | **219** | 63 | 7 |
+| **Unique Visitors (summed daily)** | **60** | 6 | 3 |
+| **Git Clones** | **5,899** | 1,471 | 564 |
+| **Unique Cloners (summed daily)** | **2,041** | 430 | 197 |
 | **Stargazers** | **5** | — | — |
 | **Forks** | **1** | — | — |
 
@@ -25,6 +25,7 @@
 
 | Date | Views | Unique Visitors |
 | :--- | :---: | :---: |
+| 2026-11-29 | 7 | 3 |
 | 2026-11-28 | 0 | 0 |
 | 2026-11-27 | 0 | 0 |
 | 2026-11-26 | 0 | 0 |
@@ -42,6 +43,7 @@
 
 | Date | Clones | Unique Cloners |
 | :--- | :---: | :---: |
+| 2026-11-29 | 137 | 52 |
 | 2026-11-28 | 31 | 15 |
 | 2026-11-27 | 95 | 30 |
 | 2026-11-26 | 23 | 6 |
@@ -65,10 +67,11 @@
 
 | Path | Title | Last Recorded | Last Uniques | Peak Count | First Seen |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| `/BabakBar/BoringHannover/pulls` | /pulls | 21 | 1 | 27 | 2026-09-18 |
-| `/BabakBar/BoringHannover` | Overview | 15 | 1 | 23 | 2026-09-04 |
-| `/BabakBar/BoringHannover/issues` | /issues | 7 | 1 | 15 | 2026-10-16 |
+| `/BabakBar/BoringHannover/pulls` | /pulls | 18 | 1 | 27 | 2026-09-18 |
+| `/BabakBar/BoringHannover` | Overview | 14 | 1 | 23 | 2026-09-04 |
+| `/BabakBar/BoringHannover/issues` | /issues | 6 | 1 | 15 | 2026-10-16 |
 | `/BabakBar/BoringHannover/pull/92` | /pull/92 | 6 | 1 | 6 | 2026-11-07 |
+| `/BabakBar/BoringHannover/actions/workflows/deploy.yml` | /actions/workflows/deploy.yml | 6 | 3 | 6 | 2026-11-30 |
 | `/BabakBar/BoringHannover/blob/master/README.md` | /blob/master/README.md | 1 | 1 | 3 | 2026-09-04 |
 | `/BabakBar/BoringHannover/pull/93` | /pull/93 | 3 | 1 | 3 | 2026-11-07 |
 | `/BabakBar/BoringHannover/pull/104` | /pull/104 | 3 | 1 | 3 | 2026-11-17 |
@@ -79,7 +82,6 @@
 | `/BabakBar/BoringHannover/blob/master/uv.lock` | /blob/master/uv.lock | 1 | 1 | 2 | 2026-09-10 |
 | `/BabakBar/BoringHannover/actions/runs/42840838313` | /actions/runs/42840838313 | 2 | 1 | 2 | 2026-11-11 |
 | `/BabakBar/BoringHannover/pull/105` | /pull/105 | 2 | 1 | 2 | 2026-11-17 |
-| `/BabakBar/BoringHannover/pull/109` | /pull/109 | 2 | 1 | 2 | 2026-11-22 |
 
 ## ⭐ Stargazers History
 
