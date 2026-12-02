@@ -2,7 +2,7 @@
 
 > Long-term historical archive preserving full repository traffic beyond GitHub's default 14-day retention window.
 
-**Last Synced:** `2026-12-01T15:07:55.179903+00:00`  
+**Last Synced:** `2026-12-02T03:09:58.378914+00:00`  
 **Archive Range:** `2026-08-21` to `2026-11-30` (`102` days recorded)
 
 ## 🚀 High-Level KPI Summary
@@ -11,8 +11,8 @@
 | :--- | :---: | :---: | :---: |
 | **Page Views** | **219** | 63 | 7 |
 | **Unique Visitors (summed daily)** | **60** | 6 | 3 |
-| **Git Clones** | **5,982** | 1,516 | 477 |
-| **Unique Cloners (summed daily)** | **2,075** | 443 | 172 |
+| **Git Clones** | **5,982** | 1,499 | 369 |
+| **Unique Cloners (summed daily)** | **2,075** | 433 | 137 |
 | **Stargazers** | **5** | — | — |
 | **Forks** | **1** | — | — |
 
@@ -37,7 +37,6 @@
 | 2026-11-21 | 22 | 1 |
 | 2026-11-20 | 0 | 0 |
 | 2026-11-19 | 0 | 0 |
-| 2026-11-18 | 0 | 0 |
 
 ## 📦 Recent Git Clones Breakdown (Last 14 Days)
 
@@ -55,13 +54,12 @@
 | 2026-11-21 | 330 | 76 |
 | 2026-11-20 | 53 | 15 |
 | 2026-11-19 | 10 | 5 |
-| 2026-11-18 | 17 | 10 |
 
 ## 🌐 Top Referring Sites (All-Time Tracked)
 
 | Referrer Domain | Last Recorded | Last Uniques | Peak Count | First Seen | Last Seen |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `github.com` | 4 | 1 | 6 | 2026-09-04 | 2026-12-01 |
+| `github.com` | 4 | 1 | 6 | 2026-09-04 | 2026-12-02 |
 
 ## 📄 Top Content Paths (All-Time Tracked)
 
