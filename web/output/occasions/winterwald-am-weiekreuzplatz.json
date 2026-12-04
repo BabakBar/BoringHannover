@@ -1,13 +1,13 @@
 {
   "meta": {
-    "updatedAt": "Tue 01 Dec 10:00"
+    "updatedAt": "Fri 04 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:winterwald-am-weiekreuzplatz",
     "slug": "winterwald-am-weiekreuzplatz",
     "name": "Winterwald am Weißekreuzplatz",
     "kind": "festival",
-    "startDate": "2026-11-25",
+    "startDate": "2026-12-03",
     "endDate": "2026-12-22",
     "location": "Wintergarten am Reimanns Eck",
     "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
@@ -18,21 +18,6 @@
     "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-01",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-02",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-03",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
       {
         "date": "2026-12-04",
         "startTime": "16:00",
