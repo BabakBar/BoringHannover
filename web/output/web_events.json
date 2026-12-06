@@ -2,194 +2,14 @@
   "meta": {
     "week": 49,
     "year": 2026,
-    "updatedAt": "Fri 04 Dec 10:00",
-    "updatedAtISO": "2026-12-04T10:00:10.532247+01:00"
+    "updatedAt": "Sun 06 Dec 19:00",
+    "updatedAtISO": "2026-12-06T19:00:13.572089+01:00"
   },
   "movies": [
-    {
-      "day": "FRI",
-      "date": "04.12",
-      "movies": [
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "14:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "Wie verhext",
-          "year": 2026,
-          "time": "14:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "1h43m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK6",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/wie-verhext"
-        },
-        {
-          "title": "Dune",
-          "year": 2021,
-          "time": "17:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h36m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Dune: Part Two",
-          "year": 2023,
-          "time": "21:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h46m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-two"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "22:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "TEENAGE SEX AND DEATH AT CAMP MIASMA - engl. OmU",
-          "year": 2026,
-          "time": "22:30",
-          "venue": "Apollokino Hannover",
-          "duration": "1h52m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK16",
-          "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005479&anmerk=OmU-Nachtstudio-"
-        }
-      ]
-    },
-    {
-      "day": "SAT",
-      "date": "05.12",
-      "movies": [
-        {
-          "title": "Wie verhext",
-          "year": 2026,
-          "time": "12:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "1h43m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK6",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/wie-verhext"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "14:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "Samson et Dalila - Saint-Saens (MET 2026/27)",
-          "year": 2026,
-          "time": "18:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "4h",
-          "language": "FR",
-          "subtitles": "DE",
-          "rating": null,
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/samson-et-dalila-saint-saens-met-2026-27"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "22:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "PRIMETIME",
-          "year": 2026,
-          "time": "22:30",
-          "venue": "Apollokino Hannover",
-          "duration": "1h51m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005523&anmerk=OmU-Nachtstudio-"
-        }
-      ]
-    },
     {
       "day": "SUN",
       "date": "06.12",
       "movies": [
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "12:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
         {
           "title": "You Can See Everything",
           "year": 2026,
@@ -617,553 +437,117 @@
           "url": "https://www.apollokino.de/?v=&film=filme/00005397&anmerk=OmU-Nachtstudio-"
         }
       ]
+    },
+    {
+      "day": "SAT",
+      "date": "19.12",
+      "movies": [
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "16:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "19:10",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:05",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "KitKatClub - Kinks of Berlin",
+          "year": 2025,
+          "time": "22:30",
+          "venue": "Apollokino Hannover",
+          "duration": "1h36m",
+          "language": "DE",
+          "subtitles": null,
+          "rating": null,
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU"
+        }
+      ]
+    },
+    {
+      "day": "SUN",
+      "date": "20.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:10",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "16:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:05",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "20:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        }
+      ]
     }
   ],
   "concerts": [
-    {
-      "title": "0511 Royal",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "17:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/0511-royal/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/11/0511-Royal.png",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Der frühe Vogel ...tanzt am besten",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "18:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/041226-der-fruehe-vogel-tanzt-am-besten.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=der_fruehe_vogel_tanzt_am_besten_tb.jpg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Bierausschank und -verkauf an der Braukiste",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "18:00",
-      "timeConfidence": "confirmed",
-      "endTime": "20:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/bierverkauf-an-der-braukiste/2026-12-04/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Frisch gezapftes Bier von der Braukiste: Probiere unsere wechselnden Biere direkt vom Fass. Jeden Freitag ab 18 Uhr an der Braukiste auf dem PLATZprojekt. Je nach Verfügbarkeit gibt es auch…",
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Food & Drink",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "MPC LAFOTE (Harter Pop / Hamburg) + SHATTEN (Postpunk / Hamburg)",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Béi Chéz Heinz",
-      "url": "https://www.beichezheinz.de/programm/2026-12-04/6828",
-      "eventType": "concert",
-      "genre": "Pop",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Swiss & Die Andern",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/swiss-die-andern-capitol-hannover-73640e605219/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2025/11/SUDA_PUNK-LEBT-TOUR-2026-PB_C-v01@Lee-Maas_Beitragsbild.jpg",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "THE WALTONS – SUPPORT: WHEEL BITE",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/konzerte/the-waltons-7/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Die kleine Tradition wird nach einjähriger Pause fortgesetzt, die WALTONS reiten wieder in der Vorweihnachtszeit bei uns im LUX ein und bringen uns wieder mit ihren CowPunk-Hits zum Tanzen und Feiern…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/04/123123123-230x268.jpg",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "die feisten",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76340/die-feisten",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Swiss & Die Anderen",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Capitol",
-      "url": "https://missglueckte-welt.de/termine-tickets-2/",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Gestörte Zweisamkeit + Kent Nielsen + Nervous Man",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "SV Arminia Vereinsgaststätte",
-      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Brusthaartoupet",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Freiraum",
-      "url": "https://freiraum-hameln.de/?p=31",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Völkerball – A Tribute to Rammstein",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Swiss Life Hall",
-      "url": "https://www.swisslife-hall.de/events/voelkerball-a-tribute-to-rammstein-swiss-life-hall-6e18ecaf44d6/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.swisslife-hall.de/wp-content/uploads/2022/03/voelkerball_pressebild_003-scaled.jpg",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Soli-Rave",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/041226-soli-rave.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=soli_rave_tb.jpg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "▲PHAN†OMS▼",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/clubnight/%e2%96%b2phan%e2%80%a0oms%e2%96%bc-3/",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Gespielt wird Musik u.a. von:Joy Division · The Cure · The Sisters Of Mercy · Siouxsie & The Banshees · She Past Away · Pink Turns Blue · Nine Inch Nails · Mareux · Bauhaus · Edwin Rosen · Die Tödin…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/08/Flyer-Dezember-2026-vorne-190x268.jpeg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Puro Barrio",
-      "date": "4 Dez",
-      "dateISO": "2026-12-04",
-      "day": "Fr",
-      "time": "24:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/041226-puro-barrio.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=puro_barrio_tb.jpg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Unsigned Allstars",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "16:00",
-      "timeConfidence": "confirmed",
-      "endTime": "23:30",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/unsigned-allstars/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir vom Unsigned e.V. wollen Danke sagen und lassen es pünktlich zum Nikolaus in der Platzbar nochmal richtig krachen. Mit Glühwein , heißer Schokolade und noch heißeren Sound wärmen wir uns von…",
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Culture & Community",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "OSCO: „Schwarzer Bär goes x.mas“",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "16:00",
-      "timeConfidence": "confirmed",
-      "endTime": "01:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/osco-schwarzer-baer-goes-x-mas/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "„Schwarzer Bär goes x.mas“ ist eine Fusion-Veranstaltung des Schwarzen Bär e.V., bei der Musik, Bildende Kunst, und Performance zusammenfinden. Wir möchten hier gemeinsam mir euch, einen Kontrast zu…",
-      "imageUrl": "https://platzprojekt.de/wp-content/uploads/2026/12/IMG_4395-Vera.jpeg",
-      "status": "available",
-      "radarCategory": "Culture & Community",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Sixpack Musikwettbewerb",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "19:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/sixpack-musikwettbewerb/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/10/Ankor-Self-Deception-8.png",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Chapo102",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "19:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/051226-chapo102.html",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=chapo102.jpg",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "ELL (Krach-Pop / Chemnitz)",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Béi Chéz Heinz",
-      "url": "https://www.beichezheinz.de/programm/2026-12-05/6339",
-      "eventType": "concert",
-      "genre": "Pop",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "die feisten",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76354/die-feisten",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Swan Songs + Chester Park + Baker Seats",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Stumpf",
-      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "PUR",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "ZAG Arena",
-      "url": "https://www.zag-arena-hannover.de/veranstaltung/pur/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Hannover 96 vs. Hertha BSC",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "20:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Heinz von Heiden Arena",
-      "url": "https://www.hannover96.de/matchcenter/profis/profis-spielplan",
-      "eventType": "sport",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Sport"
-    },
-    {
-      "title": "KING OR QUEEN PARTY: NICE OR NAUGHTY",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/clubnight/king-or-queen-party-gaytoberfest-afterparty/",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir freuen uns auf einen mega Abend 💥 mit beautiful people und good vibes. Macht euch bereit für Glamour, Eskalation und eine Nacht, die niemand so schnell vergessen wird! King or Queen? Nice or…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/09/Kopie-von-23-Mai-2026-Plakat-Instagram-Post-45-Facebook-Video-1000-x-1350-px-198x268.png",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Party 2000",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "24:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/051226-party-2000.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=party_2000_tb_4.jpg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Die 80er-Party",
-      "date": "5 Dez",
-      "dateISO": "2026-12-05",
-      "day": "Sa",
-      "time": "24:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/051226-die-80er-party.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=die_80er_party_1.jpg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Nikoflausch",
-      "date": "6 Dez",
-      "dateISO": "2026-12-06",
-      "day": "So",
-      "time": "15:00",
-      "timeConfidence": "confirmed",
-      "endTime": "21:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/nikoflausch/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Herzliche Einladung zum Nikoflausch nächsten Sonntag in der Platzbar auf dem Platzprojekt von 15-21 Uhr! 🤩 Wir freuen uns auf einen gemütlichen Nachmittag und Abend mit Euch mit entspannter…",
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Culture & Community",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "TSV HANNOVER-BURGDORF vs. HSG WETZLAR",
-      "date": "6 Dez",
-      "dateISO": "2026-12-06",
-      "day": "So",
-      "time": "16:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "ZAG Arena",
-      "url": "https://www.zag-arena-hannover.de/veranstaltung/tsv-hannover-burgdorf-vs-hsg-wetzlar-5/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "KULTURPALAST ADVENTSKONZERT: SOPHIE & JANINA KOEPPEN",
-      "date": "6 Dez",
-      "dateISO": "2026-12-06",
-      "day": "So",
-      "time": "17:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Kulturpalast Linden",
-      "url": "https://kulturpalast-hannover.de/event/kulturpalast-adventkonzert-sophie-koeppen-janina/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "JAS",
-      "date": "6 Dez",
-      "dateISO": "2026-12-06",
-      "day": "So",
-      "time": "19:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/jas/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/JAS.png",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
     {
       "title": "Zebrahead",
       "date": "6 Dez",
@@ -1246,6 +630,24 @@
       "endTime": null,
       "venue": "Pavillon",
       "url": "https://pavillon-hannover.de/event/details/76368/zebrahead",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Dachshund",
+      "date": "6 Dez",
+      "dateISO": "2026-12-06",
+      "day": "So",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Bei Chez Heinz Salon / Nordstadtbraut im Exil",
+      "url": "https://www.beichezheinz.de/programm/2026-12-06/6803",
       "eventType": "concert",
       "genre": "Punk / Hardcore",
       "programmeCategory": null,
@@ -1759,6 +1161,24 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=diarfest_3.jpg",
+      "status": "available",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "MORECORE PARTY",
+      "date": "11 Dez",
+      "dateISO": "2026-12-11",
+      "day": "Fr",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "LUX",
+      "url": "https://www.lux-linden.de/clubnight/morecore-party-17/",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Rockt die Hütte zu Songs von Bands wie A Day To Remember, Against the Current, Alexisonfire, All Time Low, Architects, Arrested Youth, Badflower, Beartooth, Being As An Ocean, Blind Channel, Blink…",
+      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2025/03/912760298_1787644266700764_3626802364559970261_n.avif-268x268.jpeg",
       "status": "available",
       "radarCategory": "Party"
     },
@@ -2598,6 +2018,24 @@
       "radarCategory": "Live Music"
     },
     {
+      "title": "Mad Dog Dan + Ugly Cat",
+      "date": "18 Dez",
+      "dateISO": "2026-12-18",
+      "day": "Fr",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Jen′s Sportsbar",
+      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
       "title": "ELECTRO BEATS CHAPTER 5",
       "date": "18 Dez",
       "dateISO": "2026-12-18",
@@ -2632,6 +2070,258 @@
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=shuffle_tb_2.jpg",
       "status": "available",
       "radarCategory": "Party"
+    },
+    {
+      "title": "GRAILKNIGHTS",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": "18:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "LUX",
+      "url": "https://www.lux-linden.de/konzerte/grailknights/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Alle Jahre wieder versammeln sich Helden, um gemeinsam Weihnachten zu feiern. Und alle Jahre wieder versucht jemand, es komplett zu ruinieren. Am 19.12.2026 verwandeln die Grailknights das LUX in die…",
+      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/07/111grailknights-3-scaled-1-207x268.jpg",
+      "status": "sold_out",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Edition: ROCKIN‘ BEFORE CHRISTMAS",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Capitol Hannover",
+      "url": "https://www.capitol-hannover.de/events/edition-rockin-before-christmas-capitol-hannover-4909a9043433/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Jonathan Zelter",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/191226-jonathan-zelter.html",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=jonathan_zelter1.jpg",
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "The Hirsch Effekt",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/191226-the-hirsch-effekt.html",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=the_hirsch_effekt_tb.jpg",
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Alex Mofa Gang",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "MusikZentrum",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/alex-mofa-gang/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/05/Alex-Mofa-Gang.png",
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Alex Mofa Gang",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "MusikZentrum",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/alex-mofa-gang/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Wasabi Riot + Schuetter + Seuche und Seuche",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Stumpf",
+      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "DIE FANTASTISCHEN VIER",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "ZAG Arena",
+      "url": "https://www.zag-arena-hannover.de/veranstaltung/die-fantastischen-vier-2/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Festival Party",
+      "date": "19 Dez",
+      "dateISO": "2026-12-19",
+      "day": "Sa",
+      "time": "24:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/191226-festival-party.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=festival_party.jpeg",
+      "status": "available",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "Hannover 96 vs. 1. FC Kaiserslautern",
+      "date": "20 Dez",
+      "dateISO": "2026-12-20",
+      "day": "So",
+      "time": "13:30",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Heinz von Heiden Arena",
+      "url": "https://www.hannover96.de/matchcenter/profis/profis-spielplan",
+      "eventType": "sport",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Sport"
+    },
+    {
+      "title": "Lena & die Flummibande",
+      "date": "20 Dez",
+      "dateISO": "2026-12-20",
+      "day": "So",
+      "time": "15:30",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Pavillon",
+      "url": "https://pavillon-hannover.de/event/details/123148/lena-die-flummibande",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "TSV HANNOVER-BURGDORF vs. SC MAGDEBURG",
+      "date": "20 Dez",
+      "dateISO": "2026-12-20",
+      "day": "So",
+      "time": "16:30",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "ZAG Arena",
+      "url": "https://www.zag-arena-hannover.de/veranstaltung/tsv-hannover-burgdorf-vs-sc-magdeburg-5/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "KULTURPALAST ADVENTKONZERT: LELIAH CORNELIA",
+      "date": "20 Dez",
+      "dateISO": "2026-12-20",
+      "day": "So",
+      "time": "17:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Kulturpalast Linden",
+      "url": "https://kulturpalast-hannover.de/event/kulturpalast-adventkonzert-leliah-cornelia/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "available",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Antifaschistisches Karaoke",
+      "date": "20 Dez",
+      "dateISO": "2026-12-20",
+      "day": "So",
+      "time": "21:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/201226-antifaschistisches-karaoke.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=antifaschistisches_karaoke_tb.jpg",
+      "status": "available",
+      "radarCategory": "Party"
     }
   ],
   "occasions": [
@@ -2651,14 +2341,6 @@
       "programmePath": "occasions/lister-turm-aus-biergarten-wird-winterdorf.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "16:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "12:00"
@@ -2766,6 +2448,14 @@
         {
           "date": "2027-01-03",
           "startTime": "12:00"
+        },
+        {
+          "date": "2027-01-04",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-05",
+          "startTime": "16:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2795,14 +2485,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-04",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00"
-        },
-        {
           "date": "2026-12-06",
           "startTime": "14:00"
         },
@@ -2909,6 +2591,14 @@
         {
           "date": "2027-01-03",
           "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-04",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-05",
+          "startTime": "17:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2937,16 +2627,6 @@
       "programmePath": "occasions/magische-lichterwelten-im-zoo.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "17:00",
@@ -3064,6 +2744,16 @@
         },
         {
           "date": "2027-01-03",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-04",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-05",
           "startTime": "17:00",
           "endTime": "22:00"
         }
@@ -3106,16 +2796,6 @@
       "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "16:00",
-          "endTime": "20:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "14:00",
@@ -3183,16 +2863,6 @@
       "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "11:00",
@@ -3340,16 +3010,6 @@
       "programmePath": "occasions/weihnachtspyramide-am-kropcke.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "11:00",
@@ -3643,38 +3303,6 @@
       "area": "city"
     },
     {
-      "id": "hannover-festivals:adventskirche-herrenhausen",
-      "slug": "adventskirche-herrenhausen",
-      "name": "Adventskirche Herrenhausen",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Herrenhäuser Kirche",
-      "description": "Adventskirche Herrenhausen at Herrenhäuser Kirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventskirche-Herrenhausen",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/adventskirche-herrenhausen.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "13:00",
-          "endTime": "18:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Herrenhäuser Kirche",
-        "street": "Hegebläch 18",
-        "postalCode": "30419",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
       "id": "hannover-festivals:adventsmarkt-in-dohren",
       "slug": "adventsmarkt-in-dohren",
       "name": "Adventsmarkt in Döhren",
@@ -3706,201 +3334,6 @@
         "venue": "Fiedelerplatz",
         "street": "Fiedelerplatz",
         "postalCode": "30519",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:fairground-festival-2026",
-      "slug": "fairground-festival-2026",
-      "name": "Fairground Festival 2026",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Messegelände / Halle 2",
-      "description": "Fairground Festival 2026 at Messegelände / Halle 2. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Fairground-Festival-2026",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/fairground-festival-2026.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "17:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Messegelände / Halle 2",
-        "street": "Messegelände",
-        "postalCode": "30521",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:solidarischer-adventsbasar-vor-der-basilika-st-clemens",
-      "slug": "solidarischer-adventsbasar-vor-der-basilika-st-clemens",
-      "name": "Solidarischer Adventsbasar vor der Basilika St. Clemens",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Hannover, Platz an der Basilika",
-      "description": "Solidarischer Adventsbasar vor der Basilika St. Clemens at Hannover, Platz an der Basilika. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Solidarischer-Adventsbasar-vor-der-Basilika-St.-Clemens",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/solidarischer-adventsbasar-vor-der-basilika-st-clemens.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "14:00",
-          "endTime": "18:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Hannover, Platz an der Basilika",
-        "street": "Platz an der Basilika 1",
-        "postalCode": "30169",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-in-ahlem",
-      "slug": "weihnachtsmarkt-in-ahlem",
-      "name": "Weihnachtsmarkt in Ahlem",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Bürgergemeinschaftshaus Ahlem",
-      "description": "Weihnachtsmarkt in Ahlem at Bürgergemeinschaftshaus Ahlem. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-in-Ahlem",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-in-ahlem.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "14:00",
-          "endTime": "18:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Bürgergemeinschaftshaus Ahlem",
-        "street": "Wunstorfer Landstraße 59",
-        "postalCode": "30453",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-in-gro-buchholz",
-      "slug": "weihnachtsmarkt-in-gro-buchholz",
-      "name": "Weihnachtsmarkt in Groß-Buchholz",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Bürgerhaus Groß-Buchholz",
-      "description": "Weihnachtsmarkt in Groß-Buchholz at Bürgerhaus Groß-Buchholz. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-in-Groß-Buchholz",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-in-gro-buchholz.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "14:00",
-          "endTime": "19:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Bürgerhaus Groß-Buchholz",
-        "street": "Pinkenburger Straße 8a",
-        "postalCode": "30655",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-in-vinnhorst",
-      "slug": "weihnachtsmarkt-in-vinnhorst",
-      "name": "Weihnachtsmarkt in Vinnhorst",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Weihnachtsmarkt Vinnhorst",
-      "description": "Weihnachtsmarkt in Vinnhorst at Weihnachtsmarkt Vinnhorst. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-in-Vinnhorst",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-in-vinnhorst.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "14:00",
-          "endTime": "18:30"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Weihnachtsmarkt Vinnhorst",
-        "street": "Kalabisstraße 3",
-        "postalCode": "30419",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "admission": [
-        {
-          "price": "free"
-        }
-      ]
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-rund-um-die-bethlehemkirche",
-      "slug": "weihnachtsmarkt-rund-um-die-bethlehemkirche",
-      "name": "Weihnachtsmarkt rund um die Bethlehemkirche",
-      "kind": "festival",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "location": "Bethlehemkirche",
-      "description": "Weihnachtsmarkt rund um die Bethlehemkirche at Bethlehemkirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-rund-um-die-Bethlehemkirche",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-rund-um-die-bethlehemkirche.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-11-28",
-          "startTime": "15:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Bethlehemkirche",
-        "street": "Bethlehemplatz 1",
-        "postalCode": "30451",
         "locality": "Hannover",
         "municipality": "Hannover"
       },
@@ -4016,7 +3449,7 @@
       "slug": "weihnachtsmarkt-hannover",
       "name": "Weihnachtsmarkt Hannover",
       "kind": "festival",
-      "startDate": "2026-12-03",
+      "startDate": "2026-12-04",
       "endDate": "2026-12-22",
       "location": "Weihnachtsmarkt an der Marktkirche",
       "description": "Weihnachtsmarkt Hannover at Weihnachtsmarkt an der Marktkirche. See the source for details.",
@@ -4027,16 +3460,6 @@
       "programmePath": "occasions/weihnachtsmarkt-hannover.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "11:00",
@@ -4143,7 +3566,7 @@
       "slug": "weihnachtsmarkt-lister-meile",
       "name": "Weihnachtsmarkt Lister Meile",
       "kind": "festival",
-      "startDate": "2026-12-03",
+      "startDate": "2026-12-04",
       "endDate": "2026-12-22",
       "location": "Weihnachtsmarkt Lister Meile",
       "description": "Weihnachtsmarkt Lister Meile at Weihnachtsmarkt Lister Meile. See the source for details.",
@@ -4154,16 +3577,6 @@
       "programmePath": "occasions/weihnachtsmarkt-lister-meile.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "11:00",
@@ -4270,7 +3683,7 @@
       "slug": "winterwald-am-weiekreuzplatz",
       "name": "Winterwald am Weißekreuzplatz",
       "kind": "festival",
-      "startDate": "2026-12-03",
+      "startDate": "2026-12-04",
       "endDate": "2026-12-22",
       "location": "Wintergarten am Reimanns Eck",
       "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
@@ -4281,16 +3694,6 @@
       "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-04",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "14:00",
@@ -4397,7 +3800,7 @@
       "location": "St. Nicolai Kirche",
       "description": "Bothfelder Weihnachtsmarkt at St. Nicolai Kirche. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Bothfelder-Weihnachtsmarkt",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/bothfelder-weihnachtsmarkt.json",
@@ -4429,17 +3832,12 @@
       "location": "Kulturzentrum Faust e.V.",
       "description": "Faust-Wintermarkt at Kulturzentrum Faust e.V. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Faust-Wintermarkt",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/faust-wintermarkt.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "13:00",
-          "endTime": "20:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "11:00",
@@ -4466,7 +3864,7 @@
       "location": "St. Marienkirche",
       "description": "Hainhölzer Weihnachsmarkt at St. Marienkirche. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Hainhölzer-Weihnachsmarkt",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/hainholzer-weihnachsmarkt.json",
@@ -4498,7 +3896,7 @@
       "location": "Liebfrauenkirche",
       "description": "Lichterfest in Neustadt a. Rbge. at Liebfrauenkirche. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Lichterfest-in-Neustadt-a.-Rbge",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/lichterfest-in-neustadt-a-rbge.json",
@@ -4524,7 +3922,7 @@
       "location": "Stadtteilzentrum Stöcken",
       "description": "Nikolausmarkt at Stadtteilzentrum Stöcken. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Nikolausmarkt",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/nikolausmarkt.json",
@@ -4561,17 +3959,12 @@
       "location": "Lutherkirche",
       "description": "Nordstädter Weihnachtsmarkt at Lutherkirche. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Nordstädter-Weihnachtsmarkt",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/nordstadter-weihnachtsmarkt.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "14:00",
@@ -4598,17 +3991,12 @@
       "location": "Melanchthonkirche Bult",
       "description": "Weihnachtsmarkt auf der Bult at Melanchthonkirche Bult. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-auf-der-Bult",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/weihnachtsmarkt-auf-der-bult.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00",
-          "endTime": "18:00"
-        },
         {
           "date": "2026-12-06",
           "startTime": "12:00",
@@ -4635,7 +4023,7 @@
       "location": "Theodor-Heuss-Platz 1-3, 30175 Hannover",
       "description": "Winter-Galaball Hannover 2026 mit Evgeny Vinokurov at Theodor-Heuss-Platz 1-3, 30175 Hannover. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Winter-Galaball-Hannover-2026-mit-Evgeny-Vinokurov",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/winter-galaball-hannover-2026-mit-evgeny-vinokurov.json",
@@ -4665,7 +4053,7 @@
       "location": "Ev.-luth. St. Johannes-Kirche Davenstedt",
       "description": "Adventsmarkt in Davenstedt at Ev.-luth. St. Johannes-Kirche Davenstedt. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-in-Davenstedt",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/adventsmarkt-in-davenstedt.json",
@@ -4696,7 +4084,7 @@
       "location": "Deutsches Taubblindenwerk",
       "description": "Inklusiver Weihnachtsmarkt im Deutschen Taubblindenwerk at Deutsches Taubblindenwerk. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Inklusiver-Weihnachtsmarkt-im-Deutschen-Taubblindenwerk",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/inklusiver-weihnachtsmarkt-im-deutschen-taubblindenwerk.json",
