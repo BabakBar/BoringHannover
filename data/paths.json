@@ -5340,26 +5340,20 @@
       "timestamp": "2026-12-07T00:00:00Z",
       "paths": [
         {
-          "path": "/BabakBar/BoringHannover",
-          "title": "Overview",
-          "count": 12,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pulls",
-          "title": "/pulls",
-          "count": 11,
-          "uniques": 1
-        },
-        {
           "path": "/BabakBar/BoringHannover/actions/workflows/deploy.yml",
           "title": "/actions/workflows/deploy.yml",
           "count": 7,
           "uniques": 3
         },
         {
-          "path": "/BabakBar/BoringHannover/issues",
-          "title": "/issues",
+          "path": "/BabakBar/BoringHannover",
+          "title": "Overview",
+          "count": 6,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/pulls",
+          "title": "/pulls",
           "count": 3,
           "uniques": 1
         },
@@ -5382,20 +5376,8 @@
           "uniques": 1
         },
         {
-          "path": "/BabakBar/BoringHannover/issues/24",
-          "title": "/issues/24",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pull/118",
-          "title": "/pull/118",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pull/121",
-          "title": "/pull/121",
+          "path": "/BabakBar/BoringHannover/pull/125",
+          "title": "/pull/125",
           "count": 1,
           "uniques": 1
         }
@@ -5406,7 +5388,7 @@
     {
       "path": "/BabakBar/BoringHannover/pulls",
       "title": "/pulls",
-      "latest_count": 11,
+      "latest_count": 3,
       "latest_uniques": 1,
       "max_count": 27,
       "max_uniques": 1,
@@ -5416,7 +5398,7 @@
     {
       "path": "/BabakBar/BoringHannover",
       "title": "Overview",
-      "latest_count": 12,
+      "latest_count": 6,
       "latest_uniques": 1,
       "max_count": 23,
       "max_uniques": 2,
@@ -5811,6 +5793,16 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-06",
+      "last_seen": "2026-12-07"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/pull/125",
+      "title": "/pull/125",
+      "latest_count": 1,
+      "latest_uniques": 1,
+      "max_count": 1,
+      "max_uniques": 1,
+      "first_seen": "2026-12-07",
       "last_seen": "2026-12-07"
     }
   ]

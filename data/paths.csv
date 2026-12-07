@@ -1,6 +1,6 @@
 path,title,latest_count,latest_uniques,max_count,max_uniques,first_seen,last_seen
-/BabakBar/BoringHannover/pulls,/pulls,11,1,27,1,2026-09-18,2026-12-07
-/BabakBar/BoringHannover,Overview,12,1,23,2,2026-09-04,2026-12-07
+/BabakBar/BoringHannover/pulls,/pulls,3,1,27,1,2026-09-18,2026-12-07
+/BabakBar/BoringHannover,Overview,6,1,23,2,2026-09-04,2026-12-07
 /BabakBar/BoringHannover/issues,/issues,3,1,15,1,2026-10-16,2026-12-07
 /BabakBar/BoringHannover/actions/workflows/deploy.yml,/actions/workflows/deploy.yml,7,3,7,3,2026-11-30,2026-12-07
 /BabakBar/BoringHannover/pull/92,/pull/92,6,1,6,1,2026-11-07,2026-11-21
@@ -40,3 +40,4 @@ path,title,latest_count,latest_uniques,max_count,max_uniques,first_seen,last_see
 /BabakBar/BoringHannover/issues/24,/issues/24,1,1,1,1,2026-12-06,2026-12-07
 /BabakBar/BoringHannover/pull/118,/pull/118,1,1,1,1,2026-12-06,2026-12-07
 /BabakBar/BoringHannover/pull/121,/pull/121,1,1,1,1,2026-12-06,2026-12-07
+/BabakBar/BoringHannover/pull/125,/pull/125,1,1,1,1,2026-12-07,2026-12-07
