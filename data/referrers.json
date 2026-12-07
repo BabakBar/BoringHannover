@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-06",
+  "last_updated": "2026-12-07",
   "snapshots": [
     {
       "date": "2026-09-04",
@@ -920,6 +920,17 @@
           "uniques": 1
         }
       ]
+    },
+    {
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07T00:00:00Z",
+      "referrers": [
+        {
+          "referrer": "github.com",
+          "count": 4,
+          "uniques": 1
+        }
+      ]
     }
   ],
   "all_time": [
@@ -930,7 +941,7 @@
       "max_count": 6,
       "max_uniques": 4,
       "first_seen": "2026-09-04",
-      "last_seen": "2026-12-06"
+      "last_seen": "2026-12-07"
     }
   ]
 }
