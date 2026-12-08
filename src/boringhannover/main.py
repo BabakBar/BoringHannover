@@ -20,11 +20,7 @@ from typing import NoReturn
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.backup import backup_run
 from boringhannover.constants import BERLIN_TZ
-from boringhannover.github_sync import (
-    carry_forward_occasions,
-    should_sync,
-    sync_web_data_to_github,
-)
+from boringhannover.github_sync import publish_web_data, should_sync
 from boringhannover.output import export_run
 from boringhannover.source_outcomes import publication_refusal
 
@@ -60,9 +56,9 @@ def run(*, local: bool = False) -> bool:
     2. Categorizes them into movies and "On The Radar"
     3. Exports the web snapshot and the weekly archive
     4. Checks the run's source outcomes allow replacing the public site
-    5. Validates prior publication and carries forward omitted known occasions
+    5. Validates prior publication, carries forward omitted known occasions
+       and publishes the result to GitHub as one commit
     6. Backs up the reconciled output
-    7. Syncs to GitHub to trigger frontend rebuild
 
     Args:
         local: If True, skips prior GitHub reads, backup and GitHub sync.
@@ -74,7 +70,7 @@ def run(*, local: bool = False) -> bool:
         run whose sources make publishing unsafe also returns False, before
         backing up or publishing, so the site keeps its current data. Unreadable
         or inconsistent prior publication also fails before backup or sync.
-        A failed backup returns False after attempting publication. Another run
+        A failed backup returns False after publication. Another run
         using the same output directory is refused before fetching any sources.
     """
     try:
@@ -132,11 +128,12 @@ def _run(*, local: bool) -> bool:
                 )
                 return False
 
-        # Step 4: Validate and reconcile before backup, then sync. A production run that
-        # scrapes but does not publish is a failed run: the site keeps serving
-        # stale data, so this must exit non-zero for the scheduler to report
-        # it. A failed backup must not hold back fresh data, but it still
-        # fails the run so the gap in the history is noticed.
+        # Step 4: Validate and reconcile against the branch head, then commit.
+        # A production run that scrapes but does not publish is a failed run:
+        # the site keeps serving stale data, so this must exit non-zero for the
+        # scheduler to report it. The backup then preserves what was reconciled;
+        # a failed backup must not hold back fresh data, but it still fails the
+        # run so the gap in the history is noticed.
         if not local:
             if not should_sync():
                 logger.error(
@@ -145,19 +142,22 @@ def _run(*, local: bool) -> bool:
                 )
                 return False
 
-            quarantined = carry_forward_occasions(
+            logger.info("Publishing data to GitHub...")
+            published, quarantined = publish_web_data(
                 "output",
+                refresh=lambda: export_run(events_data, now=now),
                 definitions=events_data.get("city_occasions", []),
                 now=now,
                 events=events_data["big_events_radar"],
             )
             backed_up = backup_run("output")
 
-            logger.info("Syncing data to GitHub...")
-            if not sync_web_data_to_github("output"):
-                logger.error("GitHub sync failed - frontend will show stale data")
+            if not published:
+                logger.error(
+                    "GitHub publication failed - frontend will show stale data"
+                )
                 return False
-            logger.info("GitHub sync completed - frontend rebuild triggered")
+            logger.info("GitHub publication completed - frontend rebuild triggered")
 
             if not backed_up:
                 logger.error("Backup failed - this run's output is not preserved")

@@ -9,6 +9,7 @@ import logging
 import re
 from collections.abc import Callable, Sequence
 from copy import deepcopy
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn
@@ -46,6 +47,23 @@ Record = dict[str, object]
 
 class InconsistentPublication(ValueError):
     """A programme-first upload has not reached its matching manifest yet."""
+
+
+@dataclass(frozen=True)
+class PublishedState:
+    """The branch head one run reconciles against and commits on top of.
+
+    `occasions` come from the newest coherent commit on the first parent,
+    which is the head itself unless a legacy per-file upload was interrupted.
+    `blobs` holds the verified bytes already read, by Git blob SHA.
+    """
+
+    branch: str
+    revision: str
+    tree: str
+    files: dict[str, str]
+    occasions: dict[str, Record]
+    blobs: dict[str, bytes] = field(default_factory=dict)
 
 
 # Bound decoding and the complete read, rather than trust remote Content-Length.
@@ -252,11 +270,12 @@ def _get_json(client: httpx.Client, path: str, **params: str) -> Record:
     return _decode(body)
 
 
-def read_published_occasions(client: httpx.Client, repo: str) -> dict[str, Record]:
-    """Pin a coherent publication; recover interrupted uploads along the first parent."""
+def read_publication(client: httpx.Client, repo: str) -> PublishedState:
+    """Pin the branch head; recover interrupted uploads along the first parent."""
     prefix = f"/repos/{repo}"
     branch = _text(_get_json(client, prefix), "default_branch")
     commit = _get_json(client, f"{prefix}/commits/{quote(branch, safe='')}")
+    head: tuple[str, str, dict[str, str]] | None = None
     manifest_sha: str | None = None
     blobs: dict[str, bytes] = {}
     visited: set[str] = set()
@@ -275,6 +294,16 @@ def read_published_occasions(client: httpx.Client, repo: str) -> dict[str, Recor
         entries = {_text(entry, "path"): entry for entry in rows}
         if len(entries) != len(rows):
             raise ValueError("Duplicate paths in publication Git tree")
+        if head is None:
+            head = (
+                revision,
+                tree_sha,
+                {
+                    path: _sha(entry.get("sha"))
+                    for path, entry in entries.items()
+                    if path.startswith("web/output/") and entry.get("type") == "blob"
+                },
+            )
         if _MANIFEST not in entries:
             if attempt or any(
                 path.startswith("web/output/occasions/") for path in entries
@@ -285,7 +314,7 @@ def read_published_occasions(client: httpx.Client, repo: str) -> dict[str, Recor
             logger.info(
                 "No publication manifest at accessible commit %s; bootstrap", revision
             )
-            return {}
+            return PublishedState(branch, *head, occasions={}, blobs=blobs)
         current_manifest_sha = _sha(entries[_MANIFEST].get("sha"))
         if manifest_sha is not None and current_manifest_sha != manifest_sha:
             raise ValueError(
@@ -367,7 +396,7 @@ def read_published_occasions(client: httpx.Client, repo: str) -> dict[str, Recor
         logger.info(
             "Validated prior publication %s (%d occasions)", revision, len(result)
         )
-        return result
+        return PublishedState(branch, *head, occasions=result, blobs=blobs)
     raise ValueError("Publication recovery exhausted")
 
 

@@ -8,7 +8,6 @@ A run whose sources make its output unsafe must not replace the site at all.
 
 from __future__ import annotations
 
-import base64
 import json
 from dataclasses import replace
 from datetime import date, datetime, timedelta
@@ -26,10 +25,7 @@ from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
 from boringhannover.github_sync import (
     WEB_EVENTS_REPO_PATH,
     WEB_OCCASIONS_REPO_DIR,
-    _collect_web_sync_paths,
     _normalize_events_json,
-    _sync_file,
-    sync_web_data_to_github,
 )
 from boringhannover.models import Event
 from boringhannover.occasions import OccasionDefinition, Occurrence
@@ -45,7 +41,7 @@ from conftest import serve_github_publication
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from conftest import LocalSite
+    from conftest import LocalGitHub, LocalSite
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -92,7 +88,7 @@ def _local_calendar_is_the_critical_discovery(monkeypatch: pytest.MonkeyPatch) -
         "calls",
     ),
     [
-        pytest.param(SAFE, False, True, True, True, True, ["backup", "sync"], id="ok"),
+        pytest.param(SAFE, False, True, True, True, True, ["sync", "backup"], id="ok"),
         pytest.param(
             SAFE,
             False,
@@ -100,7 +96,7 @@ def _local_calendar_is_the_critical_discovery(monkeypatch: pytest.MonkeyPatch) -
             False,
             True,
             False,
-            ["backup", "sync"],
+            ["sync", "backup"],
             id="sync-fails",
         ),
         pytest.param(
@@ -121,7 +117,7 @@ def _local_calendar_is_the_critical_discovery(monkeypatch: pytest.MonkeyPatch) -
             True,
             False,
             False,
-            ["backup", "sync"],
+            ["sync", "backup"],
             id="backup-fails",
         ),
         pytest.param(SAFE, True, False, False, False, True, [], id="local-skips-both"),
@@ -159,10 +155,10 @@ def test_run_reports_publication_and_backup_failures(
         assert output_dir == "output"
         return backup_ok
 
-    def sync(output_dir: str) -> bool:
+    def sync(output_dir: str, **_: object) -> tuple[bool, list[str]]:
         recorded.append("sync")
         assert output_dir == "output"
-        return sync_ok
+        return sync_ok, []
 
     monkeypatch.setattr(
         main,
@@ -170,10 +166,9 @@ def test_run_reports_publication_and_backup_failures(
         lambda **_: events_data,
     )
     monkeypatch.setattr(main, "export_run", lambda _events, **_: None)
-    monkeypatch.setattr(main, "carry_forward_occasions", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(main, "backup_run", backup)
     monkeypatch.setattr(main, "should_sync", lambda: sync_configured)
-    monkeypatch.setattr(main, "sync_web_data_to_github", sync)
+    monkeypatch.setattr(main, "publish_web_data", sync)
 
     assert main.run(local=local) is succeeded
     assert recorded == calls
@@ -301,13 +296,14 @@ def test_run_publishes_only_safe_source_outcomes(
     )
     monkeypatch.setattr(main, "backup_run", lambda _: recorded.append("backup") or True)
     monkeypatch.setattr(main, "should_sync", lambda: True)
-    monkeypatch.setattr(main, "carry_forward_occasions", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(
-        main, "sync_web_data_to_github", lambda _: recorded.append("sync") or True
+        main,
+        "publish_web_data",
+        lambda *_args, **_kwargs: (recorded.append("sync"), (True, []))[1],
     )
 
     assert main.run() is published
-    assert recorded == (["backup", "sync"] if published else [])
+    assert recorded == (["sync", "backup"] if published else [])
     if reason is not None:
         assert reason in caplog.text
     # Every run writes its local output; the archive keeps each occasion read.
@@ -319,24 +315,6 @@ def test_run_publishes_only_safe_source_outcomes(
         if occasion["id"].startswith("hannover-festivals:")
     ]
     assert discovered == occasions
-
-
-def test_sync_writes_occasion_programmes_before_the_manifest(tmp_path) -> None:
-    """The manifest lands last, so a half-finished sync never points at
-    programmes that are not there yet."""
-    occasions = tmp_path / "occasions"
-    occasions.mkdir()
-    (occasions / "z-event.json").write_text("{}", encoding="utf-8")
-    (occasions / "a-event.json").write_text("{}", encoding="utf-8")
-    (tmp_path / "web_events.json").write_text("{}", encoding="utf-8")
-
-    paths = _collect_web_sync_paths(tmp_path)
-
-    assert [repo_path for _, repo_path in paths] == [
-        f"{WEB_OCCASIONS_REPO_DIR}/a-event.json",
-        f"{WEB_OCCASIONS_REPO_DIR}/z-event.json",
-        WEB_EVENTS_REPO_PATH,
-    ]
 
 
 def test_sync_change_detection_ignores_only_the_timestamps() -> None:
@@ -367,12 +345,10 @@ def test_sync_change_detection_ignores_only_the_timestamps() -> None:
 def test_run_carries_known_publication_through_complete_discovery_omission(
     programme_source: str,
     monkeypatch: pytest.MonkeyPatch,
-    local_site: LocalSite,
+    local_github: LocalGitHub,
     tmp_path: Path,
 ) -> None:
-    """Real exports, GitHub HTTP reads and PUTs go through main.run twice."""
-    from boringhannover import github_sync
-
+    """Real exports and real Git commits go through main.run twice."""
     now = datetime.now(BERLIN_TZ)
     tomorrow = now + timedelta(days=1)
     occasion = OccasionDefinition(
@@ -429,57 +405,35 @@ def test_run_carries_known_publication_through_complete_discovery_omission(
     monkeypatch.setattr(main, "should_sync", lambda: True)
     backed_up = []
     monkeypatch.setattr(main, "backup_run", lambda _: backed_up.append(True) or True)
-    serve_github_publication(local_site, {})
-    with httpx.Client(base_url=local_site.url) as client:
-
-        def reconcile(output_dir: str, **kwargs: object) -> list[str]:
-            return github_sync.carry_forward_occasions(
-                output_dir, client=client, repo="test/events", **kwargs
+    assert main.run()
+    prior_programme = json.loads(
+        local_github.files()["web/output/occasions/known.json"]
+    )
+    orphaned = local_github.commit(
+        {"web/output/occasions/orphan.json": b"{not inventory"}, "another writer"
+    )
+    definitions.clear()
+    if programme_source == "absent":
+        events.remove(programme)
+    else:
+        events.append(
+            replace(
+                programme,
+                title="Known festival new show",
+                url="https://example.com/new-programme",
             )
-
-        monkeypatch.setattr(main, "carry_forward_occasions", reconcile, raising=False)
-        monkeypatch.setattr(
-            main,
-            "sync_web_data_to_github",
-            lambda output_dir: all(
-                _sync_file(client, "test/events", path, remote)
-                for path, remote in _collect_web_sync_paths(output_dir)
-            ),
         )
-        assert main.run()
-        published = {
-            path.removeprefix("/repos/test/events/contents/"): base64.b64decode(
-                str(payload["content"])
-            )
-            for path, payload in local_site.puts
-        }
-        prior_programme = json.loads(published["web/output/occasions/known.json"])
-        published["web/output/occasions/orphan.json"] = b"{not inventory"
-        serve_github_publication(local_site, published)
-        definitions.clear()
-        if programme_source == "absent":
-            events.remove(programme)
-        else:
-            events.append(
-                replace(
-                    programme,
-                    title="Known festival new show",
-                    url="https://example.com/new-programme",
-                )
-            )
-            if programme_source == "sticky-cancellation":
-                events[1] = replace(programme, metadata={"occasion_id": occasion.id})
-        event = Event(
-            title="Newly discovered concert",
-            date=tomorrow,
-            venue="Venue",
-            url="https://example.com/new",
-            category="radar",
-        )
-        events[0] = event
-        local_site.puts.clear()
-        local_site.requests.clear()
-        assert main.run()
+        if programme_source == "sticky-cancellation":
+            events[1] = replace(programme, metadata={"occasion_id": occasion.id})
+    event = Event(
+        title="Newly discovered concert",
+        date=tomorrow,
+        venue="Venue",
+        url="https://example.com/new",
+        category="radar",
+    )
+    events[0] = event
+    assert main.run()
 
     manifest = json.loads((tmp_path / "output/web_events.json").read_text())
     assert [item["id"] for item in manifest["occasions"]] == [occasion.id]
@@ -507,10 +461,22 @@ def test_run_carries_known_publication_through_complete_discovery_omission(
     assert manifest["occasions"][0] == retained["occasion"]
     assert manifest["concerts"][0]["title"] == event.title
     assert backed_up == [True, True]
-    assert local_site.puts[-1][0].endswith("web/output/web_events.json")
-    prior_reads = [path for path in local_site.requests if "?ref=" in path]
-    assert len(prior_reads) == 2
-    assert all(path.endswith(f"?ref={'a' * 40}") for path in prior_reads)
+    # One commit on the head it reconciled, removing the unreferenced file.
+    (commit, parents, _), *_ = local_github.history()
+    assert parents == [orphaned]
+    published = local_github.files()
+    assert "web/output/occasions/orphan.json" not in published
+    assert json.loads(published["web/output/web_events.json"]) == manifest
+    assert json.loads(published["web/output/occasions/known.json"]) == retained
+    assert "web/output/occasions/orphan.json" in local_github.changed_paths(commit)
+
+
+def _snapshot(root: Path) -> dict[str, bytes]:
+    """An exported output directory as the repository paths it publishes."""
+    return {
+        f"web/output/{path.relative_to(root).as_posix()}": path.read_bytes()
+        for path in [root / "web_events.json", *sorted(root.glob("occasions/*.json"))]
+    }
 
 
 @pytest.fixture
@@ -559,83 +525,139 @@ def known_publication(
     )
 
 
+REF = ("PATCH", "/repos/test/events/git/refs/heads/master")
+
+
 @pytest.mark.parametrize(
-    "case", ["orphaned", "clean", "another-manifest", "branch-moved"]
+    ("case", "succeeds", "new_commits", "reads"),
+    [
+        pytest.param("changed", True, 1, 1, id="one-commit-per-run"),
+        pytest.param(
+            "timestamp-only", True, 0, 2, id="timestamp-only-run-commits-nothing"
+        ),
+        # Writer B commits a new occasion after A pinned the head: A's ref
+        # update is refused, so A reconciles again on B and keeps B's programme.
+        pytest.param("another-writer", True, 2, 2, id="second-writer-is-reconciled"),
+        # The ref moved but its response was lost: asking the branch settles
+        # it without another reconciliation.
+        pytest.param("lost-response", True, 1, 1, id="lost-ref-response-is-idempotent"),
+        pytest.param("ref-refused", False, 0, 1, id="refused-ref-update-keeps-head"),
+        pytest.param("commit-fails", False, 0, 1, id="failure-before-ref-keeps-head"),
+        pytest.param("always-moving", False, 3, 3, id="bounded-retries"),
+    ],
 )
-def test_sync_removes_programmes_its_published_manifest_no_longer_references(
+def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     case: str,
+    succeeds: bool,
+    new_commits: int,
+    reads: int,
     known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
     monkeypatch: pytest.MonkeyPatch,
-    local_site: LocalSite,
+    local_github: LocalGitHub,
     tmp_path: Path,
 ) -> None:
-    """Upload-only sync left expired programmes in the repository (#26). One
-    fast-forward commit removes them once this run's manifest is published."""
-    _, _, files = known_publication
-    output = tmp_path / "output"
-    for path, raw in files.items():
-        (output / path.removeprefix("web/output/")).parent.mkdir(
-            parents=True, exist_ok=True
-        )
-        (output / path.removeprefix("web/output/")).write_bytes(raw)
-    published = {**files, "README.md": b"# repo\n"}
-    if case != "clean":
-        published[f"{WEB_OCCASIONS_REPO_DIR}/expired.json"] = b"{}"
-    if case == "another-manifest":
-        manifest = json.loads(files[WEB_EVENTS_REPO_PATH])
-        manifest["occasions"][0]["description"] = "Another writer's facts."
-        published[WEB_EVENTS_REPO_PATH] = json.dumps(manifest).encode()
-    serve_github_publication(local_site, published)
-    local_site.replies = {
-        "/repos/test/events/git/trees": (201, json.dumps({"sha": "e" * 40})),
-        "/repos/test/events/git/commits": (201, json.dumps({"sha": "f" * 40})),
-        "/repos/test/events/git/refs/heads/master": (
-            (422, "Update is not a fast forward")
-            if case == "branch-moved"
-            else (200, "{}")
-        ),
+    """Per-file commits exposed torn snapshots to the deploy (#143). Each run
+    now lands as one commit whose parent is the head it reconciled against,
+    and the unreferenced programmes leave in that same commit."""
+    definition, event, files = known_publication
+    expired = f"{WEB_OCCASIONS_REPO_DIR}/expired.json"
+    seed = local_github.commit({**files, expired: b"{}"}, "prior publication")
+    other = replace(
+        definition,
+        id="test:other",
+        slug="other",
+        name="Other festival",
+        source_url="https://example.com/other",
+    )
+    run_data = {
+        "movies_this_week": [],
+        "big_events_radar": [replace(event, title="Fresh concert, new details")],
+        "city_occasions": [definition],
+        "source_outcomes": [FETCHED, DISCOVERED_ONE],
     }
-    monkeypatch.setattr(github_sync, "GITHUB_API_BASE", local_site.url)
-    monkeypatch.setenv("GITHUB_TOKEN", "test-token")
-    monkeypatch.setenv("GITHUB_REPO", "test/events")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(main, "fetch_all_events", lambda **_: run_data)
+    monkeypatch.setattr(main, "should_sync", lambda: True)
+    backups: list[str] = []
+    monkeypatch.setattr(main, "backup_run", lambda _: backups.append("ok") or True)
 
-    # Publication already succeeded, so a refused cleanup never fails the run.
-    assert sync_web_data_to_github(output) is True
+    def another_writer() -> None:
+        snapshot = tmp_path / "writer-b"
+        export_run(
+            {
+                **run_data,
+                "big_events_radar": [replace(event, title="Writer B concert")],
+                "city_occasions": [definition, other],
+            },
+            snapshot,
+        )
+        local_github.commit(
+            _snapshot(snapshot),
+            "writer B",
+        )
 
-    if case in ("clean", "another-manifest"):
-        assert local_site.writes == []
+    def keep_moving() -> None:
+        local_github.commit({"README.md": f"{len(local_github.history())}".encode()})
+        local_github.before[REF] = keep_moving
+
+    if case == "timestamp-only":
+        assert main.run()
+        seed = local_github.head()
+    elif case == "another-writer":
+        local_github.before[REF] = another_writer
+    elif case == "lost-response":
+        local_github.lose[REF] = 502
+    elif case == "ref-refused":
+        local_github.before[REF] = lambda: 403
+    elif case == "commit-fails":
+        local_github.before[("POST", "/repos/test/events/git/commits")] = lambda: 500
+    elif case == "always-moving":
+        local_github.before[REF] = keep_moving
+
+    assert main.run() is succeeds
+
+    history = local_github.history()
+    assert [commit for commit, _, _ in history].index(seed) == new_commits
+    assert local_github.requests.count(("GET", "/repos/test/events")) == reads
+    assert backups == (["ok", "ok"] if case == "timestamp-only" else ["ok"])
+    if not succeeds:
+        if case != "always-moving":
+            assert history[0][0] == seed
+        assert all(
+            subject != github_sync.COMMIT_MESSAGE
+            for _, _, subject in history[:new_commits]
+        )
         return
-    assert local_site.writes == [
-        (
-            "POST",
-            "/repos/test/events/git/trees",
-            {
-                "base_tree": "b" * 40,
-                "tree": [
-                    {
-                        "path": f"{WEB_OCCASIONS_REPO_DIR}/expired.json",
-                        "mode": "100644",
-                        "type": "blob",
-                        "sha": None,
-                    }
-                ],
-            },
-        ),
-        (
-            "POST",
-            "/repos/test/events/git/commits",
-            {
-                "message": github_sync.CLEANUP_MESSAGE,
-                "tree": "e" * 40,
-                "parents": ["a" * 40],
-            },
-        ),
-        (
-            "PATCH",
-            "/repos/test/events/git/refs/heads/master",
-            {"sha": "f" * 40, "force": False},
-        ),
+    if case == "timestamp-only":
+        return
+    (commit, parents, subject), *_ = history
+    assert subject == github_sync.COMMIT_MESSAGE
+    assert parents == [history[1][0]]
+    output = tmp_path / "output"
+    published = {
+        path: raw
+        for path, raw in local_github.files().items()
+        if path.startswith("web/output/")
+    }
+    snapshot = _snapshot(output)
+    # Exactly the reconciled snapshot: manifest plus the programmes it references.
+    # Files this commit left alone differ from it at most in their timestamps.
+    assert published.keys() == snapshot.keys()
+    changed = local_github.changed_paths(commit)
+    for path, raw in snapshot.items():
+        if path in changed:
+            assert published[path] == raw
+        assert _normalize_events_json(published[path]) == _normalize_events_json(raw)
+    assert local_github.files()["README.md"] == b"# events\n"
+    slugs = [
+        row["slug"] for row in json.loads(published[WEB_EVENTS_REPO_PATH])["occasions"]
     ]
+    assert changed == [expired, WEB_EVENTS_REPO_PATH]
+    if case == "another-writer":
+        assert history[1][2] == "writer B"
+        assert slugs == ["known", "other"]
+    else:
+        assert slugs == ["known"]
 
 
 def test_carried_programmes_use_the_export_year_at_an_iso_year_boundary(
@@ -697,20 +719,24 @@ def test_carried_programmes_use_the_export_year_at_an_iso_year_boundary(
     assert programme["programme"][0]["dateISO"] == "2027-01-02"
 
 
-def test_run_recovers_and_retries_after_a_programme_upload_outlives_its_manifest(
+def test_run_commits_over_a_legacy_upload_that_outlived_its_manifest(
     known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
     monkeypatch: pytest.MonkeyPatch,
-    local_site: LocalSite,
+    local_github: LocalGitHub,
     tmp_path: Path,
 ) -> None:
-    from boringhannover import github_sync
-
+    """The per-file writer could stop between a programme and its manifest.
+    The first one-commit run reconciles the last coherent snapshot and
+    replaces the torn head with a coherent one on top of it."""
     prior, event, files = known_publication
-    serve_github_publication(local_site, files, revision="c" * 40, tree_sha="d" * 40)
-    for path, value in list(local_site.pages.items()):
-        if "/contents/" in path:
-            local_site.pages[f"{path}?ref={'c' * 40}"] = value
-    serve_github_publication(local_site, files, parents=("c" * 40,))
+    coherent = local_github.commit(files, "legacy coherent publication")
+    torn = json.loads(files["web/output/occasions/known.json"])
+    torn["occasion"]["description"] = "Uploaded before its manifest."
+    local_github.commit(
+        {"web/output/occasions/known.json": json.dumps(torn).encode()},
+        "legacy programme upload",
+    )
+    torn_head = local_github.head()
     definition = replace(prior, description="Fresh source facts.")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
@@ -725,57 +751,27 @@ def test_run_recovers_and_retries_after_a_programme_upload_outlives_its_manifest
     )
     monkeypatch.setattr(main, "should_sync", lambda: True)
     monkeypatch.setattr(main, "backup_run", lambda _: True)
-    manifest_path = "/repos/test/events/contents/web/output/web_events.json"
-    local_site.put_statuses[manifest_path] = 503
-    with httpx.Client(base_url=local_site.url) as client:
 
-        def reconcile(output_dir: str, **kwargs: object) -> list[str]:
-            return github_sync.carry_forward_occasions(
-                output_dir, client=client, repo="test/events", **kwargs
-            )
+    assert main.run() is True
 
-        def publish(output_dir: str) -> bool:
-            try:
-                return all(
-                    _sync_file(client, "test/events", path, remote)
-                    for path, remote in _collect_web_sync_paths(output_dir)
-                )
-            except httpx.HTTPStatusError:
-                return False
-
-        monkeypatch.setattr(main, "carry_forward_occasions", reconcile)
-        monkeypatch.setattr(main, "sync_web_data_to_github", publish)
-        assert main.run() is False
-        assert [path for path, _ in local_site.puts] == [
-            "/repos/test/events/contents/web/output/occasions/known.json",
-            manifest_path,
-        ]
-        # The service persisted the programme PUT but rejected the manifest PUT.
-        for path, payload in local_site.puts:
-            if path != manifest_path:
-                files[path.removeprefix("/repos/test/events/contents/")] = (
-                    base64.b64decode(str(payload["content"]))
-                )
-        serve_github_publication(local_site, files, parents=("c" * 40,))
-        local_site.put_statuses.clear()
-        local_site.puts.clear()
-        assert main.run() is True
-    assert local_site.puts[-1][0] == manifest_path
-    published = json.loads(base64.b64decode(str(local_site.puts[-1][1]["content"])))
-    assert published["occasions"][0]["description"] == definition.description
-    assert any(path.endswith(f"?ref={'c' * 40}") for path in local_site.requests)
+    (_, parents, _), *_ = local_github.history()
+    assert parents == [torn_head]
+    assert ("GET", f"/repos/test/events/commits/{coherent}") in local_github.requests
+    published = local_github.files()
+    manifest = json.loads(published[WEB_EVENTS_REPO_PATH])
+    programme = json.loads(published["web/output/occasions/known.json"])
+    assert manifest["occasions"][0]["description"] == definition.description
+    assert programme["occasion"] == manifest["occasions"][0]
 
 
 def test_run_publishes_everything_else_when_one_occasion_changes_identity(
     known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
     monkeypatch: pytest.MonkeyPatch,
-    local_site: LocalSite,
+    local_github: LocalGitHub,
     tmp_path: Path,
 ) -> None:
-    from boringhannover import github_sync
-
     prior, event, files = known_publication
-    serve_github_publication(local_site, files)
+    local_github.commit(files, "prior publication")
     fresh_event = replace(event, title="Fresh concert after the incident")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
@@ -790,25 +786,11 @@ def test_run_publishes_everything_else_when_one_occasion_changes_identity(
     )
     monkeypatch.setattr(main, "should_sync", lambda: True)
     monkeypatch.setattr(main, "backup_run", lambda _: True)
-    with httpx.Client(base_url=local_site.url) as client:
 
-        def reconcile(output_dir: str, **kwargs: object) -> list[str]:
-            return github_sync.carry_forward_occasions(
-                output_dir, client=client, repo="test/events", **kwargs
-            )
+    assert main.run() is False
 
-        def publish(output_dir: str) -> bool:
-            return all(
-                _sync_file(client, "test/events", path, remote)
-                for path, remote in _collect_web_sync_paths(output_dir)
-            )
-
-        monkeypatch.setattr(main, "carry_forward_occasions", reconcile)
-        monkeypatch.setattr(main, "sync_web_data_to_github", publish)
-        assert main.run() is False
-    manifest_path = "/repos/test/events/contents/web/output/web_events.json"
-    published = json.loads(base64.b64decode(str(local_site.puts[-1][1]["content"])))
-    assert local_site.puts[-1][0] == manifest_path
+    published = json.loads(local_github.files()[WEB_EVENTS_REPO_PATH])
+    assert local_github.history()[0][2] == github_sync.COMMIT_MESSAGE
     assert [row["slug"] for row in published["occasions"]] == ["known"]
     assert [row["title"] for row in published["concerts"]] == [fresh_event.title]
 
@@ -823,7 +805,7 @@ def test_recovery_preserves_programme_only_updates_without_rewinding_new_manifes
     local_site: LocalSite,
     tmp_path: Path,
 ) -> None:
-    from boringhannover.publication import read_published_occasions
+    from boringhannover.publication import read_publication
 
     definition, event, _ = known_publication
     root = tmp_path / "versions"
@@ -880,13 +862,17 @@ def test_recovery_preserves_programme_only_updates_without_rewinding_new_manifes
     with httpx.Client(base_url=local_site.url) as client:
         if history == "changed-manifest":
             with pytest.raises(ValueError, match="rewinding a changed"):
-                read_published_occasions(client, "test/events")
+                read_publication(client, "test/events")
         elif history == "unavailable-parent":
             with pytest.raises(httpx.HTTPStatusError):
-                read_published_occasions(client, "test/events")
+                read_publication(client, "test/events")
         else:
-            restored = read_published_occasions(client, "test/events")
-            assert restored[definition.id]["programme"][-1]["status"] == "cancelled"
+            restored = read_publication(client, "test/events")
+            # Occasions come from the coherent commit; writes go on the head.
+            assert restored.revision == "a" * 40
+            assert restored.tree == "b" * 40
+            occasions = restored.occasions
+            assert occasions[definition.id]["programme"][-1]["status"] == "cancelled"
             assert f"/repos/test/events/commits/{'e' * 40}" not in local_site.requests
             if history == "coherent-head":
                 assert (
@@ -999,22 +985,15 @@ def test_run_never_backs_up_or_publishes_unvalidated_prior_state(
         },
     )
     monkeypatch.setattr(main, "should_sync", lambda: True)
+    monkeypatch.setattr(github_sync, "GITHUB_API_BASE", local_site.url)
+    monkeypatch.setenv("GITHUB_TOKEN", "test-token")
+    monkeypatch.setenv("GITHUB_REPO", "test/events")
     calls = []
     monkeypatch.setattr(main, "backup_run", lambda _: calls.append("backup") or True)
-    monkeypatch.setattr(
-        main, "sync_web_data_to_github", lambda _: calls.append("sync") or True
-    )
-    with httpx.Client(base_url=local_site.url) as client:
 
-        def reconcile(output_dir: str, **kwargs: object) -> list[str]:
-            return github_sync.carry_forward_occasions(
-                output_dir, client=client, repo="test/events", **kwargs
-            )
-
-        monkeypatch.setattr(main, "carry_forward_occasions", reconcile)
-        assert main.run(local=fault == "local-run") is (fault == "local-run")
+    assert main.run(local=fault == "local-run") is (fault == "local-run")
     assert calls == []
-    assert local_site.puts == []
+    assert local_site.writes == []
     assert (tmp_path / "output/web_events.json").exists()
     if fault in ("partial-discovery", "local-run"):
         assert local_site.requests == []
@@ -1529,7 +1508,7 @@ def test_carried_programme_follows_a_renamed_performance(
     second: list[str | tuple[str, dict[str, str]]],
     expected: list[tuple[str, str]],
     monkeypatch: pytest.MonkeyPatch,
-    local_site: LocalSite,
+    local_github: LocalGitHub,
     tmp_path: Path,
 ) -> None:
     """Two real runs: the occasion is carried forward while its row changes title."""
@@ -1588,39 +1567,13 @@ def test_carried_programme_follows_a_renamed_performance(
     monkeypatch.setattr(main, "fetch_all_events", lambda **_: run)
     monkeypatch.setattr(main, "should_sync", lambda: True)
     monkeypatch.setattr(main, "backup_run", lambda _: True)
-    serve_github_publication(local_site, {})
-    with httpx.Client(base_url=local_site.url) as client:
-        monkeypatch.setattr(
-            main,
-            "carry_forward_occasions",
-            lambda output_dir, **kwargs: github_sync.carry_forward_occasions(
-                output_dir, client=client, repo="test/events", **kwargs
-            ),
-            raising=False,
-        )
-        monkeypatch.setattr(
-            main,
-            "sync_web_data_to_github",
-            lambda output_dir: all(
-                _sync_file(client, "test/events", path, remote)
-                for path, remote in _collect_web_sync_paths(output_dir)
-            ),
-        )
-        assert main.run()
-        published = {
-            path.removeprefix("/repos/test/events/contents/"): base64.b64decode(
-                str(payload["content"])
-            )
-            for path, payload in local_site.puts
-        }
-        serve_github_publication(local_site, published)
-        # Second scrape: the calendar no longer lists the occasion, so it is
-        # carried forward, and the venue has renamed its row.
-        run["city_occasions"] = []
-        run["source_outcomes"] = [FETCHED, DISCOVERED]
-        run["big_events_radar"] = [other, *performances(second)]
-        local_site.puts.clear()
-        assert main.run()
+    assert main.run()
+    # Second scrape: the calendar no longer lists the occasion, so it is
+    # carried forward, and the venue has renamed its row.
+    run["city_occasions"] = []
+    run["source_outcomes"] = [FETCHED, DISCOVERED]
+    run["big_events_radar"] = [other, *performances(second)]
+    assert main.run()
 
     retained = json.loads((tmp_path / "output/occasions/known.json").read_text())
     assert [(row["title"], row["status"]) for row in retained["programme"]] == expected
