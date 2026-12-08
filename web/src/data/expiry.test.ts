@@ -79,7 +79,7 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
     writeFileSync(metadataPath, `export default ${JSON.stringify(metadata)};`);
     const mounts = [
       '-v', `${join(repo, 'nginx.conf')}:/etc/nginx/conf.d/default.conf:ro`,
-      '-v', `${join(repo, 'nginx/occasion-lifecycle.js')}:/etc/nginx/occasion-lifecycle.js:ro`,
+      '-v', `${join(repo, 'nginx')}:/etc/nginx/site:ro`,
       '-v', `${dist}:/usr/share/nginx/html:ro`,
     ];
     const started = command(['run', '-d', '--name', container, '-p', '127.0.0.1::8080',
