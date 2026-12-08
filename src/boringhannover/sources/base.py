@@ -20,18 +20,20 @@ from __future__ import annotations
 import logging
 import re
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
 import httpx
 
 from boringhannover.config import REQUEST_TIMEOUT_SECONDS, USER_AGENT
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.date_parsing import log_unknown_month, lookup_german_month
+from boringhannover.source_outcomes import ItemCounts, describe_error
 
 
 if TYPE_CHECKING:
@@ -55,6 +57,7 @@ logger = logging.getLogger(__name__)
 _REGISTRY: dict[str, type[BaseSource]] = {}
 
 T = TypeVar("T", bound="BaseSource")
+Item = TypeVar("Item")
 
 
 def register_source(name: str) -> Callable[[type[T]], type[T]]:
@@ -135,6 +138,8 @@ class BaseSource(ABC):
     enabled: ClassVar[bool] = True
     max_events: ClassVar[int | None] = None
     occasion: ClassVar[OccasionDefinition | None] = None
+    # Set on the instance by parse_items; None means the adapter does not count.
+    items: ItemCounts | None = None
 
     @abstractmethod
     def fetch(self) -> list[Event]:
@@ -146,6 +151,47 @@ class BaseSource(ABC):
         Raises:
             httpx.RequestError: If the HTTP request fails.
         """
+
+    def parse_items(
+        self, candidates: Iterable[Item], parse: Callable[[Item], Event | None]
+    ) -> list[Event]:
+        """Parse candidates one at a time, so one bad row never costs the rest.
+
+        ``parse`` returns None to exclude a candidate on purpose and raises
+        when it is malformed. Both are counted in ``self.items`` across calls.
+        """
+        counts = self.items or ItemCounts()
+        events: list[Event] = []
+        seen = excluded = malformed = 0
+        first_error = counts.first_error
+        for candidate in candidates:
+            seen += 1
+            try:
+                event = parse(candidate)
+            except Exception as exc:
+                malformed += 1
+                first_error = first_error or describe_error(exc)
+                logger.debug("%s: malformed item: %s", self.source_name, exc)
+                continue
+            if event is None:
+                excluded += 1
+            else:
+                events.append(event)
+        self.items = replace(
+            counts,
+            candidates=counts.candidates + seen,
+            excluded=counts.excluded + excluded,
+            malformed=counts.malformed + malformed,
+            first_error=first_error,
+        )
+        return events
+
+    def note_incomplete(self, reason: str) -> None:
+        """Record that some candidates were never seen, such as a failed page."""
+        counts = self.items or ItemCounts()
+        self.items = replace(
+            counts, incomplete="; ".join(filter(None, [counts.incomplete, reason]))
+        )
 
     def discover_occasions(self) -> list[OccasionDefinition]:
         """Return source-owned occasion summaries, if this source has one.

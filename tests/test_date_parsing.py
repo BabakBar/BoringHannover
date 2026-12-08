@@ -128,8 +128,16 @@ def test_zag_arena_accepts_observed_punctuated_abbreviation() -> None:
     ("parse", "raw_value"),
     [
         (lambda: ZAGArenaSource()._parse_date(_zag_item("22", "Xyz."))[0], "22 Xyz."),
-        # The whole event is dropped, not just its date.
-        (lambda: ZAGArenaSource()._parse_event(_zag_item("22", "Xyz")), "22 Xyz"),
+        # The whole card is dropped (and counted malformed), not just its date.
+        (
+            lambda: (
+                ZAGArenaSource()._parse_events(
+                    BeautifulSoup(str(_zag_item("22", "Xyz")), "html.parser")
+                )
+                or None
+            ),
+            "22 Xyz",
+        ),
         (
             lambda: BeiChezHeinzSource()._parse_date_time(
                 "Samstag 22. Foobar 2025 | Beginn: 20.00 Uhr"

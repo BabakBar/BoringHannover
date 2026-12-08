@@ -21,7 +21,7 @@ from boringhannover.aggregator import fetch_all_events
 from boringhannover.backup import backup_run
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.github_sync import publish_web_data, should_sync
-from boringhannover.output import export_run
+from boringhannover.output import export_run, record_source_outcomes
 from boringhannover.source_outcomes import publication_refusal
 
 
@@ -114,6 +114,7 @@ def _run(*, local: bool) -> bool:
         # writes its local output, partial results included, for diagnosis.
         logger.info("Exporting data...")
         export_run(events_data, now=now)
+        record_source_outcomes(events_data, now=now)
 
         # Step 3: Refuse to replace the public site on a critical or total
         # collection failure. Its output is neither published nor backed up

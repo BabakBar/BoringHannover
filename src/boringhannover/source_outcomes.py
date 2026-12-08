@@ -20,7 +20,9 @@ if TYPE_CHECKING:
 
 __all__ = [
     "CRITICAL_DISCOVERY",
+    "MALFORMED_SHARE",
     "IncompleteDiscoveryError",
+    "ItemCounts",
     "SourceOutcome",
     "describe_error",
     "publication_refusal",
@@ -31,6 +33,9 @@ State = Literal["success", "empty", "partial", "failed", "disabled"]
 Completion = Literal["complete", "incomplete", "unknown"]
 
 _MAX_REASON_LENGTH = 200
+# A fetch whose malformed items reach this share of its candidates is partial:
+# one odd card is noise, a tenth of the listing is a parser out of step.
+MALFORMED_SHARE: Final[float] = 0.1
 
 logger = logging.getLogger(__name__)
 
@@ -64,13 +69,52 @@ def describe_error(exc: BaseException) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class ItemCounts:
+    """What one fetch saw, item by item.
+
+    Every candidate the adapter recognised is either valid, excluded on
+    purpose (a dubbed film, a German-only play) or malformed (unparseable or
+    rejected by Event validation). ``incomplete`` says why some candidates
+    were never seen, such as a listing page that failed.
+    """
+
+    candidates: int = 0
+    excluded: int = 0
+    malformed: int = 0
+    first_error: str = ""
+    incomplete: str = ""
+
+    @property
+    def valid(self) -> int:
+        return self.candidates - self.excluded - self.malformed
+
+    def shortfall(self) -> str:
+        """Why this fetch is partial, or "" if its items are trustworthy."""
+        if self.incomplete:
+            return self.incomplete
+        if self.malformed and self.malformed >= MALFORMED_SHARE * self.candidates:
+            return (
+                f"{self.malformed} of {self.candidates} items malformed, "
+                f"first: {self.first_error}"
+            )
+        return ""
+
+    def __str__(self) -> str:
+        return (
+            f"{self.candidates} candidates: {self.valid} valid, "
+            f"{self.excluded} excluded, {self.malformed} malformed"
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class SourceOutcome:
     """One source operation's result in one run.
 
     ``count`` is the number of usable items the operation produced, kept
     even when it stopped early. ``completion`` is only "complete" when the
     operation itself confirmed it read the whole source; a fetch adapter
-    cannot, so its zero is never proof of an empty source.
+    cannot, so its zero is never proof of an empty source. ``items`` holds
+    the per-item counts of a fetch whose adapter reports them.
     """
 
     source: str
@@ -79,6 +123,7 @@ class SourceOutcome:
     count: int
     completion: Completion
     reason: str = ""
+    items: ItemCounts | None = None
 
     @classmethod
     def finished(
@@ -88,10 +133,16 @@ class SourceOutcome:
         count: int,
         *,
         completion: Completion,
+        items: ItemCounts | None = None,
     ) -> SourceOutcome:
         """Record an operation that returned normally."""
         return cls(
-            source, operation, "success" if count else "empty", count, completion
+            source,
+            operation,
+            "success" if count else "empty",
+            count,
+            completion,
+            items=items,
         )
 
     @classmethod
@@ -101,9 +152,10 @@ class SourceOutcome:
         operation: Operation,
         count: int,
         reason: str,
+        items: ItemCounts | None = None,
     ) -> SourceOutcome:
         """Record an operation that kept ``count`` items but stopped short."""
-        return cls(source, operation, "partial", count, "incomplete", reason)
+        return cls(source, operation, "partial", count, "incomplete", reason, items)
 
     @classmethod
     def failed(
@@ -125,6 +177,8 @@ class SourceOutcome:
             f"{self.source} {self.operation}: {self.state}, "
             f"{self.count} usable, completion {self.completion}"
         )
+        if self.items is not None:
+            text += f"; {self.items}"
         return f"{text} ({self.reason})" if self.reason else text
 
 

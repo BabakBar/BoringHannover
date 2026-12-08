@@ -86,79 +86,48 @@ class ZAGArenaSource(BaseSource):
         return events
 
     def _parse_events(self, soup: BeautifulSoup) -> list[Event]:
-        """Parse all events from the page.
+        """Parse each listed card; a card that cannot be read is counted."""
+        cards = soup.select(self.SELECTOR_EVENT)
+        return self.parse_items(
+            cards[: self.max_events or len(cards)], self._parse_event
+        )
 
-        Args:
-            soup: Parsed HTML document.
+    def _parse_event(self, item: Tag) -> Event:
+        """Parse one card, raising when it lacks what an event needs."""
+        title_elem = item.select_one(self.SELECTOR_TITLE)
+        if not title_elem:
+            msg = "card has no title"
+            raise ValueError(msg)
+        title = title_elem.get_text(strip=True)
 
-        Returns:
-            List of parsed Event objects.
-        """
-        events: list[Event] = []
-        event_items = soup.select(self.SELECTOR_EVENT)
+        event_date, time_str, time_confidence = self._parse_date(item)
+        if not event_date:
+            msg = f"card has no readable date: {title}"
+            raise ValueError(msg)
 
-        limit = self.max_events or len(event_items)
-        for item in event_items[:limit]:
-            event = self._parse_event(item)
-            if event:
-                events.append(event)
+        link_elem = item.select_one(self.SELECTOR_LINK)
+        if not link_elem:
+            msg = f"card has no link: {title}"
+            raise ValueError(msg)
+        href = link_elem.get("href")
+        event_url = str(href) if href else ""
+        if event_url and not event_url.startswith("http"):
+            event_url = f"{self.BASE_URL}{event_url}"
 
-        return events
-
-    def _parse_event(self, item: Tag) -> Event | None:
-        """Parse a single event item.
-
-        Args:
-            item: BeautifulSoup Tag element representing one event.
-
-        Returns:
-            Parsed Event or None if parsing fails.
-        """
-        try:
-            # Extract title
-            title_elem = item.select_one(self.SELECTOR_TITLE)
-            if not title_elem:
-                return None
-            title = title_elem.get_text(strip=True)
-
-            # Parse date from date-time element
-            event_date, time_str, time_confidence = self._parse_date(item)
-            if not event_date:
-                return None
-
-            # Extract URL
-            link_elem = item.select_one(self.SELECTOR_LINK)
-            if not link_elem:
-                return None
-            href = link_elem.get("href")
-            event_url = str(href) if href else ""
-            if event_url and not event_url.startswith("http"):
-                event_url = f"{self.BASE_URL}{event_url}"
-
-            # Extract image URL if available
-            image_url = self._extract_image_url(item)
-
-            # Determine event type from URL
-            event_type = self._determine_event_type(event_url)
-
-            return Event(
-                title=title,
-                date=event_date,
-                venue=self.source_name,
-                url=event_url,
-                category="radar",
-                metadata={
-                    "time": time_str,
-                    "time_confidence": time_confidence,
-                    "event_type": event_type,
-                    "image_url": image_url,
-                    "address": self.ADDRESS,
-                },
-            )
-
-        except Exception as exc:
-            logger.debug("Error parsing %s event: %s", self.source_name, exc)
-            return None
+        return Event(
+            title=title,
+            date=event_date,
+            venue=self.source_name,
+            url=event_url,
+            category="radar",
+            metadata={
+                "time": time_str,
+                "time_confidence": time_confidence,
+                "event_type": self._determine_event_type(event_url),
+                "image_url": self._extract_image_url(item),
+                "address": self.ADDRESS,
+            },
+        )
 
     def _parse_date(self, item: Tag) -> tuple[datetime | None, str, str]:
         """Parse date and time from event item.
