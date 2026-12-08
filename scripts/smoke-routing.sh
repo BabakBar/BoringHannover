@@ -15,10 +15,19 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # never drift from what actually serves the site.
 IMAGE="$(grep -oE '^FROM nginx:[^ ]+' "$REPO_ROOT/Dockerfile.web" | head -1 | cut -d' ' -f2)"
 CONTAINER="boringhannover-smoke-$$"
+# A user-defined network gives nginx the Docker resolver its config names, as
+# in production, and lets a forged analytics upstream answer for its hostname.
+NETWORK="boringhannover-smoke-$$"
+FORGED="boringhannover-smoke-forged-$$"
+FORGED_DIR="$(mktemp -d)"
 PORT="${SMOKE_PORT:-18099}"
 FAILED=0
 
-cleanup() { docker rm -f "$CONTAINER" >/dev/null 2>&1 || true; }
+cleanup() {
+  docker rm -f "$CONTAINER" "$FORGED" >/dev/null 2>&1 || true
+  docker network rm "$NETWORK" >/dev/null 2>&1 || true
+  rm -rf "$FORGED_DIR"
+}
 trap cleanup EXIT
 
 if [[ "${1:-}" != "--no-build" && ! -f "$REPO_ROOT/web/dist/index.html" ]]; then
@@ -31,10 +40,30 @@ if [[ ! -f "$REPO_ROOT/web/dist/index.html" ]]; then
   exit 1
 fi
 
+docker network create "$NETWORK" >/dev/null
+
+echo "==> Starting a forged analytics upstream with a self-signed certificate"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=umami.fabriktakt.com" \
+  -addext "subjectAltName=DNS:umami.fabriktakt.com" \
+  -keyout "$FORGED_DIR/key.pem" -out "$FORGED_DIR/cert.pem" 2>/dev/null
+cat >"$FORGED_DIR/default.conf" <<'CONF'
+server {
+    listen 443 ssl;
+    ssl_certificate /forged/cert.pem;
+    ssl_certificate_key /forged/key.pem;
+    return 200 "forged\n";
+}
+CONF
+chmod a+r "$FORGED_DIR"/*
+docker run -d --name "$FORGED" --network "$NETWORK" --network-alias umami.fabriktakt.com \
+  -v "$FORGED_DIR:/forged:ro" \
+  -v "$FORGED_DIR/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+  "$IMAGE" >/dev/null
+
 echo "==> Starting $IMAGE on :$PORT"
-docker run -d --name "$CONTAINER" -p "$PORT:8080" \
+docker run -d --name "$CONTAINER" --network "$NETWORK" -p "$PORT:8080" \
   -v "$REPO_ROOT/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
-  -v "$REPO_ROOT/nginx/occasion-lifecycle.js:/etc/nginx/occasion-lifecycle.js:ro" \
+  -v "$REPO_ROOT/nginx:/etc/nginx/site:ro" \
   -v "$REPO_ROOT/web/dist:/usr/share/nginx/html:ro" \
   "$IMAGE" nginx -g 'load_module modules/ngx_http_js_module.so; daemon off;' >/dev/null
 
@@ -81,6 +110,35 @@ expect_redirect() {
     printf '  ok    %-34s -> %s\n' "$path" "$got"
   else
     printf '  FAIL  %-34s Location %s, want %s\n' "$path" "${got:-<none>}" "$want"
+    FAILED=1
+  fi
+}
+
+# expect_security_headers <path> <status>: every response carries the shared
+# security headers exactly once, whichever location answered it, and at most
+# one Cache-Control.
+expect_security_headers() {
+  local path="$1" want="$2"
+  local headers got csp count header directive problems=()
+  # One attempt: curl --retry repeats a 502 and dumps every attempt's headers.
+  headers="$(curl -s --max-time 10 -o /dev/null -D - "$BASE$path" 2>/dev/null | tr -d '\r' || true)"
+  got="$(awk 'NR==1{print $2}' <<<"$headers")"
+  [[ "$got" == "$want" ]] || problems+=("status ${got:-none}, want $want")
+  for header in x-frame-options x-content-type-options referrer-policy content-security-policy; do
+    count="$(grep -ci "^$header:" <<<"$headers" || true)"
+    [[ "$count" == 1 ]] || problems+=("$header x$count")
+  done
+  count="$(grep -ci '^cache-control:' <<<"$headers" || true)"
+  [[ "$count" -le 1 ]] || problems+=("cache-control x$count")
+  grep -qi '^x-xss-protection:' <<<"$headers" && problems+=("deprecated x-xss-protection")
+  csp="$(grep -i '^content-security-policy:' <<<"$headers" || true)"
+  for directive in "base-uri 'self'" "form-action 'self'" "frame-ancestors 'self'"; do
+    grep -qF "$directive" <<<"$csp" || problems+=("CSP lacks $directive")
+  done
+  if [[ ${#problems[@]} -eq 0 ]]; then
+    printf '  ok    %-34s %s, headers once\n' "$path" "$got"
+  else
+    printf '  FAIL  %-34s %s\n' "$path" "$(IFS=';'; echo "${problems[*]}")"
     FAILED=1
   fi
 }
@@ -136,6 +194,27 @@ else
     printf '  FAIL  %-34s not a cacheable 200 image/png\n' "/$poster"
     FAILED=1
   fi
+fi
+
+echo "==> Every location sends the security headers once"
+expect_security_headers / 200
+expect_security_headers /impressum/ 200
+expect_security_headers /impressum/index.html 200
+[[ -n "$css" ]] && expect_security_headers "$css" 200
+expect_security_headers /does-not-exist/ 404
+expect_security_headers /health 200
+# The forged upstream presents a certificate no public CA signed. A 200 here
+# means nginx stopped verifying the analytics upstream, which runs as this origin.
+echo "==> The analytics proxy refuses an upstream it cannot verify"
+expect_security_headers /s/t.js 502
+expect_security_headers /s/api/send 502
+# A 502 alone would also follow an unreachable upstream, so require the cause.
+if docker logs "$CONTAINER" 2>&1 | grep -q 'upstream SSL certificate verify error'; then
+  echo "  ok    nginx rejected the forged certificate"
+else
+  echo "  FAIL  the 502 was not a certificate rejection"
+  docker logs "$CONTAINER" 2>&1 | grep -i upstream | tail -3
+  FAILED=1
 fi
 
 # The contact form loads Turnstile's script and challenge frame from Cloudflare;
