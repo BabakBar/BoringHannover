@@ -1,0 +1,6 @@
+[install]
+# Compromised releases are usually yanked within days, so resolution ignores
+# anything published in the last week (in seconds). Frozen installs of the
+# lockfile are unaffected. Urgent security fix: list the package in
+# minimumReleaseAgeExcludes for that update, then remove it.
+minimumReleaseAge = 604800
