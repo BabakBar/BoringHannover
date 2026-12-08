@@ -5394,39 +5394,9 @@
           "uniques": 3
         },
         {
-          "path": "/BabakBar/BoringHannover",
-          "title": "Overview",
-          "count": 6,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pulls",
-          "title": "/pulls",
-          "count": 3,
-          "uniques": 1
-        },
-        {
           "path": "/BabakBar/BoringHannover/actions/runs/46322090860",
           "title": "/actions/runs/46322090860",
           "count": 2,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/commit/1427f568c2232871e7ac347ca217bffed8b1869a",
-          "title": "/commit/1427f568c2232871e7ac347ca217bffed8b1869a",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/commits/master",
-          "title": "/commits/master",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pull/125",
-          "title": "/pull/125",
-          "count": 1,
           "uniques": 1
         }
       ]
