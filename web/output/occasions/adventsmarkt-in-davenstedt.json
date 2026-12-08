@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "Tue 24 Nov 10:00"
+    "updatedAt": "Sun 06 Dec 19:00"
   },
   "occasion": {
     "id": "hannover-festivals:adventsmarkt-in-davenstedt",
@@ -12,7 +12,7 @@
     "location": "Ev.-luth. St. Johannes-Kirche Davenstedt",
     "description": "Adventsmarkt in Davenstedt at Ev.-luth. St. Johannes-Kirche Davenstedt. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-in-Davenstedt",
-    "status": "upcoming",
+    "status": "ended",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/adventsmarkt-in-davenstedt.json",

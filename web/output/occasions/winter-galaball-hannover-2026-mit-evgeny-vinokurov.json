@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "updatedAt": "Tue 01 Dec 10:00"
+  },
+  "occasion": {
+    "id": "hannover-festivals:winter-galaball-hannover-2026-mit-evgeny-vinokurov",
+    "slug": "winter-galaball-hannover-2026-mit-evgeny-vinokurov",
+    "name": "Winter-Galaball Hannover 2026 mit Evgeny Vinokurov",
+    "kind": "festival",
+    "startDate": "2026-12-05",
+    "endDate": "2026-12-05",
+    "location": "Theodor-Heuss-Platz 1-3, 30175 Hannover",
+    "description": "Winter-Galaball Hannover 2026 mit Evgeny Vinokurov at Theodor-Heuss-Platz 1-3, 30175 Hannover. See the source for details.",
+    "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Winter-Galaball-Hannover-2026-mit-Evgeny-Vinokurov",
+    "status": "ended",
+    "programmeCount": 0,
+    "locationCount": 0,
+    "programmePath": "occasions/winter-galaball-hannover-2026-mit-evgeny-vinokurov.json",
+    "preview": [],
+    "occurrences": [
+      {
+        "date": "2026-12-05",
+        "startTime": "19:00"
+      }
+    ],
+    "scheduleConfidence": "continuous",
+    "place": {
+      "street": "Theodor-Heuss-Platz 1-3",
+      "postalCode": "30175",
+      "locality": "Hannover",
+      "municipality": "Hannover"
+    },
+    "area": "city"
+  },
+  "programme": []
+}

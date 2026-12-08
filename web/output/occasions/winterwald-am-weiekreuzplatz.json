@@ -1,13 +1,13 @@
 {
   "meta": {
-    "updatedAt": "Tue 24 Nov 10:00"
+    "updatedAt": "Tue 08 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:winterwald-am-weiekreuzplatz",
     "slug": "winterwald-am-weiekreuzplatz",
     "name": "Winterwald am Weißekreuzplatz",
     "kind": "festival",
-    "startDate": "2026-11-23",
+    "startDate": "2026-12-07",
     "endDate": "2026-12-22",
     "location": "Wintergarten am Reimanns Eck",
     "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
@@ -18,76 +18,6 @@
     "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-11-24",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-25",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-26",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-27",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-28",
-        "startTime": "14:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-29",
-        "startTime": "14:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-11-30",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-01",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-02",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-03",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-04",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-05",
-        "startTime": "14:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-06",
-        "startTime": "14:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-07",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
       {
         "date": "2026-12-08",
         "startTime": "16:00",

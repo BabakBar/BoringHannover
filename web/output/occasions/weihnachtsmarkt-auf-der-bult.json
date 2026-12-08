@@ -12,17 +12,12 @@
     "location": "Melanchthonkirche Bult",
     "description": "Weihnachtsmarkt auf der Bult at Melanchthonkirche Bult. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-auf-der-Bult",
-    "status": "upcoming",
+    "status": "ended",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/weihnachtsmarkt-auf-der-bult.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-05",
-        "startTime": "14:00",
-        "endTime": "18:00"
-      },
       {
         "date": "2026-12-06",
         "startTime": "12:00",
