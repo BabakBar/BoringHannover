@@ -14,6 +14,7 @@ import logging
 import re
 import time
 from datetime import datetime
+from functools import partial
 from typing import TYPE_CHECKING, ClassVar
 
 from bs4 import BeautifulSoup
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
 from boringhannover.models import Event
+from boringhannover.source_outcomes import describe_error
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
@@ -126,6 +128,7 @@ class FaustSource(BaseSource):
                     logger.warning(
                         "Failed to fetch Faust category rub=%d: %s", rub, exc
                     )
+                    self.note_incomplete(f"rub={rub} failed: {describe_error(exc)}")
 
         # Sort by date and apply limit
         all_events.sort(key=lambda e: e.date)
@@ -156,7 +159,6 @@ class FaustSource(BaseSource):
         Returns:
             List of parsed Event objects.
         """
-        events: list[Event] = []
         if seen_urls is None:
             seen_urls = set()
 
@@ -174,16 +176,14 @@ class FaustSource(BaseSource):
                 seen_urls.add(href)
                 unique_links.append(link)
 
-        for link in unique_links:
-            event = self._parse_event(
-                link,
+        return self.parse_items(
+            unique_links,
+            partial(
+                self._parse_event,
                 event_type=event_type,
                 requires_english=requires_english,
-            )
-            if event:
-                events.append(event)
-
-        return events
+            ),
+        )
 
     def _parse_event(
         self,
@@ -199,70 +199,55 @@ class FaustSource(BaseSource):
             requires_english: If True, skip events without English indicators.
 
         Returns:
-            Parsed Event or None if parsing fails or filters apply.
+            Parsed Event, or None for a Bühne event that is not in English.
+
+        Raises:
+            ValueError: If the link lacks a date, text or title.
         """
-        try:
-            href_raw = link.get("href", "")
-            href = str(href_raw) if href_raw else ""
-            if not href:
-                return None
+        href_raw = link.get("href", "")
+        href = str(href_raw) if href_raw else ""
+        event_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
-            # Build full URL
-            event_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+        # Extract date from URL: /veranstaltungen/november/211125-le-fly.html
+        event_date = self._parse_date_from_url(href)
+        if not event_date:
+            msg = f"no date in link {href!r}"
+            raise ValueError(msg)
 
-            # Extract date from URL: /veranstaltungen/november/211125-le-fly.html
-            event_date = self._parse_date_from_url(href)
-            if not event_date:
-                return None
+        text_content = link.get_text(separator="\n", strip=True)
+        lines = [line.strip() for line in text_content.split("\n") if line.strip()]
+        title, time_str, time_confidence, location, price = self._parse_event_content(
+            lines
+        )
+        if not title:
+            msg = f"no title in link {href!r}"
+            raise ValueError(msg)
 
-            # Get the text content and parse it
-            text_content = link.get_text(separator="\n", strip=True)
-            lines = [line.strip() for line in text_content.split("\n") if line.strip()]
+        if time_confidence == CONFIRMED_TIME:
+            event_date = self._apply_start_time(event_date, time_str)
 
-            if not lines:
-                return None
-
-            # Parse the structured content
-            title, time_str, time_confidence, location, price = (
-                self._parse_event_content(lines)
-            )
-
-            if not title:
-                return None
-
-            if time_confidence == CONFIRMED_TIME:
-                event_date = self._apply_start_time(event_date, time_str)
-
-            # For Bühne events, check if it's in English
-            if requires_english:
-                full_text = " ".join(lines).lower()
-                if not self._is_english_event(title, full_text):
-                    logger.debug("Skipping non-English Bühne event: %s", title)
-                    return None
-
-            # Extract image URL if available
-            image_url = self._extract_image_url(link)
-
-            return Event(
-                title=title,
-                date=event_date,
-                venue=self.source_name,
-                url=event_url,
-                category="radar",
-                metadata={
-                    "time": time_str,
-                    "time_confidence": time_confidence,
-                    "location": location,  # Sub-venue within Faust
-                    "price": price,
-                    "event_type": event_type,
-                    "image_url": image_url,
-                    "address": self.ADDRESS,
-                },
-            )
-
-        except Exception as exc:
-            logger.debug("Error parsing %s event: %s", self.source_name, exc)
+        if requires_english and not self._is_english_event(
+            title, " ".join(lines).lower()
+        ):
+            logger.debug("Skipping non-English Bühne event: %s", title)
             return None
+
+        return Event(
+            title=title,
+            date=event_date,
+            venue=self.source_name,
+            url=event_url,
+            category="radar",
+            metadata={
+                "time": time_str,
+                "time_confidence": time_confidence,
+                "location": location,  # Sub-venue within Faust
+                "price": price,
+                "event_type": event_type,
+                "image_url": self._extract_image_url(link),
+                "address": self.ADDRESS,
+            },
+        )
 
     def _is_english_event(self, title: str, description: str) -> bool:
         """Check if an event appears to be in English.

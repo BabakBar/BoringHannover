@@ -25,6 +25,7 @@ from boringhannover.event_time import CONFIRMED_TIME
 from boringhannover.models import Event
 from boringhannover.occasions import Admission, OccasionDefinition, Occurrence
 from boringhannover.output import export_run
+from boringhannover.source_outcomes import ItemCounts, SourceOutcome
 from boringhannover.sources.festivals.maschseefest import MaschseefestSource
 
 
@@ -121,6 +122,15 @@ def exported(tmp_path: Path) -> Path:
                 _occasion("kiezkultur", "Kiezkultur Festival"),
                 _occasion("quiet-market", "Quiet Market"),
             ],
+            "source_outcomes": [
+                SourceOutcome.partial(
+                    "zag_arena",
+                    "fetch",
+                    1,
+                    "2 of 4 items malformed, first: ValueError: card has no title",
+                    ItemCounts(4, 1, 2, "ValueError: card has no title"),
+                )
+            ],
         },
         tmp_path,
         now=NOW,
@@ -193,6 +203,24 @@ def test_restored_snapshot_keeps_every_event_and_occasion_fact(
     assert lakeside["source_url"].endswith("/lakeside")
     assert lakeside["admission"] == [
         {"price": "€23.80", "label": "Erwachsene", "is_from": True}
+    ]
+    # Per-item counts survive, so a later run can be compared with this one.
+    assert archive["source_outcomes"] == [
+        {
+            "source": "zag_arena",
+            "operation": "fetch",
+            "state": "partial",
+            "count": 1,
+            "completion": "incomplete",
+            "reason": "2 of 4 items malformed, first: ValueError: card has no title",
+            "items": {
+                "candidates": 4,
+                "excluded": 1,
+                "malformed": 2,
+                "first_error": "ValueError: card has no title",
+                "incomplete": "",
+            },
+        }
     ]
     web = json.loads(restored["occasions/lakeside.json"])
     assert web["occasion"]["admission"] == [

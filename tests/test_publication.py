@@ -1065,7 +1065,12 @@ def test_weekday_schedule_upgrade_requires_unchanged_prior_source_evidence(
         occurrences=(),
         hours_text="" if change == "missing-evidence" else raw,
     )
-    data = {"movies_this_week": [], "big_events_radar": [], "city_occasions": [prior]}
+    data = {
+        "movies_this_week": [],
+        "big_events_radar": [],
+        "city_occasions": [prior],
+        "source_outcomes": [FETCHED],
+    }
     root = tmp_path / "output"
     export_run(data, root, now=now - timedelta(days=1))
     files = {

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -17,7 +18,11 @@ from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
 from boringhannover.exporters import export_web_json
 from boringhannover.occasions import Admission, Occurrence, Place
-from boringhannover.source_outcomes import publication_refusal
+from boringhannover.source_outcomes import (
+    ItemCounts,
+    SourceOutcome,
+    publication_refusal,
+)
 from boringhannover.sources.base import create_http_client
 from boringhannover.sources.cinema.apollokino import ApollokinoSource
 from boringhannover.sources.cinema.astor import AstorSource
@@ -35,12 +40,16 @@ from boringhannover.sources.concerts.punkrock_konzerte import (
     PunkrockKonzerteSource,
 )
 from boringhannover.sources.concerts.weltspiele import WeltspieleSource
+from boringhannover.sources.concerts.zag_arena import ZAGArenaSource
 from boringhannover.sources.sports.hannover_96 import Hannover96Source
 from conftest import serve_christmas_calendar
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from boringhannover.models import Event
+    from boringhannover.sources.base import BaseSource
     from conftest import LocalSite
 
 
@@ -304,6 +313,209 @@ def test_astor_keeps_original_versions_and_drops_german_dubs(
     assert events[0].metadata["duration"] == 120
     assert events[0].metadata["genres"] == ["Drama"]
     assert events[0].metadata["language"] == "Sprache: Englisch"
+
+
+def _zag_without_a_title(site: LocalSite) -> tuple[type[BaseSource], str]:
+    soup = BeautifulSoup(
+        (FIXTURES / "zag_arena_listing.html").read_text(encoding="utf-8"),
+        "html.parser",
+    )
+    (title,) = (
+        title
+        for title in soup.select(ZAGArenaSource.SELECTOR_TITLE)
+        if title.get_text(strip=True) == "PUR"
+    )
+    title.decompose()
+    site.pages["/veranstaltungen/"] = (200, str(soup))
+
+    class LocalZAG(ZAGArenaSource):
+        URL = f"{site.url}/veranstaltungen/"
+
+    return LocalZAG, ""
+
+
+def _faust_without_a_title_and_a_failed_page(
+    site: LocalSite,
+) -> tuple[type[BaseSource], str]:
+    # Livemusik listing captured verbatim from kulturzentrum-faust.de on
+    # 9 Dec 2026; the first card loses its title, as after a markup change.
+    soup = BeautifulSoup(
+        (FIXTURES / "faust_livemusik.html").read_text(encoding="utf-8"),
+        "html.parser",
+    )
+    card = soup.select("a.tsrCont")[0]
+    for line in card.select(".tmTitle1, .tmTitle2, .tmDaten"):
+        line.decompose()
+    site.pages["/veranstaltungen.html?rub=2"] = (200, str(soup))
+    site.pages["/veranstaltungen.html?rub=1"] = (200, "<html></html>")
+
+    class LocalFaust(FaustSource):
+        BASE_URL = site.url
+
+    return LocalFaust, f"{site.url}/veranstaltungen.html?rub=4"
+
+
+def _astor(payload: object) -> Callable[[LocalSite], tuple[type[BaseSource], str]]:
+    def serve(site: LocalSite) -> tuple[type[BaseSource], str]:
+        site.pages["/program"] = (200, json.dumps(payload))
+
+        class LocalAstor(AstorSource):
+            API_URL = f"{site.url}/program"
+
+        return LocalAstor, ""
+
+    return serve
+
+
+ASTOR_MOVIES = [
+    {"id": 100, "name": "Test Movie"},
+    {"id": 200, "name": ""},
+]
+NO_TITLE = "ValueError: card has no title"
+BAD_START = "ValueError: Invalid isoformat string: '24.11.2026 22:00'"
+FAUST_NO_TITLE = (
+    "ValueError: no title in link "
+    "'/veranstaltungen/dezember/101226-geheimkonzert-by-rausgegangen.html'"
+)
+
+
+@pytest.mark.parametrize(
+    ("serve", "titles", "outcome"),
+    [
+        pytest.param(
+            _zag_without_a_title,
+            [
+                "NIGHT OF THE PROMS",
+                "KONSTANTINOS ARGIROS \N{EN DASH} ABGESAGT",
+                "TESTKONZERT \N{EN DASH} VERSCHOBEN",
+            ],
+            SourceOutcome.partial(
+                "source",
+                "fetch",
+                3,
+                f"1 of 4 items malformed, first: {NO_TITLE}",
+                ItemCounts(4, 0, 1, NO_TITLE),
+            ),
+            id="zag-card-without-title",
+        ),
+        pytest.param(
+            _faust_without_a_title_and_a_failed_page,
+            [
+                "Smoke Blow",
+                "Music Unlimited Bigband",
+                "Wisecräcker",
+                "Jonathan Zelter",
+                "Jonathan Zelter",
+                "The Hirsch Effekt",
+                "Nickless",
+                "Ravyn",
+                "The Notwist",
+                "STNA",
+                "The Busters",
+            ],
+            SourceOutcome.partial(
+                "source",
+                "fetch",
+                11,
+                "{reason}",
+                ItemCounts(12, 0, 1, FAUST_NO_TITLE, "{reason}"),
+            ),
+            id="faust-card-without-title-and-failed-page",
+        ),
+        # #146: a bad timestamp or an untitled film costs only its own row,
+        # and nothing is published as "Unknown".
+        pytest.param(
+            _astor(
+                {
+                    "movies": ASTOR_MOVIES,
+                    "performances": [
+                        {
+                            "movieId": 100,
+                            "begin": "2026-11-24T19:30:00",
+                            "language": "Sprache: Englisch",
+                        },
+                        {
+                            "movieId": 100,
+                            "begin": "2026-11-24T20:00:00",
+                            "language": "Sprache: Deutsch",
+                        },
+                        {
+                            "movieId": 100,
+                            "begin": "24.11.2026 22:00",
+                            "language": "Sprache: Englisch",
+                        },
+                        {
+                            "movieId": 200,
+                            "begin": "2026-11-24T21:00:00",
+                            "language": "Sprache: Englisch",
+                        },
+                    ],
+                }
+            ),
+            ["Test Movie"],
+            SourceOutcome.partial(
+                "source",
+                "fetch",
+                1,
+                f"2 of 4 items malformed, first: {BAD_START}",
+                ItemCounts(4, 1, 2, BAD_START),
+            ),
+            id="astor-bad-start-and-untitled-film",
+        ),
+        pytest.param(
+            _astor({"movies": [], "performances": []}),
+            [],
+            SourceOutcome("source", "fetch", "empty", 0, "unknown", items=ItemCounts()),
+            id="astor-valid-empty-programme",
+        ),
+        pytest.param(
+            _astor({"message": "maintenance"}),
+            None,
+            SourceOutcome(
+                "source",
+                "fetch",
+                "failed",
+                0,
+                "incomplete",
+                "ValueError: Astor payload has no performances list",
+            ),
+            id="astor-unexpected-payload",
+        ),
+    ],
+)
+def test_broken_items_are_counted_not_hidden(
+    serve: Callable[[LocalSite], tuple[type[BaseSource], str]],
+    titles: list[str] | None,
+    outcome: SourceOutcome,
+    local_site: LocalSite,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A redesigned card used to vanish at DEBUG and the venue looked quiet
+    (#145). Through the real fetch and aggregation, every candidate is
+    counted, the good neighbours stay, and the outcome says what was lost."""
+    source, failed_page = serve(local_site)
+    reason = (
+        f"rub=4 failed: HTTPStatusError: Client error '404 Not Found' for url "
+        f"'{failed_page}'"
+    )
+    if outcome.items is not None and outcome.items.incomplete:
+        outcome = replace(
+            outcome,
+            reason=reason,
+            items=replace(outcome.items, incomplete=reason),
+        )
+
+    if titles is None:
+        with pytest.raises(ValueError, match="no performances list"):
+            source().fetch()
+    else:
+        assert [event.title for event in source().fetch()] == titles
+
+    data = fetch_all_events(sources={"source": source})
+
+    assert data["source_outcomes"] == [outcome]
+    if outcome.state == "partial":
+        assert f"Source source is partial: {outcome.reason}" in caplog.text
 
 
 class TestApollokino:

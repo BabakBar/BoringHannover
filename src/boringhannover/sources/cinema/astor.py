@@ -81,19 +81,24 @@ class AstorSource(BaseSource):
 
         Returns:
             List of parsed Event objects.
-        """
-        events: list[Event] = []
 
-        # Build lookup tables
+        Raises:
+            ValueError: If the payload has no performance list, which is a
+                changed API rather than a week without showings.
+        """
+        performances = data.get("performances") if isinstance(data, dict) else None
+        if not isinstance(performances, list):
+            msg = "Astor payload has no performances list"
+            raise ValueError(msg)
+
         genres_map = {g["id"]: g["name"] for g in data.get("genres", [])}
         movies_map = {m["id"]: m for m in data.get("movies", [])}
-
-        for performance in data.get("performances", []):
-            event = self._parse_performance(performance, movies_map, genres_map)
-            if event:
-                events.append(event)
-
-        return events
+        return self.parse_items(
+            performances,
+            lambda performance: self._parse_performance(
+                performance, movies_map, genres_map
+            ),
+        )
 
     def _parse_performance(
         self,
@@ -109,14 +114,19 @@ class AstorSource(BaseSource):
             genres_map: Genre ID to genre name mapping.
 
         Returns:
-            Parsed Event or None if skipped (e.g., German dub).
+            Parsed Event, or None for a German dub.
+
+        Raises:
+            ValueError: If the performance names no known film or start, or
+                the film has no title.
         """
         movie_id = performance.get("movieId")
         if movie_id not in movies_map:
-            return None
+            msg = f"performance of unknown film {movie_id!r}"
+            raise ValueError(msg)
 
         movie = movies_map[movie_id]
-        title = movie.get("name", "Unknown")
+        title = movie.get("name") or ""
         language = performance.get("language", "")
 
         # Filter for Original Version only
@@ -126,7 +136,8 @@ class AstorSource(BaseSource):
 
         begin_str = performance.get("begin")
         if not begin_str:
-            return None
+            msg = f"performance of {title!r} has no start"
+            raise ValueError(msg)
 
         # Extract metadata
         metadata = self._extract_metadata(movie, performance, genres_map)

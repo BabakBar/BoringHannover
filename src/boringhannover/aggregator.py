@@ -173,7 +173,9 @@ def _fetch(name: str, source: BaseSource) -> tuple[list[Event], SourceOutcome]:
     """Fetch one source's events; a failure isolates to this source.
 
     No fetch adapter confirms it read its whole source, so completion stays
-    unknown and an empty fetch is never proof that the source is empty.
+    unknown and an empty fetch is never proof that the source is empty. An
+    adapter that counts its items is partial when too many were malformed or
+    some were never seen.
     """
     logger.debug("Fetching from source: %s (%s)", name, source.source_name)
     try:
@@ -182,9 +184,21 @@ def _fetch(name: str, source: BaseSource) -> tuple[list[Event], SourceOutcome]:
         logger.warning("Source %s failed: %s", name, exc)
         return [], SourceOutcome.failed(name, "fetch", exc)
 
-    logger.info("Source %s: fetched %d events", source.source_name, len(events))
+    items = source.items
+    shortfall = items.shortfall() if items is not None else ""
+    if shortfall:
+        logger.warning("Source %s is partial: %s", name, shortfall)
+        return events, SourceOutcome.partial(
+            name, "fetch", len(events), shortfall, items
+        )
+    logger.info(
+        "Source %s: fetched %d events%s",
+        source.source_name,
+        len(events),
+        f" ({items})" if items is not None else "",
+    )
     return events, SourceOutcome.finished(
-        name, "fetch", len(events), completion="unknown"
+        name, "fetch", len(events), completion="unknown", items=items
     )
 
 

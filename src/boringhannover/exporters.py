@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from boringhannover.models import Event
+    from boringhannover.source_outcomes import SourceOutcome
 
 __all__ = ["archive_weekly_data", "export_web_json"]
 
@@ -457,6 +458,7 @@ def archive_weekly_data(
     year: int,
     *,
     occasion_definitions: Sequence[OccasionDefinition] = (),
+    source_outcomes: Sequence[SourceOutcome] = (),
     now: datetime | None = None,
 ) -> None:
     """Archive everything this run captured, without the website's trimming.
@@ -464,7 +466,7 @@ def archive_weekly_data(
     Each concert records its occasion: the one that claimed it in the web
     export (by explicit id, or by name and date), else any explicit id the
     source set. Occasion definitions are kept whole, including occasions
-    without a programme.
+    without a programme. Each source operation's outcome keeps its counts.
     """
     current = now or datetime.now(BERLIN_TZ)
     _, bundles = build_occasion_bundles(
@@ -507,6 +509,7 @@ def archive_weekly_data(
             for event in concerts
         ],
         "occasions": [asdict(definition) for definition in archived_definitions],
+        "source_outcomes": [asdict(outcome) for outcome in source_outcomes],
     }
 
     archive_dir = output_path / "archive"
