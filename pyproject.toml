@@ -82,6 +82,13 @@ quote-style = "double"
 indent-style = "space"
 docstring-code-format = true
 
+# Compromised releases are usually yanked within days, so resolution ignores
+# anything published in the last week. Urgent security fix: add
+# exclude-newer-package = { <name> = "<UTC now, RFC 3339>" }, run
+# `uv lock --upgrade-package <name>`, and drop the override a week later.
+[tool.uv]
+exclude-newer = "7 days"
+
 # Type Checking Configuration (ty)
 [tool.ty.environment]
 python-version = "3.14"

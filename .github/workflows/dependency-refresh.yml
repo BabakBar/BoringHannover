@@ -33,9 +33,11 @@ jobs:
         with:
           bun-version-file: web/.bun-version
 
+      # pyproject.toml and web/bunfig.toml skip releases younger than a week.
       - name: Refresh lockfiles within declared ranges
         run: |
           cp uv.lock "${RUNNER_TEMP}/uv-before.lock"
+          cp web/bun.lock "${RUNNER_TEMP}/bun-before.lock"
           uv lock --upgrade
           cd web
           bun update --ignore-scripts
@@ -65,7 +67,7 @@ jobs:
           if ! git diff --quiet; then
             echo "changed=true" >> "${GITHUB_OUTPUT}"
           fi
-          review="$(uv run python scripts/dependency_update_kind.py "${RUNNER_TEMP}/uv-before.lock" uv.lock)"
+          review="$(uv run python scripts/dependency_update_kind.py "${RUNNER_TEMP}/uv-before.lock" uv.lock "${RUNNER_TEMP}/bun-before.lock" web/bun.lock)"
           if [ "${RUNTIME_REVIEW}" = "true" ]; then review=true; fi
           echo "review=${review}" >> "${GITHUB_OUTPUT}"
 
@@ -117,7 +119,7 @@ jobs:
             pr="$(gh pr create --base master --head "${branch}" --title 'chore(deps): refresh Python and frontend lockfiles' --body 'Weekly refresh of direct and transitive dependencies within declared ranges. All required CI checks must pass before auto-merge. The GitHub App merge triggers the normal deployment pipeline.')"
           fi
           if [ "${REQUIRES_REVIEW}" = "true" ]; then
-            echo "Update needs review (Python major/prerelease/downgrade or a runtime minor/major): ${pr}"
+            echo "Update needs review (new or re-sourced package, Python major/prerelease/downgrade, or a runtime minor/major): ${pr}"
             exit 0
           fi
           # Auto-merge waits only for required checks. Fail closed if protection drifts.
