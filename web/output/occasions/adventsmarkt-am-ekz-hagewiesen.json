@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "Tue 24 Nov 10:00"
+    "updatedAt": "Fri 11 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:adventsmarkt-am-ekz-hagewiesen",
@@ -12,7 +12,7 @@
     "location": "Hägewiesen, Elmstraße, Schwarzwaldstraße",
     "description": "Adventsmarkt am EKZ Hägewiesen at Hägewiesen, Elmstraße, Schwarzwaldstraße. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-am-EKZ-Hägewiesen",
-    "status": "upcoming",
+    "status": "happening_now",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/adventsmarkt-am-ekz-hagewiesen.json",

@@ -2,100 +2,10 @@
   "meta": {
     "week": 50,
     "year": 2026,
-    "updatedAt": "Tue 08 Dec 10:00",
-    "updatedAtISO": "2026-12-08T10:00:13.021590+01:00"
+    "updatedAt": "Fri 11 Dec 10:00",
+    "updatedAtISO": "2026-12-11T10:00:10.484575+01:00"
   },
   "movies": [
-    {
-      "day": "TUE",
-      "date": "08.12",
-      "movies": [
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        }
-      ]
-    },
-    {
-      "day": "WED",
-      "date": "09.12",
-      "movies": [
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        }
-      ]
-    },
-    {
-      "day": "THU",
-      "date": "10.12",
-      "movies": [
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "20:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "HARD BOILED -chin./engl. OmU",
-          "year": 1992,
-          "time": "22:30",
-          "venue": "Apollokino Hannover",
-          "duration": "2h8m",
-          "language": "DE",
-          "subtitles": null,
-          "rating": "FSK18",
-          "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005493&anmerk=OmU-Nachtstudio-"
-        }
-      ]
-    },
     {
       "day": "FRI",
       "date": "11.12",
@@ -533,6 +443,18 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
           "title": "Dune: Part Three",
           "year": 2026,
           "time": "19:30",
@@ -851,300 +773,147 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         }
       ]
+    },
+    {
+      "day": "WED",
+      "date": "23.12",
+      "movies": [
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "16:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "19:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:05",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        }
+      ]
+    },
+    {
+      "day": "THU",
+      "date": "24.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "11:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "14:15",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "14:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        }
+      ]
+    },
+    {
+      "day": "FRI",
+      "date": "25.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "20:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        }
+      ]
     }
   ],
   "concerts": [
-    {
-      "title": "Heute zwischen Gestern und Morgen",
-      "date": "8 Dez",
-      "dateISO": "2026-12-08",
-      "day": "Di",
-      "time": "18:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76399/heute-zwischen-gestern-und-morgen",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Steiner & Madlaina",
-      "date": "8 Dez",
-      "dateISO": "2026-12-08",
-      "day": "Di",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/steiner-madlaina/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/Steiner-Madlaina.png",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Reisen mit Gedichten - Ein Monodrama mit Tatiana Khazanovska",
-      "date": "9 Dez",
-      "dateISO": "2026-12-09",
-      "day": "Mi",
-      "time": "18:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76413/reisen-mit-gedichten-ein-monodrama-mit-tatiana-khazanovska",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "ARCO IRIS & JUST TONY",
-      "date": "9 Dez",
-      "dateISO": "2026-12-09",
-      "day": "Mi",
-      "time": "19:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Kulturpalast Linden",
-      "url": "https://kulturpalast-hannover.de/event/arco-iris-just-tony/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Culture & Community"
-    },
-    {
-      "title": "PAULK",
-      "date": "9 Dez",
-      "dateISO": "2026-12-09",
-      "day": "Mi",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/konzerte/paulk/",
-      "eventType": "concert",
-      "genre": "Hip-Hop",
-      "programmeCategory": null,
-      "description": "PaulK ist einer der spannensten neuen Namen in der deutschen HipHop-Szene. Sein unverwechselbarer Stil, geprägt von retrospektiven, emotionalen Texten und einer analogen Soundästethik, hat ihn mit…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/03/1111PAULK-DROWNIMTRAUM-FINAL-0104_Beitragsbild-scaled-1-222x268.webp",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Afrob & Ferris MC",
-      "date": "9 Dez",
-      "dateISO": "2026-12-09",
-      "day": "Mi",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/afrob-ferris-mc/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/Afrob-Ferris-MC.png",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Stecklingsverkauf Hemp Heaven Hannover",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "10:00",
-      "timeConfidence": "confirmed",
-      "endTime": "13:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-3/2026-12-10/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Market",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Stecklingsverkauf Hemp Heaven Hannover",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "15:00",
-      "timeConfidence": "confirmed",
-      "endTime": "19:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-2/2026-12-10/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Market",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Der Fänger im Roggen",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "18:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76427/der-faenger-im-roggen",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "MARCEL (Postpunk / Belgien)",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Béi Chéz Heinz",
-      "url": "https://www.beichezheinz.de/programm/2026-12-10/7216",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Dayseeker",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/dayseeker-capitol-hannover-ce80b1086904/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/03/Dayseeker-AlexBemis-01_web-scaled.jpg",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Geheimkonzert by Rausgegangen",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/101226-geheimkonzert-by-rausgegangen.html",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=geheimkonzert.jpg",
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "HÄNSEL",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/konzerte/haensel/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "© Kathi Pace",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/07/111Sofa-Hochkant-Credit_-Kathi-Pace_Beitragsbild-343x268.webp",
-      "status": "sold_out",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Offenes Krökeln",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": "23:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/offenes-kroekeln/2026-12-10/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Jeden Donnerstag lädt der TFC Lokomotive Hannover – kurz: LOK – zum offenen Krökeln ein. Alle die Lust haben sind herzlich willkommen!",
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Sport",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "LINDEN JAZZ SESSION",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "20:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Kulturpalast Linden",
-      "url": "https://kulturpalast-hannover.de/event/linden-jazz-session-64/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "available",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Nikolaus-Party",
-      "date": "10 Dez",
-      "dateISO": "2026-12-10",
-      "day": "Do",
-      "time": "22:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/101226-nikolaus-party.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=party_6.jpg",
-      "status": "available",
-      "radarCategory": "Party"
-    },
     {
       "title": "Bierausschank und -verkauf an der Braukiste",
       "date": "11 Dez",
@@ -1160,7 +929,7 @@
       "programmeCategory": null,
       "description": "Frisch gezapftes Bier von der Braukiste: Probiere unsere wechselnden Biere direkt vom Fass. Jeden Freitag ab 18 Uhr an der Braukiste auf dem PLATZprojekt. Je nach Verfügbarkeit gibt es auch…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Food & Drink",
       "sourceName": "PLATZprojekt"
     },
@@ -1179,7 +948,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1197,7 +966,7 @@
       "programmeCategory": null,
       "description": "Mit einer Mischung aus roher Energie, scharfem Witz und unüberhörbarem Straßencharme hat sich Ivo der Bandit in der deutschen Rap-Szene als ein Künstler etabliert, der aus der Reihe tanzt. Sein Stil…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/06/1111quer-antzzzarchive_ivoderbandit_presse-kurz-2048x1365-1-360x240.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1215,7 +984,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -1233,7 +1002,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2025/12/ZUNA_MAIN_FOTO-scaled.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1251,7 +1020,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community"
     },
     {
@@ -1269,7 +1038,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/THE-NEW-ROSES.png",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1287,7 +1056,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1305,7 +1074,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1323,7 +1092,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1341,7 +1110,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=smoke_blow.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1359,7 +1128,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=diarfest_3.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -1377,7 +1146,7 @@
       "programmeCategory": null,
       "description": "Rockt die Hütte zu Songs von Bands wie A Day To Remember, Against the Current, Alexisonfire, All Time Low, Architects, Arrested Youth, Badflower, Beartooth, Being As An Ocean, Blind Channel, Blink…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2025/03/912760298_1787644266700764_3626802364559970261_n.avif-268x268.jpeg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -1395,7 +1164,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=king_kong_kicks_6.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -1413,7 +1182,7 @@
       "programmeCategory": null,
       "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Market",
       "sourceName": "PLATZprojekt"
     },
@@ -1432,7 +1201,7 @@
       "programmeCategory": null,
       "description": "Am Samstag findet unser Soli Wintermarkt mit einem bunten Rahmenprogramm statt. Freut euch auf offene Container, Mitmachaktionen, leckeres Essen, Kalt- und Heißgetränke, Handwerkskunst, Puppentheater…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community",
       "sourceName": "PLATZprojekt"
     },
@@ -1451,7 +1220,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1469,7 +1238,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=music_unlimited_bigband_1.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1487,7 +1256,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1505,7 +1274,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1523,7 +1292,7 @@
       "programmeCategory": null,
       "description": "Live: Funktionality Bert’s Funk Shop The Automatic Heroes Funk Band Vinyl: DJ Funkaholic",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/10/29D7D576-AF7E-44FC-A51C-DAF66D3868D5-360x203.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1541,7 +1310,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/04/Unzucht.png",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1559,7 +1328,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1577,7 +1346,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1595,7 +1364,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.swisslife-hall.de/wp-content/uploads/2024/12/PaulPanzer-02-Bild-mit-mehr-Hintergrund.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1613,7 +1382,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=dress_like_you_streamed.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -1631,7 +1400,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1649,7 +1418,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1667,7 +1436,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1685,7 +1454,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/08/Haaland936-SAN-TOUR2026_2027-Landing-Page.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1703,7 +1472,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/04/Project-Pitchfork-1.png",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1721,7 +1490,25 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Love Actually In Concert",
+      "date": "13 Dez",
+      "dateISO": "2026-12-13",
+      "day": "So",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Swiss Life Hall",
+      "url": "https://www.swisslife-hall.de/events/love-actually-in-concert-swiss-life-hall-c0baf8657b3a/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.swisslife-hall.de/wp-content/uploads/2026/12/loveactually.jpg",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1739,7 +1526,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1757,7 +1544,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/05/Ankor-Self-Deception.png",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1775,7 +1562,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1793,7 +1580,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community"
     },
     {
@@ -1811,7 +1598,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community"
     },
     {
@@ -1829,7 +1616,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/03/DMNM_2025_Presse_1_Holger_Fichtner_360GradDesign_vekleindert.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1847,7 +1634,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community"
     },
     {
@@ -1865,7 +1652,7 @@
       "programmeCategory": null,
       "description": "Billy Raffoul ist ein preisgekrönter Sänger, Songwriter und Produzent aus Ontario. Der aus Leamington stammende Künstler verbindet in seinen Werken verschiedene Musikstile, von riffgetriebenem Rock…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/07/Billy-Raffoul-by-Travis-Latam_Andere-1000x0-c-default-360x240.webp",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1883,7 +1670,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.swisslife-hall.de/wp-content/uploads/2025/10/03_Pressefoto_BAP_DieZielgerade2026_Fotocredit_TinaNiedecken_Andere.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1901,7 +1688,7 @@
       "programmeCategory": null,
       "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Market",
       "sourceName": "PLATZprojekt"
     },
@@ -1920,7 +1707,7 @@
       "programmeCategory": null,
       "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Market",
       "sourceName": "PLATZprojekt"
     },
@@ -1939,7 +1726,7 @@
       "programmeCategory": null,
       "description": "Jeden dritten Donnerstag im Monat findet das PLATZplenum (ehemals offenes PLATZtreffen) statt, in dem wir aktuelle Themen rund ums PLATZprojekt besprechen und Entscheidungen treffen. Das Treffen ist…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community",
       "sourceName": "PLATZprojekt"
     },
@@ -1958,7 +1745,7 @@
       "programmeCategory": null,
       "description": "Skassapunka gründete sich Ende 2008 in Lainate in der Nähe von Mailand. Die Band wurde schnell für ihre starken antifaschistischen und antirassistischen Aussagen bekannt. 2013 veröffentlichte sie ihr…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/09/700606269_1545779580890900_2740589224501237989_n-360x254.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -1976,7 +1763,7 @@
       "programmeCategory": null,
       "description": "Jeden Donnerstag lädt der TFC Lokomotive Hannover – kurz: LOK – zum offenen Krökeln ein. Alle die Lust haben sind herzlich willkommen!",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Sport",
       "sourceName": "PLATZprojekt"
     },
@@ -1995,7 +1782,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2013,7 +1800,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=medi_party_tb.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -2031,7 +1818,7 @@
       "programmeCategory": null,
       "description": "Frisch gezapftes Bier von der Braukiste: Probiere unsere wechselnden Biere direkt vom Fass. Jeden Freitag ab 18 Uhr an der Braukiste auf dem PLATZprojekt. Je nach Verfügbarkeit gibt es auch…",
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Food & Drink",
       "sourceName": "PLATZprojekt"
     },
@@ -2050,7 +1837,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=wisecraecker_4.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2068,7 +1855,25 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "PETER AND THE TEST TUBE BABIES",
+      "date": "18 Dez",
+      "dateISO": "2026-12-18",
+      "day": "Fr",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Béi Chéz Heinz",
+      "url": "https://www.beichezheinz.de/programm/2026-12-18/6208",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2086,7 +1891,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2024/12/Terry-Hoax-Berlin-22.11.24__DSC8131.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2104,7 +1909,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=jonathan_zelter1.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2122,7 +1927,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://images.prismic.io/cafe-glocksee/4-mDFPFnhDZBxjgp_TEASERfrittenbudeausverkauft.jpg?auto=format,compress",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2140,7 +1945,7 @@
       "programmeCategory": null,
       "description": "121 Crew – „Scheitern nach vorne“: Das Jahrgangstreffen, dass man Ende 2026 wirklich braucht. Es gibt Konzerte, die man besucht. Und dann gibt es Abende, an die man noch länger zurückdenkt. Am 18…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/09/121CrewLUX_Instagram_Feed-214x268.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2158,7 +1963,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2176,7 +1981,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2194,7 +1999,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2212,7 +2017,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2230,7 +2035,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2248,7 +2053,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Culture & Community"
     },
     {
@@ -2266,7 +2071,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=shuffle_tb_2.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -2302,7 +2107,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2320,7 +2125,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=jonathan_zelter1.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2338,7 +2143,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=the_hirsch_effekt_tb.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2356,7 +2161,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/05/Alex-Mofa-Gang.png",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2374,7 +2179,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2392,7 +2197,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2410,7 +2215,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2428,7 +2233,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2446,7 +2251,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=festival_party.jpeg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -2464,7 +2269,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Sport"
     },
     {
@@ -2482,7 +2287,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2500,7 +2305,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2518,7 +2323,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
     },
     {
@@ -2536,7 +2341,7 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=antifaschistisches_karaoke_tb.jpg",
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Party"
     },
     {
@@ -2554,8 +2359,64 @@
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
-      "status": "available",
+      "status": "unknown",
       "radarCategory": "Live Music"
+    },
+    {
+      "title": "Weihnachten nicht Allein 💛 Ein Abend für alle, die nicht allein sein wollen",
+      "date": "24 Dez",
+      "dateISO": "2026-12-24",
+      "day": "Do",
+      "time": "16:30",
+      "timeConfidence": "confirmed",
+      "endTime": "18:30",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/weihnachten-nicht-allein-%f0%9f%92%9b-ein-abend-fuer-alle-die-nicht-allein-sein-wollen/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Heiligabend, das klingt nach einem vollen Tisch, nach Lichterglanz und Familie. Für einige von uns sieht der 24. Dezember aber anders aus. Man ist gerade erst nach Hannover gezogen, die Familie ist…",
+      "imageUrl": "https://platzprojekt.de/wp-content/uploads/2026/11/IMG_9529.jpeg",
+      "status": "unknown",
+      "radarCategory": "Culture & Community",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Offenes Krökeln",
+      "date": "24 Dez",
+      "dateISO": "2026-12-24",
+      "day": "Do",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": "23:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/offenes-kroekeln/2026-12-24/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Jeden Donnerstag lädt der TFC Lokomotive Hannover – kurz: LOK – zum offenen Krökeln ein. Alle die Lust haben sind herzlich willkommen!",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Sport",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Basic X-Mas Rave",
+      "date": "24 Dez",
+      "dateISO": "2026-12-24",
+      "day": "Do",
+      "time": "24:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/241226-basic-x-mas-rave.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=basic_xmas_rave_6.jpg",
+      "status": "unknown",
+      "radarCategory": "Party"
     }
   ],
   "occasions": [
@@ -2575,18 +2436,6 @@
       "programmePath": "occasions/lister-turm-aus-biergarten-wird-winterdorf.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "16:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "16:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "16:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "16:00"
@@ -2690,6 +2539,18 @@
         {
           "date": "2027-01-07",
           "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-08",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-09",
+          "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-10",
+          "startTime": "12:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2719,18 +2580,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-08",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "17:00"
-        },
-        {
           "date": "2026-12-11",
           "startTime": "17:00"
         },
@@ -2833,6 +2682,18 @@
         {
           "date": "2027-01-07",
           "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-08",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-09",
+          "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-10",
+          "startTime": "14:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2861,21 +2722,6 @@
       "programmePath": "occasions/magische-lichterwelten-im-zoo.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "17:00",
@@ -2993,6 +2839,21 @@
         },
         {
           "date": "2027-01-07",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-08",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-09",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-10",
           "startTime": "17:00",
           "endTime": "22:00"
         }
@@ -3097,21 +2958,6 @@
       "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "11:00",
@@ -3234,21 +3080,6 @@
       "programmePath": "occasions/weihnachtspyramide-am-kropcke.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "11:00",
@@ -3728,7 +3559,7 @@
       "slug": "weihnachtsmarkt-hannover",
       "name": "Weihnachtsmarkt Hannover",
       "kind": "festival",
-      "startDate": "2026-12-07",
+      "startDate": "2026-12-10",
       "endDate": "2026-12-22",
       "location": "Weihnachtsmarkt an der Marktkirche",
       "description": "Weihnachtsmarkt Hannover at Weihnachtsmarkt an der Marktkirche. See the source for details.",
@@ -3739,21 +3570,6 @@
       "programmePath": "occasions/weihnachtsmarkt-hannover.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "11:00",
@@ -3835,7 +3651,7 @@
       "slug": "weihnachtsmarkt-lister-meile",
       "name": "Weihnachtsmarkt Lister Meile",
       "kind": "festival",
-      "startDate": "2026-12-07",
+      "startDate": "2026-12-10",
       "endDate": "2026-12-22",
       "location": "Weihnachtsmarkt Lister Meile",
       "description": "Weihnachtsmarkt Lister Meile at Weihnachtsmarkt Lister Meile. See the source for details.",
@@ -3846,21 +3662,6 @@
       "programmePath": "occasions/weihnachtsmarkt-lister-meile.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "11:00",
@@ -3942,7 +3743,7 @@
       "slug": "winterwald-am-weiekreuzplatz",
       "name": "Winterwald am Weißekreuzplatz",
       "kind": "festival",
-      "startDate": "2026-12-07",
+      "startDate": "2026-12-10",
       "endDate": "2026-12-22",
       "location": "Wintergarten am Reimanns Eck",
       "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
@@ -3953,21 +3754,6 @@
       "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-08",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-09",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-10",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-11",
           "startTime": "16:00",
@@ -4049,7 +3835,7 @@
       "location": "Hägewiesen, Elmstraße, Schwarzwaldstraße",
       "description": "Adventsmarkt am EKZ Hägewiesen at Hägewiesen, Elmstraße, Schwarzwaldstraße. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-am-EKZ-Hägewiesen",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/adventsmarkt-am-ekz-hagewiesen.json",
