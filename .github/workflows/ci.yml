@@ -141,8 +141,17 @@ jobs:
       - name: Run tests (pytest)
         run: uv run pytest tests/ -v --tb=short
 
+      # Only revisions that change dependencies are gated here; the weekly
+      # Security Audit reports advisories against dependencies already live.
       - name: Audit Python dependencies
-        run: uv audit --preview-features audit-command
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if bash scripts/dependencies-unchanged.sh "${BASE_SHA}" pyproject.toml uv.lock; then
+            echo "Python dependencies unchanged since ${BASE_SHA}; the weekly Security Audit covers them."
+          else
+            uv audit --preview-features audit-command
+          fi
 
   # Frontend: build verification and dependency audit.
   frontend:
@@ -165,8 +174,14 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Audit frontend dependencies
-        working-directory: web
-        run: bun audit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if bash scripts/dependencies-unchanged.sh "${BASE_SHA}" web/package.json web/bun.lock; then
+            echo "Frontend dependencies unchanged since ${BASE_SHA}; the weekly Security Audit covers them."
+          else
+            cd web && bun audit
+          fi
 
       - name: Run frontend tests
         working-directory: web

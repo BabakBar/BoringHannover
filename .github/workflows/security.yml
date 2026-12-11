@@ -1,7 +1,9 @@
 # Scheduled supply-chain audit.
 #
-# CI already gates every PR. This workflow answers the other question: has the
-# code that is *already* on master become vulnerable since it was merged?
+# CI audits every revision that changes dependencies. This workflow answers the
+# other question: has the code that is *already* on master become vulnerable
+# since it was merged? CI does not block on that: the code is already live, and
+# failing data or fix deploys would not reduce exposure.
 # It runs weekly, opens/updates a single tracking issue when it finds something,
 # and publishes an SBOM for the current state of the repository.
 
