@@ -1,11 +1,13 @@
 import re
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+from settled_release import settled_release  # noqa: E402
 from update_runtime_pins import (  # noqa: E402
     TRIVY_SCRIPT,
     runtime_update,
@@ -78,3 +80,77 @@ def test_trivy_pin_lives_in_the_shared_scan_script(tmp_path: Path) -> None:
     assert f"aquasec/trivy:999.0.0@sha256:{'b' * 64}" in script.read_text()
     with pytest.raises(ValueError, match="digest"):
         update_trivy_pin(tmp_path, "999.0.1", "invalid")
+
+
+NOW = datetime(2026, 12, 11, 17, 32, tzinfo=UTC)
+
+
+def release(tag: str, published: str | None, *, draft: bool = False, pre: bool = False):
+    return {
+        "tag_name": tag,
+        "draft": draft,
+        "prerelease": pre,
+        "published_at": published,
+    }
+
+
+@pytest.mark.parametrize(
+    ("releases", "prefix", "expected"),
+    [
+        pytest.param(
+            [
+                release("0.13.14", "2026-12-10T15:16:26Z"),
+                release("0.13.13", "2026-12-04T15:28:05Z"),
+            ],
+            "",
+            "0.13.13",
+            id="newest-too-young",
+        ),
+        pytest.param(
+            [release("v1.0.0", "2026-12-04T17:32:00Z")],
+            "v",
+            "1.0.0",
+            id="exactly-a-week",
+        ),
+        pytest.param(
+            [
+                release("bun-v1.4.5", "2026-11-01T00:00:00Z"),
+                release("bun-v1.4.4", "2026-10-01T00:00:00Z"),
+            ],
+            "bun-v",
+            "1.4.5",
+            id="prefix",
+        ),
+        pytest.param(
+            [
+                release("v0.76.3", "2026-12-02T00:00:00Z"),
+                release("v0.77.0", "2026-12-01T00:00:00Z"),
+            ],
+            "v",
+            "0.77.0",
+            id="backport-listed-first",
+        ),
+        pytest.param(
+            [
+                release("v2.0.0", "2026-11-01T00:00:00Z", pre=True),
+                release("v1.9.0", "2026-11-01T00:00:00Z", draft=True),
+                release("canary", "2026-11-01T00:00:00Z"),
+                release("v1.8.0-rc.1", "2026-11-01T00:00:00Z"),
+                release("v1.7.0", None),
+                release("v1.6.0", "2026-11-01T00:00:00Z"),
+            ],
+            "v",
+            "1.6.0",
+            id="unstable-skipped",
+        ),
+    ],
+)
+def test_runtime_pins_take_the_newest_stable_release_public_for_a_week(
+    releases: list, prefix: str, expected: str
+) -> None:
+    assert settled_release(releases, prefix, NOW) == expected
+
+
+def test_runtime_refresh_fails_without_a_settled_release() -> None:
+    with pytest.raises(SystemExit, match="public for a week"):
+        settled_release([release("0.13.14", "2026-12-10T15:16:26Z")], "", NOW)

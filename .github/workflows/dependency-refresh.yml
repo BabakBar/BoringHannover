@@ -42,6 +42,7 @@ jobs:
           cd web
           bun update --ignore-scripts
 
+      # Only releases public for a week are considered, as for the lockfiles.
       # Minor and major runtime releases are taken but hold the PR for review.
       - name: Synchronize runtime pins
         id: runtime
@@ -49,10 +50,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bun="$(gh api repos/oven-sh/bun/releases/latest --jq '.tag_name | ltrimstr("bun-v")')"
-          uv="$(gh api repos/astral-sh/uv/releases/latest --jq '.tag_name')"
-          zizmor="$(gh api repos/zizmorcore/zizmor/releases/latest --jq '.tag_name | ltrimstr("v")')"
-          trivy="$(gh api repos/aquasecurity/trivy/releases/latest --jq '.tag_name | ltrimstr("v")')"
+          settled() {
+            gh api "repos/$1/releases?per_page=100" | uv run --no-project python scripts/settled_release.py "$2"
+          }
+          bun="$(settled oven-sh/bun bun-v)"
+          uv="$(settled astral-sh/uv '')"
+          zizmor="$(settled zizmorcore/zizmor v)"
+          trivy="$(settled aquasecurity/trivy v)"
           # Validate release metadata before using it in a registry reference.
           [[ "${trivy}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           digest="$(docker buildx imagetools inspect "aquasec/trivy:${trivy}" --format '{{json .Manifest}}' | jq -r '.digest')"
