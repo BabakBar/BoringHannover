@@ -2,182 +2,14 @@
   "meta": {
     "week": 50,
     "year": 2026,
-    "updatedAt": "Fri 11 Dec 10:00",
-    "updatedAtISO": "2026-12-11T10:00:10.484575+01:00"
+    "updatedAt": "Sun 13 Dec 19:00",
+    "updatedAtISO": "2026-12-13T19:00:10.919145+01:00"
   },
   "movies": [
-    {
-      "day": "FRI",
-      "date": "11.12",
-      "movies": [
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "16:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Wildwood",
-          "year": 2026,
-          "time": "17:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h11m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/wildwood"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "THE ONLY LIVING PICKPOCKET IN NEW YORK",
-          "year": 2026,
-          "time": "22:45",
-          "venue": "Apollokino Hannover",
-          "duration": "1h28m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK16",
-          "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005510&anmerk=OmU-Nachtstudio-"
-        }
-      ]
-    },
-    {
-      "day": "SAT",
-      "date": "12.12",
-      "movies": [
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "13:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "Umamusume: Pretty Derby - Beginning of a New Era",
-          "year": 2024,
-          "time": "14:50",
-          "venue": "Astor Grand Cinema",
-          "duration": "1h47m",
-          "language": "JP",
-          "subtitles": null,
-          "rating": "FSK6",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/umamusume-pretty-derby-beginning-of-a-new-era"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "20:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "DIGGER",
-          "year": 2026,
-          "time": "22:30",
-          "venue": "Apollokino Hannover",
-          "duration": "2h8m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK16",
-          "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005455&anmerk=OmU-Nachtstudio%20%96"
-        }
-      ]
-    },
     {
       "day": "SUN",
       "date": "13.12",
       "movies": [
-        {
-          "title": "Umamusume: Pretty Derby - Beginning of a New Era",
-          "year": 2024,
-          "time": "14:50",
-          "venue": "Astor Grand Cinema",
-          "duration": "1h47m",
-          "language": "JP",
-          "subtitles": null,
-          "rating": "FSK6",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/umamusume-pretty-derby-beginning-of-a-new-era"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "16:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
         {
           "title": "You Can See Everything",
           "year": 2026,
@@ -331,6 +163,18 @@
         {
           "title": "Avengers: Doomsday",
           "year": 2026,
+          "time": "13:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
           "time": "13:30",
           "venue": "Astor Grand Cinema",
           "duration": "2h30m",
@@ -339,6 +183,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "14:15",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
         },
         {
           "title": "Avengers: Doomsday",
@@ -509,6 +365,18 @@
       "date": "18.12",
       "movies": [
         {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "12:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
           "title": "Dune: Part Three",
           "year": 2026,
           "time": "15:50",
@@ -577,6 +445,18 @@
         {
           "title": "Avengers: Doomsday",
           "year": 2026,
+          "time": "12:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
           "time": "16:20",
           "venue": "Astor Grand Cinema",
           "duration": "2h30m",
@@ -585,6 +465,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
         },
         {
           "title": "Dune: Part Three",
@@ -628,6 +520,18 @@
       "day": "SUN",
       "date": "20.12",
       "movies": [
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "13:40",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
         {
           "title": "Dune: Part Three",
           "year": 2026,
@@ -739,6 +643,18 @@
         {
           "title": "Avengers: Doomsday",
           "year": 2026,
+          "time": "12:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
           "time": "16:20",
           "venue": "Astor Grand Cinema",
           "duration": "2h30m",
@@ -747,6 +663,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
         },
         {
           "title": "Avengers: Doomsday",
@@ -911,516 +839,141 @@
           "url": "https://hannover.premiumkino.de/film/dune-part-three"
         }
       ]
+    },
+    {
+      "day": "SAT",
+      "date": "26.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "19:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "TEENAGE SEX AND DEATH AT CAMP MIASMA - engl. OmU",
+          "year": 2026,
+          "time": "22:30",
+          "venue": "Apollokino Hannover",
+          "duration": "1h52m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK16",
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/00005479&anmerk=OmU-Nachtstudio%20%96"
+        }
+      ]
+    },
+    {
+      "day": "SUN",
+      "date": "27.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "20:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "OBSESSION - Du sollst mich lieben",
+          "year": 2026,
+          "time": "22:45",
+          "venue": "Apollokino Hannover",
+          "duration": "1h49m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK16",
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/01001196&anmerk=OmU-Nachtstudio%20%96%20engl.%20OmU"
+        }
+      ]
     }
   ],
   "concerts": [
-    {
-      "title": "Bierausschank und -verkauf an der Braukiste",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "18:00",
-      "timeConfidence": "confirmed",
-      "endTime": "20:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/bierverkauf-an-der-braukiste/2026-12-11/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Frisch gezapftes Bier von der Braukiste: Probiere unsere wechselnden Biere direkt vom Fass. Jeden Freitag ab 18 Uhr an der Braukiste auf dem PLATZprojekt. Je nach Verfügbarkeit gibt es auch…",
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Food & Drink",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Jemand anderes",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "18:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76441/jemand-anderes",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "IVO DER BANDIT",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "19:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/konzerte/ivo-der-bandit/",
-      "eventType": "concert",
-      "genre": "Hip-Hop",
-      "programmeCategory": null,
-      "description": "Mit einer Mischung aus roher Energie, scharfem Witz und unüberhörbarem Straßencharme hat sich Ivo der Bandit in der deutschen Rap-Szene als ein Künstler etabliert, der aus der Reihe tanzt. Sein Stil…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/06/1111quer-antzzzarchive_ivoderbandit_presse-kurz-2048x1365-1-360x240.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "EXCREMENTORY GRINDFUCKERS (Party-Grind / Hannover)",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Béi Chéz Heinz",
-      "url": "https://www.beichezheinz.de/programm/2026-12-11/6592",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Zuna",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/zuna-capitol-hannover-0f522793dcb3/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2025/12/ZUNA_MAIN_FOTO-scaled.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "THE DEADNOTES & JOSCHY",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Kulturpalast Linden",
-      "url": "https://kulturpalast-hannover.de/event/the-deadnotes/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Culture & Community"
-    },
-    {
-      "title": "The New Roses",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/the-new-roses/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/THE-NEW-ROSES.png",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Krajenski & Rossi",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76438/krajenski-rossi",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Smoke Blow",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/zukunftsmusik/111226-smoke-blow.html",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "The Deadnotes",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Kulturpalast",
-      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Smoke Blow",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "20:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/111226-smoke-blow.html",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=smoke_blow.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Diarfest",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "22:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/111226-diarfest.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=diarfest_3.jpg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "MORECORE PARTY",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/clubnight/morecore-party-17/",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Rockt die Hütte zu Songs von Bands wie A Day To Remember, Against the Current, Alexisonfire, All Time Low, Architects, Arrested Youth, Badflower, Beartooth, Being As An Ocean, Blind Channel, Blink…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2025/03/912760298_1787644266700764_3626802364559970261_n.avif-268x268.jpeg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "King Kong Kicks",
-      "date": "11 Dez",
-      "dateISO": "2026-12-11",
-      "day": "Fr",
-      "time": "24:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/111226-king-kong-kicks.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=king_kong_kicks_6.jpg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Stecklingsverkauf Hemp Heaven Hannover",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "10:00",
-      "timeConfidence": "confirmed",
-      "endTime": "15:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover/2026-12-12/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Market",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Soli Wintermarkt",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "14:00",
-      "timeConfidence": "confirmed",
-      "endTime": "22:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/wintermarkt/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Am Samstag findet unser Soli Wintermarkt mit einem bunten Rahmenprogramm statt. Freut euch auf offene Container, Mitmachaktionen, leckeres Essen, Kalt- und Heißgetränke, Handwerkskunst, Puppentheater…",
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Culture & Community",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Das Dekameron",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "18:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76455/das-dekameron",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Music Unlimited Bigband",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "19:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/121226-music-unlimited-bigband.html",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=music_unlimited_bigband_1.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "EURASIA-Festival 2026",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "19:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76453/eurasia-festival-2026",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Edition: Malle Hits",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/edition-malle-hits-capitol-hannover-12c10022b348/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "1ST HANNOVER FUNK ALLNIGHTER",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/konzerte/1st-hannover-funk-allnighter/",
-      "eventType": "concert",
-      "genre": "Jazz / Blues",
-      "programmeCategory": null,
-      "description": "Live: Funktionality Bert’s Funk Shop The Automatic Heroes Funk Band Vinyl: DJ Funkaholic",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/10/29D7D576-AF7E-44FC-A51C-DAF66D3868D5-360x203.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "UNZUCHT",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/unzucht/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/04/Unzucht.png",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Krajenski & Rossi",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76452/krajenski-rossi",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "The Manky Melters + Vulture Culture + Ego The Giant + Ugly Cat",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Regenbogen",
-      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
-      "eventType": "concert",
-      "genre": "Punk / Hardcore",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Paul Panzer",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Swiss Life Hall",
-      "url": "https://www.swisslife-hall.de/events/paul-panzer-swiss-life-hall-0fe0f5ecad1e/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.swisslife-hall.de/wp-content/uploads/2024/12/PaulPanzer-02-Bild-mit-mehr-Hintergrund.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Dress like you streamed",
-      "date": "12 Dez",
-      "dateISO": "2026-12-12",
-      "day": "Sa",
-      "time": "24:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/121226-dress-like-you-streamed.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=dress_like_you_streamed.jpg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "KULTURPALAST ADVENTKONZERTE: LINA ROß & L'ANSIA",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": "17:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Kulturpalast Linden",
-      "url": "https://kulturpalast-hannover.de/event/kulturpalast-adventkonzerte-lina-ross-lansia/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Na, das ist schon besser „well, that`s better!\"",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": "18:30",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76469/na-das-ist-schon-besser-well-thats-better",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
     {
       "title": "WEIRD BLOOM (Glamrock / Berlin)",
       "date": "13 Dez",
@@ -2417,6 +1970,133 @@
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=basic_xmas_rave_6.jpg",
       "status": "unknown",
       "radarCategory": "Party"
+    },
+    {
+      "title": "Stecklingsverkauf Hemp Heaven Hannover",
+      "date": "26 Dez",
+      "dateISO": "2026-12-26",
+      "day": "Sa",
+      "time": "10:00",
+      "timeConfidence": "confirmed",
+      "endTime": "15:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover/2026-12-26/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Market",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Forever Young – Das Original",
+      "date": "26 Dez",
+      "dateISO": "2026-12-26",
+      "day": "Sa",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Capitol Hannover",
+      "url": "https://www.capitol-hannover.de/events/forever-young-das-original-capitol-hannover-1986a47bbd37/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "DEPECHE MODE PARTY MIT DJ LO-RENZ",
+      "date": "26 Dez",
+      "dateISO": "2026-12-26",
+      "day": "Sa",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "LUX",
+      "url": "https://www.lux-linden.de/clubnight/depeche-mode-party-6/",
+      "eventType": "party",
+      "genre": "Rock",
+      "programmeCategory": null,
+      "description": "Tradionell nach Weihnachten legt DJ Lo-Renz ** Depeche Mode – aber auch vieles „Passendes“ auf. Ein munteres Programm von Nostalgie bishin zu aktuellem (manchmal auch dürsterem) Indie. Songs die man…",
+      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2025/10/20261226luxw-360x203.jpeg",
+      "status": "unknown",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "Rewind",
+      "date": "26 Dez",
+      "dateISO": "2026-12-26",
+      "day": "Sa",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/261226-rewind.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=rewind_2.jpg",
+      "status": "unknown",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "Alaçati Nights",
+      "date": "26 Dez",
+      "dateISO": "2026-12-26",
+      "day": "Sa",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/261226-alacati-nights.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=alacati_nights_header.jpg",
+      "status": "unknown",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "PAGALÀTI",
+      "date": "27 Dez",
+      "dateISO": "2026-12-27",
+      "day": "So",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Kulturpalast Linden",
+      "url": "https://kulturpalast-hannover.de/event/pagalati/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Culture & Community"
+    },
+    {
+      "title": "Monika Roscher Bigband",
+      "date": "27 Dez",
+      "dateISO": "2026-12-27",
+      "day": "So",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Pavillon",
+      "url": "https://pavillon-hannover.de/event/details/76662/monika-roscher-bigband",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
     }
   ],
   "occasions": [
@@ -2436,14 +2116,6 @@
       "programmePath": "occasions/lister-turm-aus-biergarten-wird-winterdorf.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-11",
-          "startTime": "16:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "14:00"
-        },
         {
           "date": "2026-12-13",
           "startTime": "12:00"
@@ -2551,6 +2223,14 @@
         {
           "date": "2027-01-10",
           "startTime": "12:00"
+        },
+        {
+          "date": "2027-01-11",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-12",
+          "startTime": "16:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2580,14 +2260,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-11",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "14:00"
-        },
-        {
           "date": "2026-12-13",
           "startTime": "14:00"
         },
@@ -2694,6 +2366,14 @@
         {
           "date": "2027-01-10",
           "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-11",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-12",
+          "startTime": "17:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2722,16 +2402,6 @@
       "programmePath": "occasions/magische-lichterwelten-im-zoo.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-11",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-13",
           "startTime": "17:00",
@@ -2897,16 +2567,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-11",
-          "startTime": "16:00",
-          "endTime": "20:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        },
-        {
           "date": "2026-12-13",
           "startTime": "14:00",
           "endTime": "20:00"
@@ -2958,16 +2618,6 @@
       "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-11",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-13",
           "startTime": "11:00",
@@ -3081,16 +2731,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-11",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
           "date": "2026-12-13",
           "startTime": "11:00",
           "endTime": "21:00"
@@ -3202,38 +2842,6 @@
       "area": "city"
     },
     {
-      "id": "hannover-festivals:bothfelder-weihnachtsmarkt",
-      "slug": "bothfelder-weihnachtsmarkt",
-      "name": "Bothfelder Weihnachtsmarkt",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "location": "St. Nicolai Kirche",
-      "description": "Bothfelder Weihnachtsmarkt at St. Nicolai Kirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Bothfelder-Weihnachtsmarkt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/bothfelder-weihnachtsmarkt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "14:00",
-          "endTime": "19:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "St. Nicolai Kirche",
-        "street": "Sutelstraße 20",
-        "postalCode": "30659",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
       "id": "hannover-festivals:faust-wintermarkt",
       "slug": "faust-wintermarkt",
       "name": "Faust-Wintermarkt",
@@ -3264,101 +2872,6 @@
         "municipality": "Hannover"
       },
       "area": "city"
-    },
-    {
-      "id": "hannover-festivals:hainholzer-weihnachsmarkt",
-      "slug": "hainholzer-weihnachsmarkt",
-      "name": "Hainhölzer Weihnachsmarkt",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "location": "St. Marienkirche",
-      "description": "Hainhölzer Weihnachsmarkt at St. Marienkirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Hainhölzer-Weihnachsmarkt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/hainholzer-weihnachsmarkt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "15:00",
-          "endTime": "18:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "St. Marienkirche",
-        "street": "Turmstraße 13",
-        "postalCode": "30165",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:lichterfest-in-neustadt-a-rbge",
-      "slug": "lichterfest-in-neustadt-a-rbge",
-      "name": "Lichterfest in Neustadt a. Rbge.",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "location": "Liebfrauenkirche",
-      "description": "Lichterfest in Neustadt a. Rbge. at Liebfrauenkirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Lichterfest-in-Neustadt-a.-Rbge",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/lichterfest-in-neustadt-a-rbge.json",
-      "preview": [],
-      "scheduleConfidence": "unknown",
-      "hoursText": "05.12.2026 ab 15:00 bis 17:00 Uhr; 05.12.2026 ab 17:00 bis 22:00 Uhr",
-      "place": {
-        "venue": "Liebfrauenkirche",
-        "street": "An der Liebfrauenkirche 1",
-        "postalCode": "31535",
-        "locality": "Neustadt am Rübenberge",
-        "municipality": "Neustadt am Rübenberge"
-      },
-      "area": "region"
-    },
-    {
-      "id": "hannover-festivals:nikolausmarkt",
-      "slug": "nikolausmarkt",
-      "name": "Nikolausmarkt",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "location": "Stadtteilzentrum Stöcken",
-      "description": "Nikolausmarkt at Stadtteilzentrum Stöcken. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Nikolausmarkt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/nikolausmarkt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "16:00",
-          "endTime": "19:30"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Stadtteilzentrum Stöcken",
-        "street": "Eichsfelderstr. 101",
-        "postalCode": "30419",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "admission": [
-        {
-          "price": "free"
-        }
-      ]
     },
     {
       "id": "hannover-festivals:nordstadter-weihnachtsmarkt",
@@ -3419,36 +2932,6 @@
         "venue": "Melanchthonkirche Bult",
         "street": "Menschingstraße 12",
         "postalCode": "30173",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:winter-galaball-hannover-2026-mit-evgeny-vinokurov",
-      "slug": "winter-galaball-hannover-2026-mit-evgeny-vinokurov",
-      "name": "Winter-Galaball Hannover 2026 mit Evgeny Vinokurov",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "location": "Theodor-Heuss-Platz 1-3, 30175 Hannover",
-      "description": "Winter-Galaball Hannover 2026 mit Evgeny Vinokurov at Theodor-Heuss-Platz 1-3, 30175 Hannover. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Winter-Galaball-Hannover-2026-mit-Evgeny-Vinokurov",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/winter-galaball-hannover-2026-mit-evgeny-vinokurov.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-05",
-          "startTime": "19:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "street": "Theodor-Heuss-Platz 1-3",
-        "postalCode": "30175",
         "locality": "Hannover",
         "municipality": "Hannover"
       },
@@ -3571,16 +3054,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-11",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
           "date": "2026-12-13",
           "startTime": "11:00",
           "endTime": "21:00"
@@ -3662,16 +3135,6 @@
       "programmePath": "occasions/weihnachtsmarkt-lister-meile.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-11",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-13",
           "startTime": "11:00",
@@ -3755,16 +3218,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-11",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-12",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
-        {
           "date": "2026-12-13",
           "startTime": "14:00",
           "endTime": "22:00"
@@ -3835,7 +3288,7 @@
       "location": "Hägewiesen, Elmstraße, Schwarzwaldstraße",
       "description": "Adventsmarkt am EKZ Hägewiesen at Hägewiesen, Elmstraße, Schwarzwaldstraße. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-am-EKZ-Hägewiesen",
-      "status": "happening_now",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/adventsmarkt-am-ekz-hagewiesen.json",
@@ -3872,7 +3325,7 @@
       "location": "PlatzProjekt",
       "description": "Soli Wintermarkt beim PlatzProjekt at PlatzProjekt. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Soli-Wintermarkt-beim-PlatzProjekt",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/soli-wintermarkt-beim-platzprojekt.json",
@@ -3904,7 +3357,7 @@
       "location": "SV Sportfreunde Anderten e.V.",
       "description": "Weihnachtsmarkt der Sportfreunde Anderten at SV Sportfreunde Anderten e.V. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-der-Sportfreunde-Anderten",
-      "status": "upcoming",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/weihnachtsmarkt-der-sportfreunde-anderten.json",

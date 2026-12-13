@@ -19,14 +19,6 @@
     "preview": [],
     "occurrences": [
       {
-        "date": "2026-12-11",
-        "startTime": "16:00"
-      },
-      {
-        "date": "2026-12-12",
-        "startTime": "14:00"
-      },
-      {
         "date": "2026-12-13",
         "startTime": "12:00"
       },
@@ -133,6 +125,14 @@
       {
         "date": "2027-01-10",
         "startTime": "12:00"
+      },
+      {
+        "date": "2027-01-11",
+        "startTime": "16:00"
+      },
+      {
+        "date": "2027-01-12",
+        "startTime": "16:00"
       }
     ],
     "scheduleConfidence": "discrete",

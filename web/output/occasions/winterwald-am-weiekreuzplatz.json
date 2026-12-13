@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "Fri 11 Dec 10:00"
+    "updatedAt": "Sun 13 Dec 19:00"
   },
   "occasion": {
     "id": "hannover-festivals:winterwald-am-weiekreuzplatz",
@@ -18,16 +18,6 @@
     "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-11",
-        "startTime": "16:00",
-        "endTime": "22:00"
-      },
-      {
-        "date": "2026-12-12",
-        "startTime": "14:00",
-        "endTime": "22:00"
-      },
       {
         "date": "2026-12-13",
         "startTime": "14:00",
