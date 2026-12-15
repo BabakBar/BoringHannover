@@ -1,28 +1,23 @@
 {
   "meta": {
-    "updatedAt": "Fri 13 Nov 10:00"
+    "updatedAt": "Tue 15 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
     "slug": "weihnachtsdorf-auf-dem-lindener-berg",
     "name": "Weihnachtsdorf auf dem Lindener Berg",
     "kind": "festival",
-    "startDate": "2026-11-20",
+    "startDate": "2026-12-18",
     "endDate": "2026-12-20",
     "location": "Lindener Turm",
     "description": "Weihnachtsdorf auf dem Lindener Berg at Lindener Turm. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsdorf-auf-dem-Lindener-Berg",
-    "status": "happening_now",
+    "status": "upcoming",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-13",
-        "startTime": "14:00",
-        "endTime": "20:00"
-      },
       {
         "date": "2026-12-18",
         "startTime": "16:00",
@@ -39,7 +34,7 @@
         "endTime": "20:00"
       }
     ],
-    "scheduleConfidence": "discrete",
+    "scheduleConfidence": "continuous",
     "place": {
       "venue": "Lindener Turm",
       "street": "Am Lindener Berge 29A",

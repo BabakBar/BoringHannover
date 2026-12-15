@@ -1,95 +1,11 @@
 {
   "meta": {
-    "week": 50,
+    "week": 51,
     "year": 2026,
-    "updatedAt": "Sun 13 Dec 19:00",
-    "updatedAtISO": "2026-12-13T19:00:10.919145+01:00"
+    "updatedAt": "Tue 15 Dec 10:00",
+    "updatedAtISO": "2026-12-15T10:00:14.935782+01:00"
   },
   "movies": [
-    {
-      "day": "SUN",
-      "date": "13.12",
-      "movies": [
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        }
-      ]
-    },
-    {
-      "day": "MON",
-      "date": "14.12",
-      "movies": [
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Wildwood",
-          "year": 2026,
-          "time": "17:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h11m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/wildwood"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "19:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Die Tribute von Panem - Sunrise on the Reaping",
-          "year": 2026,
-          "time": "20:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h39m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/die-tribute-von-panem-sunrise-on-the-reaping"
-        },
-        {
-          "title": "Sneak Preview (OV)",
-          "year": 0,
-          "time": "20:40",
-          "venue": "Astor Grand Cinema",
-          "duration": "",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK18",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/sneak-preview-ov"
-        }
-      ]
-    },
     {
       "day": "TUE",
       "date": "15.12",
@@ -299,6 +215,18 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "16:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
+        },
+        {
           "title": "Avengers: Doomsday",
           "year": 2026,
           "time": "17:00",
@@ -401,6 +329,18 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "16:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
+        },
+        {
           "title": "Avengers: Doomsday",
           "year": 2026,
           "time": "20:05",
@@ -435,6 +375,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://www.apollokino.de/?v=&film=filme/00005397&anmerk=OmU-Nachtstudio-"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "22:40",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         }
       ]
     },
@@ -465,6 +417,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "16:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
         },
         {
           "title": "Dune: Part Three",
@@ -513,6 +477,18 @@
           "rating": null,
           "genre": null,
           "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "22:40",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         }
       ]
     },
@@ -557,6 +533,18 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "17:10",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
+        },
+        {
           "title": "Avengers: Doomsday",
           "year": 2026,
           "time": "20:05",
@@ -599,6 +587,18 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "16:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
+        },
+        {
           "title": "Dune: Part Three",
           "year": 2026,
           "time": "17:00",
@@ -633,6 +633,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Sneak Preview (OV)",
+          "year": 0,
+          "time": "20:10",
+          "venue": "Astor Grand Cinema",
+          "duration": "",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK18",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/sneak-preview-ov"
         }
       ]
     },
@@ -663,6 +675,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "16:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
         },
         {
           "title": "Dune: Part Three",
@@ -719,6 +743,42 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "You Can See Everything",
+          "year": 2026,
+          "time": "16:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h54m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:35",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "19:25",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
           "title": "Dune: Part Three",
           "year": 2026,
           "time": "19:30",
@@ -759,6 +819,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "11:45",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
           "title": "Dune: Part Three",
@@ -971,117 +1043,129 @@
           "url": "https://www.apollokino.de/?v=&film=filme/01001196&anmerk=OmU-Nachtstudio%20%96%20engl.%20OmU"
         }
       ]
+    },
+    {
+      "day": "MON",
+      "date": "28.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "20:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "DIGGER",
+          "year": 2026,
+          "time": "22:30",
+          "venue": "Apollokino Hannover",
+          "duration": "2h8m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK16",
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/00005455&anmerk=OmU-Nachtstudio%20%96"
+        }
+      ]
+    },
+    {
+      "day": "TUE",
+      "date": "29.12",
+      "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "20:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "KitKatClub - Kinks of Berlin",
+          "year": 2025,
+          "time": "22:45",
+          "venue": "Apollokino Hannover",
+          "duration": "1h36m",
+          "language": "DE",
+          "subtitles": null,
+          "rating": null,
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU"
+        }
+      ]
     }
   ],
   "concerts": [
-    {
-      "title": "WEIRD BLOOM (Glamrock / Berlin)",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Béi Chéz Heinz",
-      "url": "https://www.beichezheinz.de/programm/2026-12-13/7217",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Haaland936",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/haaland936-capitol-hannover-02731d813fdd/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/08/Haaland936-SAN-TOUR2026_2027-Landing-Page.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Project Pitchfork – AUSVERKAUFT",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "MusikZentrum",
-      "url": "https://musikzentrum-hannover.de/veranstaltung/project-pitchfork/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/04/Project-Pitchfork-1.png",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Duo Stiehler/Lucaciu",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76466/duo-stiehler-lucaciu",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Love Actually In Concert",
-      "date": "13 Dez",
-      "dateISO": "2026-12-13",
-      "day": "So",
-      "time": null,
-      "timeConfidence": "fallback",
-      "endTime": null,
-      "venue": "Swiss Life Hall",
-      "url": "https://www.swisslife-hall.de/events/love-actually-in-concert-swiss-life-hall-c0baf8657b3a/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.swisslife-hall.de/wp-content/uploads/2026/12/loveactually.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Tristan Brusch",
-      "date": "14 Dez",
-      "dateISO": "2026-12-14",
-      "day": "Mo",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Pavillon",
-      "url": "https://pavillon-hannover.de/event/details/76480/tristan-brusch",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
     {
       "title": "Ankor & Self Deception | Support: Lauren Babic",
       "date": "15 Dez",
@@ -2097,6 +2181,150 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Live Music"
+    },
+    {
+      "title": "Extrabreit",
+      "date": "28 Dez",
+      "dateISO": "2026-12-28",
+      "day": "Mo",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Capitol Hannover",
+      "url": "https://www.capitol-hannover.de/events/extrabreit-capitol-hannover-5ac822af5391/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/01/20261228_Extrabreit_1_c_Daniel_Pilar.jpg",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "LALGR PRÄSENTIERT: BIERTOIFEL, UNDERDOGZ, SMART ATTITUDE",
+      "date": "28 Dez",
+      "dateISO": "2026-12-28",
+      "day": "Mo",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "LUX",
+      "url": "https://www.lux-linden.de/konzerte/lalgr-praesentiert-biertoifel-smart-attitude/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Die Weihnachtsmänner schmelzen im Supermarkt, die Amazonfahrer schieben Überstunden um Eure Weihnachtsgeschenke rechtzeitig zu liefern und die lieben LALGR-Jungs kümmern sich um Euren…",
+      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/09/2026-12-28-Banner-1-360x188.jpg",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Extrabreit",
+      "date": "28 Dez",
+      "dateISO": "2026-12-28",
+      "day": "Mo",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Capitol",
+      "url": "https://www.capitol-hannover.de/events/extrabreit-capitol-hannover-5ac822af5391/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Hammerhai + Kaak",
+      "date": "28 Dez",
+      "dateISO": "2026-12-28",
+      "day": "Mo",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Béi Chéz Heinz",
+      "url": "https://www.beichezheinz.de/programm/2026-12-28",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "KÖBRA | AFTER-SHOW-PARTY",
+      "date": "29 Dez",
+      "dateISO": "2026-12-29",
+      "day": "Di",
+      "time": "18:03",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Glocksee",
+      "url": "https://cafe-glocksee.de#/event/kobra--after-show-party-2026",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://images.prismic.io/cafe-glocksee/FTikbpQEyEdgqw_k_K%C3%B6nigliche_Braut_2019_Foto_von_MalteRogosinski.jpg?auto=format%2Ccompress&rect=0%2C465%2C3543%2C2124&w=3543&h=2124",
+      "status": "unknown",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "KÖNIGLICHE BRAUT",
+      "date": "29 Dez",
+      "dateISO": "2026-12-29",
+      "day": "Di",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Glocksee",
+      "url": "https://cafe-glocksee.de#/event/konigliche-braut-2026",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://images.prismic.io/cafe-glocksee/ZzTxqK8jQArT01aw_K%C3%96NIGLICHEBRAUTFotof%C3%BCrDez2025.JPG?auto=format,compress",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "FAT BELLY",
+      "date": "29 Dez",
+      "dateISO": "2026-12-29",
+      "day": "Di",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "LUX",
+      "url": "https://www.lux-linden.de/konzerte/fat-belly/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Fat Belly aus Hannover machen melodischen Punkrock, der tief in den 90ern und frühen 2000ern verwurzelt ist – aber mit genug Lebenserfahrung, Humor und Bauchgefühl, um 2026 völlig eigenständig zu…",
+      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/04/Fat-Belly-Promophoto1-by-Hanna-Hindemith-348x268.jpeg",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Caliban – Support: Vicious Rain, Luther, Tag My Heart",
+      "date": "29 Dez",
+      "dateISO": "2026-12-29",
+      "day": "Di",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "MusikZentrum",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/caliban-support-vicious-rain-luther-tag-my-heart/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/11/Caliban.png",
+      "status": "unknown",
+      "radarCategory": "Live Music"
     }
   ],
   "occasions": [
@@ -2116,14 +2344,6 @@
       "programmePath": "occasions/lister-turm-aus-biergarten-wird-winterdorf.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "12:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "16:00"
-        },
         {
           "date": "2026-12-15",
           "startTime": "16:00"
@@ -2230,6 +2450,14 @@
         },
         {
           "date": "2027-01-12",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-13",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-14",
           "startTime": "16:00"
         }
       ],
@@ -2260,14 +2488,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-13",
-          "startTime": "14:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "17:00"
-        },
-        {
           "date": "2026-12-15",
           "startTime": "17:00"
         },
@@ -2374,6 +2594,14 @@
         {
           "date": "2027-01-12",
           "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-13",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-14",
+          "startTime": "17:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -2402,11 +2630,6 @@
       "programmePath": "occasions/magische-lichterwelten-im-zoo.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-15",
           "startTime": "17:00",
@@ -2551,58 +2774,6 @@
       ]
     },
     {
-      "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
-      "slug": "weihnachtsdorf-auf-dem-lindener-berg",
-      "name": "Weihnachtsdorf auf dem Lindener Berg",
-      "kind": "festival",
-      "startDate": "2026-11-20",
-      "endDate": "2026-12-20",
-      "location": "Lindener Turm",
-      "description": "Weihnachtsdorf auf dem Lindener Berg at Lindener Turm. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsdorf-auf-dem-Lindener-Berg",
-      "status": "happening_now",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        },
-        {
-          "date": "2026-12-18",
-          "startTime": "16:00",
-          "endTime": "20:00"
-        },
-        {
-          "date": "2026-12-19",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        },
-        {
-          "date": "2026-12-20",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        }
-      ],
-      "scheduleConfidence": "discrete",
-      "place": {
-        "venue": "Lindener Turm",
-        "street": "Am Lindener Berge 29A",
-        "postalCode": "30449",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "admission": [
-        {
-          "price": "free"
-        }
-      ]
-    },
-    {
       "id": "hannover-festivals:weihnachtsdorf-am-hauptbahnhof",
       "slug": "weihnachtsdorf-am-hauptbahnhof",
       "name": "Weihnachtsdorf am Hauptbahnhof",
@@ -2618,16 +2789,6 @@
       "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-15",
           "startTime": "11:00",
@@ -2731,16 +2892,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-13",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
           "date": "2026-12-15",
           "startTime": "11:00",
           "endTime": "21:00"
@@ -2836,443 +2987,6 @@
         "venue": "Kröpcke",
         "street": "Kröpcke",
         "postalCode": "30159",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:faust-wintermarkt",
-      "slug": "faust-wintermarkt",
-      "name": "Faust-Wintermarkt",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-06",
-      "location": "Kulturzentrum Faust e.V.",
-      "description": "Faust-Wintermarkt at Kulturzentrum Faust e.V. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Faust-Wintermarkt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/faust-wintermarkt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-06",
-          "startTime": "11:00",
-          "endTime": "18:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Kulturzentrum Faust e.V.",
-        "street": "Zur Bettfedernfabrik 3",
-        "postalCode": "30451",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:nordstadter-weihnachtsmarkt",
-      "slug": "nordstadter-weihnachtsmarkt",
-      "name": "Nordstädter Weihnachtsmarkt",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-06",
-      "location": "Lutherkirche",
-      "description": "Nordstädter Weihnachtsmarkt at Lutherkirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Nordstädter-Weihnachtsmarkt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/nordstadter-weihnachtsmarkt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-06",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Lutherkirche",
-        "street": "An der Lutherkirche 20",
-        "postalCode": "30167",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-auf-der-bult",
-      "slug": "weihnachtsmarkt-auf-der-bult",
-      "name": "Weihnachtsmarkt auf der Bult",
-      "kind": "festival",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-06",
-      "location": "Melanchthonkirche Bult",
-      "description": "Weihnachtsmarkt auf der Bult at Melanchthonkirche Bult. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-auf-der-Bult",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-auf-der-bult.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-06",
-          "startTime": "12:00",
-          "endTime": "18:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Melanchthonkirche Bult",
-        "street": "Menschingstraße 12",
-        "postalCode": "30173",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:adventsmarkt-in-davenstedt",
-      "slug": "adventsmarkt-in-davenstedt",
-      "name": "Adventsmarkt in Davenstedt",
-      "kind": "festival",
-      "startDate": "2026-12-06",
-      "endDate": "2026-12-06",
-      "location": "Ev.-luth. St. Johannes-Kirche Davenstedt",
-      "description": "Adventsmarkt in Davenstedt at Ev.-luth. St. Johannes-Kirche Davenstedt. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Adventsmarkt-in-Davenstedt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/adventsmarkt-in-davenstedt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-06",
-          "startTime": "11:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Ev.-luth. St. Johannes-Kirche Davenstedt",
-        "street": "Altes Dorf 10",
-        "postalCode": "30455",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:inklusiver-weihnachtsmarkt-im-deutschen-taubblindenwerk",
-      "slug": "inklusiver-weihnachtsmarkt-im-deutschen-taubblindenwerk",
-      "name": "Inklusiver Weihnachtsmarkt im Deutschen Taubblindenwerk",
-      "kind": "festival",
-      "startDate": "2026-12-06",
-      "endDate": "2026-12-06",
-      "location": "Deutsches Taubblindenwerk",
-      "description": "Inklusiver Weihnachtsmarkt im Deutschen Taubblindenwerk at Deutsches Taubblindenwerk. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Inklusiver-Weihnachtsmarkt-im-Deutschen-Taubblindenwerk",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/inklusiver-weihnachtsmarkt-im-deutschen-taubblindenwerk.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-06",
-          "startTime": "11:00",
-          "endTime": "17:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Deutsches Taubblindenwerk",
-        "street": "Albert-Schweitzer-Hof 27",
-        "postalCode": "30559",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "admission": [
-        {
-          "price": "free"
-        }
-      ]
-    },
-    {
-      "id": "hannover-festivals:o-tannenbaum-in-vahrenheide",
-      "slug": "o-tannenbaum-in-vahrenheide",
-      "name": "O Tannenbaum in Vahrenheide",
-      "kind": "festival",
-      "startDate": "2026-12-07",
-      "endDate": "2026-12-07",
-      "location": "Brunnen Vahrenheider Markt",
-      "description": "O Tannenbaum in Vahrenheide at Brunnen Vahrenheider Markt. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/O-Tannenbaum-in-Vahrenheide",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/o-tannenbaum-in-vahrenheide.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-07",
-          "startTime": "15:00",
-          "endTime": "17:30"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Brunnen Vahrenheider Markt",
-        "street": "Vahrenheider Markt 15",
-        "postalCode": "30179",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-hannover",
-      "slug": "weihnachtsmarkt-hannover",
-      "name": "Weihnachtsmarkt Hannover",
-      "kind": "festival",
-      "startDate": "2026-12-10",
-      "endDate": "2026-12-22",
-      "location": "Weihnachtsmarkt an der Marktkirche",
-      "description": "Weihnachtsmarkt Hannover at Weihnachtsmarkt an der Marktkirche. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-Hannover",
-      "status": "happening_now",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-hannover.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-15",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-16",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-17",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-18",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-19",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-20",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-22",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Weihnachtsmarkt an der Marktkirche",
-        "street": "Am Markte",
-        "postalCode": "30159",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "admission": [
-        {
-          "price": "free"
-        }
-      ]
-    },
-    {
-      "id": "hannover-festivals:weihnachtsmarkt-lister-meile",
-      "slug": "weihnachtsmarkt-lister-meile",
-      "name": "Weihnachtsmarkt Lister Meile",
-      "kind": "festival",
-      "startDate": "2026-12-10",
-      "endDate": "2026-12-22",
-      "location": "Weihnachtsmarkt Lister Meile",
-      "description": "Weihnachtsmarkt Lister Meile at Weihnachtsmarkt Lister Meile. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-Lister-Meile",
-      "status": "happening_now",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsmarkt-lister-meile.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-15",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-16",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-17",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-18",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-19",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-20",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-22",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Weihnachtsmarkt Lister Meile",
-        "street": "Lister Meile",
-        "postalCode": "30161",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "admission": [
-        {
-          "price": "free"
-        }
-      ]
-    },
-    {
-      "id": "hannover-festivals:winterwald-am-weiekreuzplatz",
-      "slug": "winterwald-am-weiekreuzplatz",
-      "name": "Winterwald am Weißekreuzplatz",
-      "kind": "festival",
-      "startDate": "2026-12-10",
-      "endDate": "2026-12-22",
-      "location": "Wintergarten am Reimanns Eck",
-      "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Winterwald-am-Weißekreuzplatz",
-      "status": "happening_now",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-13",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-14",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-15",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-16",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-17",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-18",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-19",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-20",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-22",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Wintergarten am Reimanns Eck",
-        "street": "Lister Meile 29A",
-        "postalCode": "30161",
         "locality": "Hannover",
         "municipality": "Hannover"
       },
@@ -3377,6 +3091,264 @@
         "municipality": "Hannover"
       },
       "area": "city"
+    },
+    {
+      "id": "hannover-festivals:weihnachtsmarkt-hannover",
+      "slug": "weihnachtsmarkt-hannover",
+      "name": "Weihnachtsmarkt Hannover",
+      "kind": "festival",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-22",
+      "location": "Weihnachtsmarkt an der Marktkirche",
+      "description": "Weihnachtsmarkt Hannover at Weihnachtsmarkt an der Marktkirche. See the source for details.",
+      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-Hannover",
+      "status": "happening_now",
+      "programmeCount": 0,
+      "locationCount": 0,
+      "programmePath": "occasions/weihnachtsmarkt-hannover.json",
+      "preview": [],
+      "occurrences": [
+        {
+          "date": "2026-12-15",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-16",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-17",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-18",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-19",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-20",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-21",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-22",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        }
+      ],
+      "scheduleConfidence": "continuous",
+      "place": {
+        "venue": "Weihnachtsmarkt an der Marktkirche",
+        "street": "Am Markte",
+        "postalCode": "30159",
+        "locality": "Hannover",
+        "municipality": "Hannover"
+      },
+      "area": "city",
+      "admission": [
+        {
+          "price": "free"
+        }
+      ]
+    },
+    {
+      "id": "hannover-festivals:weihnachtsmarkt-lister-meile",
+      "slug": "weihnachtsmarkt-lister-meile",
+      "name": "Weihnachtsmarkt Lister Meile",
+      "kind": "festival",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-22",
+      "location": "Weihnachtsmarkt Lister Meile",
+      "description": "Weihnachtsmarkt Lister Meile at Weihnachtsmarkt Lister Meile. See the source for details.",
+      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-Lister-Meile",
+      "status": "happening_now",
+      "programmeCount": 0,
+      "locationCount": 0,
+      "programmePath": "occasions/weihnachtsmarkt-lister-meile.json",
+      "preview": [],
+      "occurrences": [
+        {
+          "date": "2026-12-15",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-16",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-17",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-18",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-19",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-20",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-21",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-22",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        }
+      ],
+      "scheduleConfidence": "continuous",
+      "place": {
+        "venue": "Weihnachtsmarkt Lister Meile",
+        "street": "Lister Meile",
+        "postalCode": "30161",
+        "locality": "Hannover",
+        "municipality": "Hannover"
+      },
+      "area": "city",
+      "admission": [
+        {
+          "price": "free"
+        }
+      ]
+    },
+    {
+      "id": "hannover-festivals:winterwald-am-weiekreuzplatz",
+      "slug": "winterwald-am-weiekreuzplatz",
+      "name": "Winterwald am Weißekreuzplatz",
+      "kind": "festival",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-22",
+      "location": "Wintergarten am Reimanns Eck",
+      "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
+      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Winterwald-am-Weißekreuzplatz",
+      "status": "happening_now",
+      "programmeCount": 0,
+      "locationCount": 0,
+      "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
+      "preview": [],
+      "occurrences": [
+        {
+          "date": "2026-12-15",
+          "startTime": "16:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-16",
+          "startTime": "16:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-17",
+          "startTime": "16:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-18",
+          "startTime": "16:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-19",
+          "startTime": "14:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-20",
+          "startTime": "14:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-21",
+          "startTime": "16:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2026-12-22",
+          "startTime": "16:00",
+          "endTime": "22:00"
+        }
+      ],
+      "scheduleConfidence": "continuous",
+      "place": {
+        "venue": "Wintergarten am Reimanns Eck",
+        "street": "Lister Meile 29A",
+        "postalCode": "30161",
+        "locality": "Hannover",
+        "municipality": "Hannover"
+      },
+      "area": "city"
+    },
+    {
+      "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
+      "slug": "weihnachtsdorf-auf-dem-lindener-berg",
+      "name": "Weihnachtsdorf auf dem Lindener Berg",
+      "kind": "festival",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-20",
+      "location": "Lindener Turm",
+      "description": "Weihnachtsdorf auf dem Lindener Berg at Lindener Turm. See the source for details.",
+      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsdorf-auf-dem-Lindener-Berg",
+      "status": "upcoming",
+      "programmeCount": 0,
+      "locationCount": 0,
+      "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",
+      "preview": [],
+      "occurrences": [
+        {
+          "date": "2026-12-18",
+          "startTime": "16:00",
+          "endTime": "20:00"
+        },
+        {
+          "date": "2026-12-19",
+          "startTime": "14:00",
+          "endTime": "20:00"
+        },
+        {
+          "date": "2026-12-20",
+          "startTime": "14:00",
+          "endTime": "20:00"
+        }
+      ],
+      "scheduleConfidence": "continuous",
+      "place": {
+        "venue": "Lindener Turm",
+        "street": "Am Lindener Berge 29A",
+        "postalCode": "30449",
+        "locality": "Hannover",
+        "municipality": "Hannover"
+      },
+      "area": "city",
+      "admission": [
+        {
+          "price": "free"
+        }
+      ]
     },
     {
       "id": "hannover-festivals:solidarischer-wintermarkt",
