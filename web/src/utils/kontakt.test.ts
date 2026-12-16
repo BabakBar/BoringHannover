@@ -7,10 +7,12 @@ import {
   prefillFromQuery,
   sentEvent,
   validateLocally,
+  type Outcome,
+  type Prefill,
 } from './kontakt';
 
 describe('prefillFromQuery', () => {
-  test.each([
+  test.each<[string, string, Prefill]>([
     ['no query', '', { kind: 'kontakt', context: '', page: '' }],
     ['correction deep link', '?art=korrektur&bezug=Kunst%20%26%20K%C3%BCrbis&seite=%2Fspecial%2Fwiesn%2F', { kind: 'korrektur', context: 'Kunst & Kürbis', page: '/special/wiesn/' }],
     ['suggestion', '?art=vorschlag', { kind: 'vorschlag', context: '', page: '' }],
@@ -46,7 +48,9 @@ describe('endpoint errors', () => {
     });
   });
 
-  test.each([
+  // Bodies as the endpoint sends them: a success also carries the message id.
+  type Body = (NonNullable<Parameters<typeof interpretResponse>[1]> & { id?: string }) | null;
+  test.each<[number, Body, Outcome['type']]>([
     [200, { ok: true, id: 'x' }, 'sent'],
     [403, { error: 'challenge' }, 'challenge'],
     [403, { error: 'origin' }, 'unavailable'],

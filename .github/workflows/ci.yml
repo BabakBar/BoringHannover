@@ -173,6 +173,11 @@ jobs:
         working-directory: web
         run: bun install --frozen-lockfile
 
+      # astro sync generates the .astro/ types that src/env.d.ts references.
+      - name: Typecheck
+        working-directory: web
+        run: bun run typecheck
+
       - name: Audit frontend dependencies
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}

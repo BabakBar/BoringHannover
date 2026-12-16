@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "bun ./node_modules/astro/bin/astro.mjs dev",
     "test": "bun test",
+    "typecheck": "bun ./node_modules/astro/bin/astro.mjs sync && bun check",
     "build": "bun scripts/generate-icons.mjs && bun ./node_modules/astro/bin/astro.mjs build",
     "preview": "bun ./node_modules/astro/bin/astro.mjs preview",
     "astro": "bun ./node_modules/astro/bin/astro.mjs"
