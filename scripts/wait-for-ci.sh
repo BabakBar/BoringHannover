@@ -6,7 +6,8 @@ set -euo pipefail
 : "${GH_TOKEN:?GH_TOKEN must be set}"
 sha="${1:?Usage: wait-for-ci.sh <commit-sha> [timeout-seconds]}"
 timeout="${2:-900}"
-[[ "${sha}" =~ ^[a-f0-9]{40}$ && "${timeout}" =~ ^[0-9]+$ ]] || exit 1
+poll="${CI_POLL_SECONDS:-10}"
+[[ "${sha}" =~ ^[a-f0-9]{40}$ && "${timeout}" =~ ^[0-9]+$ && "${poll}" =~ ^[0-9]+(\.[0-9]+)?$ ]] || exit 1
 api="${GITHUB_API_URL:-https://api.github.com}"
 deadline=$((SECONDS + timeout))
 expected='["Version pins in sync","Backend (Python 3.14)","Backend (Python 3.15)","Frontend (Bun)","Workflow audit (zizmor)","Docker Build"]'
@@ -50,5 +51,5 @@ while true; do
     exit 0
   fi
   [ "${SECONDS}" -lt "${deadline}" ] || fail "Timed out waiting for same-revision CI."
-  sleep 10
+  sleep "${poll}"
 done
