@@ -21,6 +21,7 @@ CHECKS = (
     "Version pins in sync",
     "Backend (Python 3.15)",
     "Frontend (Bun)",
+    "Frontend build tests",
     "Workflow audit (zizmor)",
     "Docker Build",
 )
