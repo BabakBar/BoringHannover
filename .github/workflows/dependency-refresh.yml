@@ -127,7 +127,7 @@ jobs:
             exit 0
           fi
           # Auto-merge waits only for required checks. Fail closed if protection drifts.
-          expected='["Version pins in sync","Backend (Python 3.14)","Backend (Python 3.15)","Frontend (Bun)","Workflow audit (zizmor)","Docker Build"]'
+          expected='["Version pins in sync","Backend (Python 3.15)","Frontend (Bun)","Frontend build tests","Workflow audit (zizmor)","Docker Build"]'
           gh api "repos/${GH_REPO}/rules/branches/master" | jq -e --argjson expected "${expected}" '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] as $required | ($expected - $required | length) == 0'
           gh api "repos/${GH_REPO}" --jq '.allow_auto_merge' | grep -qx true
           gh pr merge --auto --squash --match-head-commit "$(git rev-parse HEAD)" "${pr}"

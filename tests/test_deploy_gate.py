@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SHA = "a" * 40
 CHECKS = (
     "Version pins in sync",
-    "Backend (Python 3.14)",
     "Backend (Python 3.15)",
     "Frontend (Bun)",
+    "Frontend build tests",
     "Workflow audit (zizmor)",
     "Docker Build",
 )
@@ -149,6 +149,7 @@ def test_only_complete_trusted_ci_can_reach_publication(
             "GITHUB_API_URL": local_site.url,
             "GITHUB_REPOSITORY": "test/events",
             "GH_TOKEN": "local-test-token",
+            "CI_POLL_SECONDS": "0.1",
         },
         capture_output=True,
         text=True,

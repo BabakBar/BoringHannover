@@ -946,13 +946,14 @@ test('the occasion index supports weekly browsing, truthful admission and no-JS 
   const followingMonday = 14 - (weekday + 6) % 7;
   const followingSunday = followingMonday + 6;
   // On a Sunday the following week starts on day 8, where two rows still open.
-  const followingSlugs = [
+  const lastDays: [string, number][] = [
     ['daily-market', 8],
     ['day-eight', 8],
     ['day-fourteen', 14],
     ['wiesn', followingSunday],
     ['winterwald', 20],
-  ].filter(([, lastDay]) => Number(lastDay) >= followingMonday).map(([slug]) => slug);
+  ];
+  const followingSlugs = lastDays.filter(([, lastDay]) => lastDay >= followingMonday).map(([slug]) => slug);
   // Manifest order is deliberately not the index order.
   const occasions = [
     occasion('day-fourteen', 14, { name: longName }),

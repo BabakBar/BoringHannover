@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "bun ./node_modules/astro/bin/astro.mjs dev",
     "test": "bun test",
+    "test:unit": "bun test --path-ignore-patterns='**/*.build.test.ts'",
+    "test:build": "bun test .build.test.ts",
+    "typecheck": "bun ./node_modules/astro/bin/astro.mjs sync && bun check",
     "build": "bun scripts/generate-icons.mjs && bun ./node_modules/astro/bin/astro.mjs build",
     "preview": "bun ./node_modules/astro/bin/astro.mjs preview",
     "astro": "bun ./node_modules/astro/bin/astro.mjs"
