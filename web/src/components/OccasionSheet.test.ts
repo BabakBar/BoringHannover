@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page } from 'playwright-core';
-import { addDays, berlinClock } from '../utils/occasionStatus';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 const executablePath = process.env.CHROME_BIN;
@@ -17,8 +16,11 @@ test.skipIf(!executablePath && !process.env.CI)(
     const data = join(root, 'data');
     const dist = join(root, 'dist');
     mkdirSync(join(data, 'occasions'), { recursive: true });
-    const today = berlinClock(new Date()).date;
-    const day = (offset: number) => addDays(today, offset);
+    // Computed independently of the page's own berlinClock/addDays, so a
+    // day-boundary bug there cannot move the fixture and the page together.
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+    const day = (offset: number) =>
+      new Date(Date.parse(`${today}T12:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
     const hoursText = 'Geöffnet nach Vereinbarung. '.repeat(14) + 'Geschlossen am 25.12.2026.';
     const meta = { week: 45, year: 2026, updatedAt: 'Sheet fixture', updatedAtISO: new Date().toISOString() };
     const base = {
