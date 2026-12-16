@@ -7,10 +7,11 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from bs4 import BeautifulSoup
+import httpx
 
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME
+from boringhannover.models import Event
 from boringhannover.sources.base import create_http_client
 from boringhannover.sources.festivals.maschseefest import MaschseefestSource
 
@@ -20,6 +21,9 @@ if TYPE_CHECKING:
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
+NP_DETAIL_PATH = "/veranstaltungen/np-sommerfestival-10/"
+# Both fixture dates (31 Jul, 9 Aug) fall inside the 14-day horizon.
+IN_SEASON = datetime(2026, 7, 27, 10, 0, tzinfo=BERLIN_TZ)
 
 
 def test_source_is_active_only_near_the_2026_season() -> None:
@@ -49,95 +53,97 @@ def test_parse_inventory_keeps_only_canonical_event_links() -> None:
     }
 
 
-def test_parse_programme_page_uses_inventory_and_marks_incomplete_cards() -> None:
-    source = MaschseefestSource()
-    soup = BeautifulSoup(
+class _ToLocalSite(httpx.BaseTransport):
+    """Send every request, canonical maschseefest.de URLs included, to the local site."""
+
+    def __init__(self, url: str) -> None:
+        self._target = httpx.URL(url)
+        self._http = httpx.HTTPTransport()
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        request.url = request.url.copy_with(
+            scheme=self._target.scheme,
+            host=self._target.host,
+            port=self._target.port,
+        )
+        return self._http.handle_request(request)
+
+    def close(self) -> None:
+        self._http.close()
+
+
+def _programme_events(local_site: LocalSite, now: datetime) -> list[Event]:
+    """Run the programme stage against the local site with the inventory fixture."""
+    local_site.pages["/veranstaltungen/"] = (
+        200,
         (FIXTURES / "maschseefest_programme.html").read_text(encoding="utf-8"),
-        "html.parser",
     )
-    inventory = {
-        "https://www.maschseefest.de/veranstaltungen/country-night-mit-sascha-salvati/": (
-            "Country Night mit Sascha Salvati"
-        ),
-        "https://www.maschseefest.de/veranstaltungen/np-sommerfestival-10/": (
-            "NP-Sommerfestival"
-        ),
-    }
-
-    entries, total_pages = source._parse_programme_page(soup, inventory)
-
-    assert total_pages == 2
-    assert len(entries) == 2
-
-    confirmed = entries[0]
-    assert confirmed.title == "Country Night mit Sascha Salvati"
-    assert confirmed.date == date(2026, 7, 31)
-    assert confirmed.start_time == "21:00"
-    assert confirmed.end_time == "23:00"
-    assert confirmed.venue == "Maschsee-Bühne"
-    assert confirmed.description.startswith("Country-Star")
-    assert confirmed.image_url.endswith("/country.jpg")
-    assert not source._needs_detail(confirmed)
-
-    incomplete = entries[1]
-    assert incomplete.title == "NP-Sommerfestival"
-    assert incomplete.start_time is None
-    assert incomplete.venue is None
-    assert source._needs_detail(incomplete)
-
-
-def test_parse_detail_page_enriches_an_incomplete_programme_card() -> None:
     source = MaschseefestSource()
-    programme_soup = BeautifulSoup(
-        (FIXTURES / "maschseefest_programme.html").read_text(encoding="utf-8"),
-        "html.parser",
+    inventory = source._parse_inventory(
+        json.loads(
+            (FIXTURES / "maschseefest_inventory.json").read_text(encoding="utf-8")
+        )
     )
-    detail_soup = BeautifulSoup(
+    with httpx.Client(transport=_ToLocalSite(local_site.url)) as client:
+        return source._fetch_programme(client, inventory, now)
+
+
+def test_programme_enriches_only_incomplete_cards_from_their_detail_pages(
+    local_site: LocalSite,
+) -> None:
+    local_site.pages[NP_DETAIL_PATH] = (
+        200,
         (FIXTURES / "maschseefest_detail.html").read_text(encoding="utf-8"),
-        "html.parser",
-    )
-    url = "https://www.maschseefest.de/veranstaltungen/np-sommerfestival-10/"
-    entries, _ = source._parse_programme_page(
-        programme_soup,
-        {
-            url: "NP-Sommerfestival",
-            "https://www.maschseefest.de/veranstaltungen/country-night-mit-sascha-salvati/": (
-                "Country Night mit Sascha Salvati"
-            ),
-        },
     )
 
-    enriched = source._enrich_entry(entries[1], source._parse_detail_page(detail_soup))
-    event = source._to_event(enriched)
+    events = _programme_events(local_site, IN_SEASON)
 
-    assert event.title == "NP-Sommerfestival"
-    assert event.date == datetime(2026, 8, 9, 16, 0, tzinfo=BERLIN_TZ)
-    assert event.venue == "Maschsee-Bühne"
-    assert event.category == "radar"
-    assert event.metadata["time"] == "16:00"
-    assert event.metadata["time_confidence"] == CONFIRMED_TIME
-    assert event.metadata["event_type"] == "festival"
-    assert event.metadata["occasion_id"] == "maschseefest-2026"
-    assert event.metadata["programme_category"] == "Music"
-    assert event.metadata["end_time"] == "22:00"
-    assert event.metadata["subtitle"] == "Das NP-Sommerfestival am Nordufer."
-    assert event.metadata["image_url"].endswith("/sommerfestival.jpg")
+    # The card missing from the REST inventory is not published.
+    assert [event.title for event in events] == [
+        "Country Night mit Sascha Salvati",
+        "NP-Sommerfestival",
+    ]
+    country, festival = events
+
+    assert country.date == datetime(2026, 7, 31, 21, 0, tzinfo=BERLIN_TZ)
+    assert country.venue == "Maschsee-Bühne"
+    assert country.metadata["time_confidence"] == CONFIRMED_TIME
+    assert country.metadata["end_time"] == "23:00"
+    assert country.metadata["description"].startswith("Country-Star")
+    assert country.metadata["image_url"].endswith("/country.jpg")
+
+    assert festival.date == datetime(2026, 8, 9, 16, 0, tzinfo=BERLIN_TZ)
+    assert festival.venue == "Maschsee-Bühne"
+    assert festival.category == "radar"
+    assert festival.metadata["time"] == "16:00"
+    assert festival.metadata["time_confidence"] == CONFIRMED_TIME
+    assert festival.metadata["event_type"] == "festival"
+    assert festival.metadata["occasion_id"] == "maschseefest-2026"
+    assert festival.metadata["programme_category"] == "Music"
+    assert festival.metadata["end_time"] == "22:00"
+    assert festival.metadata["subtitle"] == "Das NP-Sommerfestival am Nordufer."
+    assert festival.metadata["image_url"].endswith("/sommerfestival.jpg")
+
+    # A complete card costs the site no extra request.
+    detail_requests = [
+        path
+        for path in local_site.requests
+        if not path.startswith("/veranstaltungen/?")
+    ]
+    assert detail_requests == [NP_DETAIL_PATH]
 
 
-def test_to_event_uses_safe_fallbacks_without_inventing_a_start_time() -> None:
-    source = MaschseefestSource()
-    soup = BeautifulSoup(
-        (FIXTURES / "maschseefest_programme.html").read_text(encoding="utf-8"),
-        "html.parser",
-    )
-    url = "https://www.maschseefest.de/veranstaltungen/np-sommerfestival-10/"
-    entries, _ = source._parse_programme_page(soup, {url: "NP-Sommerfestival"})
+def test_failed_detail_page_keeps_the_card_without_inventing_a_start_time(
+    local_site: LocalSite,
+) -> None:
+    # The detail page is not served, so enrichment fails with a 404.
+    events = _programme_events(local_site, IN_SEASON)
 
-    event = source._to_event(entries[0])
-
-    assert event.date == datetime(2026, 8, 9, 12, 0, tzinfo=BERLIN_TZ)
-    assert event.venue == "Maschseefest"
-    assert event.metadata["time_confidence"] == "fallback"
+    festival = next(event for event in events if event.title == "NP-Sommerfestival")
+    assert festival.date == datetime(2026, 8, 9, 12, 0, tzinfo=BERLIN_TZ)
+    assert festival.venue == "Maschseefest"
+    assert festival.metadata["time_confidence"] == "fallback"
+    assert NP_DETAIL_PATH in local_site.requests
 
 
 def test_programme_keeps_a_late_event_on_the_last_day_of_the_window(
