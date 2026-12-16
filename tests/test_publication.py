@@ -538,6 +538,7 @@ REF = ("PATCH", "/repos/test/events/git/refs/heads/master")
         # Writer B commits a new occasion after A pinned the head: A's ref
         # update is refused, so A reconciles again on B and keeps B's programme.
         pytest.param("another-writer", True, 2, 2, id="second-writer-is-reconciled"),
+        pytest.param("no-op-race", True, 2, 3, id="no-op-rechecks-the-head"),
         # The ref moved but its response was lost: asking the branch settles
         # it without another reconciliation.
         pytest.param("lost-response", True, 1, 1, id="lost-ref-response-is-idempotent"),
@@ -600,9 +601,16 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
         local_github.commit({"README.md": f"{len(local_github.history())}".encode()})
         local_github.before[REF] = keep_moving
 
-    if case == "timestamp-only":
+    if case in {"timestamp-only", "no-op-race"}:
         assert main.run()
         seed = local_github.head()
+        if case == "no-op-race":
+            # The pinned commit is A's snapshot. B replaces it before A can
+            # decide whether its timestamp-only candidate is already published.
+            tree = local_github.git("show", "-s", "--format=%T", seed).strip()
+            local_github.before[("GET", f"/repos/test/events/git/trees/{tree}")] = (
+                another_writer
+            )
     elif case == "another-writer":
         local_github.before[REF] = another_writer
     elif case == "lost-response":
@@ -619,7 +627,9 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     history = local_github.history()
     assert [commit for commit, _, _ in history].index(seed) == new_commits
     assert local_github.requests.count(("GET", "/repos/test/events")) == reads
-    assert backups == (["ok", "ok"] if case == "timestamp-only" else ["ok"])
+    assert backups == (
+        ["ok", "ok"] if case in {"timestamp-only", "no-op-race"} else ["ok"]
+    )
     if not succeeds:
         if case != "always-moving":
             assert history[0][0] == seed
@@ -652,8 +662,12 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     slugs = [
         row["slug"] for row in json.loads(published[WEB_EVENTS_REPO_PATH])["occasions"]
     ]
-    assert changed == [expired, WEB_EVENTS_REPO_PATH]
-    if case == "another-writer":
+    assert changed == (
+        [WEB_EVENTS_REPO_PATH]
+        if case == "no-op-race"
+        else [expired, WEB_EVENTS_REPO_PATH]
+    )
+    if case in {"another-writer", "no-op-race"}:
         assert history[1][2] == "writer B"
         assert slugs == ["known", "other"]
     else:
