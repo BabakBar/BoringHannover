@@ -269,7 +269,7 @@ describe('onwardOccasions', () => {
   ])('$id', ({ limit, expected, day }) => {
     const result = onwardOccasions(saturday, candidates, today, limit);
 
-    expect(slugs(result)).toEqual(expected);
+    expect(slugs(result)).toEqual([...expected]);
     expect(result.day).toBe(day);
     expect(result.sameDayCount).toBe(3);
     // Each row carries that day's hours, not the season's next opening.
@@ -294,7 +294,7 @@ describe('onwardOccasions', () => {
 describe('tileAppointment', () => {
   const now = new Date('2026-10-10T12:00:00+02:00');
 
-  test.each([
+  test.each<{ id: string; extra: Partial<OccasionSummary>; face: ReturnType<typeof tileFace> | null }>([
     { id: 'timed next date', extra: { startDate: '2026-10-12', endDate: '2026-10-20', scheduleConfidence: 'continuous' as const, occurrences: [{ date: '2026-10-12', startTime: '11:00', endTime: '21:00' }] }, face: { weekday: 'Mon', day: '12', month: 'Oct', hours: '11:00–21:00' } },
     { id: 'single day without hours', extra: { startDate: '2026-10-11', endDate: '2026-10-11' }, face: { weekday: 'Sun', day: '11', month: 'Oct', hours: 'Sun 11 Oct' } },
     { id: 'unknown multi-day run', extra: { startDate: '2026-10-11', endDate: '2026-10-13' }, face: null },

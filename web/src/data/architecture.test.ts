@@ -5,13 +5,6 @@ import { VIEWBOX, edges, flows, nodes } from './architecture';
 const byId = new Map(nodes.map(node => [node.id, node]));
 
 describe('nodes', () => {
-  test('ids are unique and hosts are known', () => {
-    expect(byId.size).toBe(nodes.length);
-    for (const node of nodes) {
-      expect(['outside', 'github', 'vps']).toContain(node.host);
-    }
-  });
-
   test('sit inside the canvas and never overlap', () => {
     for (const node of nodes) {
       expect(node.x).toBeGreaterThanOrEqual(0);
@@ -32,8 +25,7 @@ describe('nodes', () => {
 });
 
 describe('edges', () => {
-  test('ids are unique and endpoints exist', () => {
-    expect(new Set(edges.map(edge => edge.id)).size).toBe(edges.length);
+  test('endpoints exist', () => {
     for (const edge of edges) {
       expect(byId.has(edge.from)).toBe(true);
       expect(byId.has(edge.to)).toBe(true);

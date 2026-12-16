@@ -1,6 +1,6 @@
 umami-tracker.js is the Umami tracker, byte-for-byte as https://boringhannover.de/s/t.js
 served it on 15 Oct 2026 (proxied from umami.fabriktakt.com/script.js). It is used
-only by TimelineEvent.analytics.test.ts and is distributed under this licence:
+only by TimelineEvent.analytics.build.test.ts and is distributed under this licence:
 
 MIT License
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ADVENT_SET, occasionPictogram, pictogramSvg } from './pictogram';
+import { ADVENT_SET, occasionPictogram, pictogramSvg, type PictogramName } from './pictogram';
 
-test.each([
+test.each<[string, PictogramName]>([
   ['Erzgebirgische Pyramide am Kröpcke', 'pyramide'],
   ['Lichtermeer Seelze', 'laterne'],
   ['ZooLights', 'laterne'],

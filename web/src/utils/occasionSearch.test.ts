@@ -32,7 +32,7 @@ describe('searchTitle', () => {
 });
 
 describe('searchDescription', () => {
-  test.each([
+  test.each<{ id: string; extra: Partial<OccasionSummary>; expected: string }>([
     {
       id: 'one timed day',
       extra: { place, scheduleConfidence: 'continuous' as const, occurrences: [{ date: '2026-12-05', startTime: '14:00', endTime: '19:00' }] },

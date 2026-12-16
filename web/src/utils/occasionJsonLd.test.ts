@@ -11,7 +11,6 @@ const base: OccasionSummary = {
   endDate: '2026-10-10',
   location: 'Tiergarten',
   description: 'Traditionelles Fest.',
-  imageUrl: null,
   sourceUrl:
     'https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Tiergartenfest-Hannover',
   status: 'upcoming',

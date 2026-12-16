@@ -25,6 +25,16 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 
+@pytest.fixture(autouse=True)
+def _no_scrape_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The politeness delay protects real sites; against localhost it is dead time."""
+    from boringhannover import aggregator
+    from boringhannover.sources.cinema import apollokino
+
+    monkeypatch.setattr(aggregator, "SCRAPE_DELAY_SECONDS", 0)
+    monkeypatch.setattr(apollokino, "SCRAPE_DELAY_SECONDS", 0)
+
+
 @dataclass
 class LocalSite:
     """A real HTTP server on localhost, so sources exercise their actual httpx code.
@@ -88,7 +98,11 @@ def local_site() -> Iterator[LocalSite]:
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     site.url = f"http://127.0.0.1:{server.server_port}"
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    # serve_forever polls every 0.5s by default, so shutdown() would block up
+    # to that long per test.
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
     thread.start()
     try:
         yield site
@@ -390,7 +404,11 @@ def local_github(
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     github.url = f"http://127.0.0.1:{server.server_port}"
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    # serve_forever polls every 0.5s by default, so shutdown() would block up
+    # to that long per test.
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
     thread.start()
     monkeypatch.setattr(github_sync, "GITHUB_API_BASE", github.url)
     monkeypatch.setenv("GITHUB_TOKEN", "test-token")
