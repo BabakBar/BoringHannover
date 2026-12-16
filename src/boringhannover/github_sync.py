@@ -210,6 +210,7 @@ def _commit_snapshot(
         and path not in snapshot
     )
     if not changed and not removed:
+        _check_head(github, prefix, state)
         logger.info("No content changes since %s; nothing to commit", state.revision)
         return None
 
@@ -284,6 +285,20 @@ def _created(github: httpx.Client, path: str, **payload: object) -> str:
     return _sha(_object(response.json()).get("sha"))
 
 
+def _check_head(
+    github: httpx.Client, prefix: str, state: PublishedState, commit: str | None = None
+) -> bool:
+    branch = quote(state.branch)
+    ref = _get_json(github, f"{prefix}/git/ref/heads/{branch}")
+    current = _sha(_object(ref.get("object")).get("sha"))
+    if current == commit:
+        return True
+    if current != state.revision:
+        msg = f"{state.branch} moved from {state.revision} to {current}"
+        raise BranchMovedError(msg)
+    return False
+
+
 def _advance(
     github: httpx.Client, prefix: str, state: PublishedState, commit: str
 ) -> None:
@@ -294,16 +309,11 @@ def _advance(
             f"{prefix}/git/refs/heads/{branch}", json={"sha": commit, "force": False}
         )
         response.raise_for_status()
-    except httpx.HTTPError as exc:
+    except httpx.HTTPError:
         # A lost or failed response may still have moved the ref: ask the branch.
-        ref = _get_json(github, f"{prefix}/git/ref/heads/{branch}")
-        current = _sha(_object(ref.get("object")).get("sha"))
-        if current == commit:
+        if _check_head(github, prefix, state, commit):
             logger.info("The branch already points at %s", commit)
             return
-        if current != state.revision:
-            msg = f"{state.branch} moved from {state.revision} to {current}"
-            raise BranchMovedError(msg) from exc
         raise
 
 
