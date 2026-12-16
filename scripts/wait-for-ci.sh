@@ -10,7 +10,7 @@ poll="${CI_POLL_SECONDS:-10}"
 [[ "${sha}" =~ ^[a-f0-9]{40}$ && "${timeout}" =~ ^[0-9]+$ && "${poll}" =~ ^[0-9]+(\.[0-9]+)?$ ]] || exit 1
 api="${GITHUB_API_URL:-https://api.github.com}"
 deadline=$((SECONDS + timeout))
-expected='["Version pins in sync","Backend (Python 3.14)","Backend (Python 3.15)","Frontend (Bun)","Workflow audit (zizmor)","Docker Build"]'
+expected='["Version pins in sync","Backend (Python 3.15)","Frontend (Bun)","Workflow audit (zizmor)","Docker Build"]'
 
 fail() { echo "::error::$1" >&2; exit 1; }
 get() {

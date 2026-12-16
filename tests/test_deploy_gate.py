@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SHA = "a" * 40
 CHECKS = (
     "Version pins in sync",
-    "Backend (Python 3.14)",
     "Backend (Python 3.15)",
     "Frontend (Bun)",
     "Workflow audit (zizmor)",

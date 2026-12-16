@@ -101,14 +101,15 @@ jobs:
           [ "$(cat .python-version)" = "${PYTHON_PRODUCTION}" ] || fail ".python-version pins $(cat .python-version), expected ${PYTHON_PRODUCTION}"
           echo "uv and Python pins are in sync"
 
-  # Backend: Python tests and quality checks across the supported interpreters.
+  # Backend: Python tests and quality checks on the production interpreter.
+  # A one-entry matrix keeps the required check name "Backend (Python 3.15)".
   backend:
     name: Backend (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.14", "3.15"]
+        python-version: ["3.15"]
 
     steps:
       - name: Checkout code
