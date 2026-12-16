@@ -32,6 +32,7 @@ jobs:
   pins:
     name: Version pins in sync
     runs-on: ubuntu-latest
+    timeout-minutes: 2
 
     steps:
       - name: Checkout code
@@ -106,6 +107,7 @@ jobs:
   backend:
     name: Backend (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
@@ -158,6 +160,7 @@ jobs:
   frontend:
     name: Frontend (Bun)
     runs-on: ubuntu-latest
+    timeout-minutes: 6
 
     steps:
       - name: Checkout code
@@ -225,6 +228,7 @@ jobs:
   frontend-build-tests:
     name: Frontend build tests
     runs-on: ubuntu-latest
+    timeout-minutes: 8
 
     steps:
       - name: Checkout code
@@ -250,6 +254,7 @@ jobs:
   workflows:
     name: Workflow audit (zizmor)
     runs-on: ubuntu-latest
+    timeout-minutes: 3
 
     steps:
       - name: Checkout code
@@ -285,6 +290,7 @@ jobs:
   docker:
     name: Docker Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
