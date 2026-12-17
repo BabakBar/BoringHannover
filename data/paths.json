@@ -5550,6 +5550,12 @@
       "timestamp": "2026-12-17T00:00:00Z",
       "paths": [
         {
+          "path": "/BabakBar/BoringHannover/pulls",
+          "title": "/pulls",
+          "count": 2,
+          "uniques": 1
+        },
+        {
           "path": "/BabakBar/BoringHannover/actions/runs/46322090860",
           "title": "/actions/runs/46322090860",
           "count": 1,
@@ -5560,6 +5566,24 @@
           "title": "/actions/workflows/deploy.yml",
           "count": 1,
           "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/issues",
+          "title": "/issues",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/pull/179",
+          "title": "/pull/179",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/pull/180",
+          "title": "/pull/180",
+          "count": 1,
+          "uniques": 1
         }
       ]
     }
@@ -5568,12 +5592,12 @@
     {
       "path": "/BabakBar/BoringHannover/pulls",
       "title": "/pulls",
-      "latest_count": 3,
+      "latest_count": 2,
       "latest_uniques": 1,
       "max_count": 27,
       "max_uniques": 1,
       "first_seen": "2026-09-18",
-      "last_seen": "2026-12-08"
+      "last_seen": "2026-12-17"
     },
     {
       "path": "/BabakBar/BoringHannover",
@@ -5588,12 +5612,12 @@
     {
       "path": "/BabakBar/BoringHannover/issues",
       "title": "/issues",
-      "latest_count": 3,
+      "latest_count": 1,
       "latest_uniques": 1,
       "max_count": 15,
       "max_uniques": 1,
       "first_seen": "2026-10-16",
-      "last_seen": "2026-12-07"
+      "last_seen": "2026-12-17"
     },
     {
       "path": "/BabakBar/BoringHannover/actions/workflows/deploy.yml",
@@ -5984,6 +6008,26 @@
       "max_uniques": 1,
       "first_seen": "2026-12-07",
       "last_seen": "2026-12-08"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/pull/179",
+      "title": "/pull/179",
+      "latest_count": 1,
+      "latest_uniques": 1,
+      "max_count": 1,
+      "max_uniques": 1,
+      "first_seen": "2026-12-17",
+      "last_seen": "2026-12-17"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/pull/180",
+      "title": "/pull/180",
+      "latest_count": 1,
+      "latest_uniques": 1,
+      "max_count": 1,
+      "max_uniques": 1,
+      "first_seen": "2026-12-17",
+      "last_seen": "2026-12-17"
     }
   ]
 }
