@@ -5598,14 +5598,8 @@
           "uniques": 1
         },
         {
-          "path": "/BabakBar/BoringHannover/actions/runs/46322090860",
-          "title": "/actions/runs/46322090860",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/actions/workflows/deploy.yml",
-          "title": "/actions/workflows/deploy.yml",
+          "path": "/BabakBar/BoringHannover",
+          "title": "Overview",
           "count": 1,
           "uniques": 1
         },
@@ -5644,12 +5638,12 @@
     {
       "path": "/BabakBar/BoringHannover",
       "title": "Overview",
-      "latest_count": 6,
+      "latest_count": 1,
       "latest_uniques": 1,
       "max_count": 23,
       "max_uniques": 2,
       "first_seen": "2026-09-04",
-      "last_seen": "2026-12-08"
+      "last_seen": "2026-12-18"
     },
     {
       "path": "/BabakBar/BoringHannover/issues",
