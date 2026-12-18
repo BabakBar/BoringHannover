@@ -19,18 +19,6 @@
     "preview": [],
     "occurrences": [
       {
-        "date": "2026-12-15",
-        "startTime": "16:00"
-      },
-      {
-        "date": "2026-12-16",
-        "startTime": "16:00"
-      },
-      {
-        "date": "2026-12-17",
-        "startTime": "16:00"
-      },
-      {
         "date": "2026-12-18",
         "startTime": "16:00"
       },
@@ -133,6 +121,18 @@
       {
         "date": "2027-01-14",
         "startTime": "16:00"
+      },
+      {
+        "date": "2027-01-15",
+        "startTime": "16:00"
+      },
+      {
+        "date": "2027-01-16",
+        "startTime": "14:00"
+      },
+      {
+        "date": "2027-01-17",
+        "startTime": "12:00"
       }
     ],
     "scheduleConfidence": "discrete",

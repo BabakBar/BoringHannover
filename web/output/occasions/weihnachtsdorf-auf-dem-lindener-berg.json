@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "Tue 15 Dec 10:00"
+    "updatedAt": "Fri 18 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
@@ -12,7 +12,7 @@
     "location": "Lindener Turm",
     "description": "Weihnachtsdorf auf dem Lindener Berg at Lindener Turm. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsdorf-auf-dem-Lindener-Berg",
-    "status": "upcoming",
+    "status": "happening_now",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",
