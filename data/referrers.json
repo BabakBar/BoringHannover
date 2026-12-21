@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-20",
+  "last_updated": "2026-12-21",
   "snapshots": [
     {
       "date": "2026-09-04",
@@ -1031,6 +1031,11 @@
     {
       "date": "2026-12-20",
       "timestamp": "2026-12-20T00:00:00Z",
+      "referrers": []
+    },
+    {
+      "date": "2026-12-21",
+      "timestamp": "2026-12-21T00:00:00Z",
       "referrers": []
     }
   ],
