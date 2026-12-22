@@ -24,13 +24,18 @@ from boringhannover.source_outcomes import (
     SourceOutcome,
     publication_refusal,
 )
-from boringhannover.sources.base import create_http_client
+from boringhannover.sources.base import create_http_client, get_all_sources
 from boringhannover.sources.cinema.apollokino import ApollokinoSource
 from boringhannover.sources.cinema.astor import AstorSource
 from boringhannover.sources.concerts.broncos import BroncosSource
 from boringhannover.sources.concerts.erhardt import ErhardtCafeSource
 from boringhannover.sources.concerts.faust import FaustSource
 from boringhannover.sources.concerts.glocke import GlockseeSource
+from boringhannover.sources.concerts.hc_venues import (
+    CapitolSource,
+    HCVenueSource,
+    SwissLifeHallSource,
+)
 from boringhannover.sources.concerts.kulturpalast_linden import (
     KulturpalastLindenSource,
 )
@@ -764,6 +769,117 @@ def _ics(*events: list[str]) -> str:
     for event in events:
         lines += ["BEGIN:VEVENT", *event, "END:VEVENT"]
     return "\n".join([*lines, "END:VCALENDAR"])
+
+
+class TestHCVenues:
+    """Capitol and Swiss Life Hall: one class, two sources (#160)."""
+
+    def test_both_captured_listings_stay_separate_sources(
+        self, local_site: LocalSite
+    ) -> None:
+        capitol = (FIXTURES / "capitol_listing.html").read_text(encoding="utf-8")
+        hall = (FIXTURES / "swiss_life_hall_listing.html").read_text(encoding="utf-8")
+        # One unreadable card counts against its own venue only.
+        broken = '<a class="hc-card-link-wrapper" title="Ohne Datum"></a>'
+        local_site.pages["/capitol/events/"] = (200, capitol)
+        local_site.pages["/hall/events/"] = (200, hall + broken)
+
+        class LocalCapitol(CapitolSource):
+            BASE_URL = f"{local_site.url}/capitol"
+
+        class LocalHall(SwissLifeHallSource):
+            BASE_URL = f"{local_site.url}/hall"
+
+        data = fetch_all_events(
+            sources={"capitol_hannover": LocalCapitol, "swiss_life_hall": LocalHall},
+            now=datetime(2027, 1, 15, 12, 0, tzinfo=BERLIN_TZ),
+        )
+
+        assert [(e.venue, e.title, e.date) for e in data["big_events_radar"]] == [
+            (
+                "Swiss Life Hall",
+                "Özcan Cosar",
+                datetime(2027, 1, 16, 20, 0, tzinfo=BERLIN_TZ),
+            ),
+            (
+                "Capitol Hannover",
+                "LaFee",
+                datetime(2027, 1, 28, 19, 30, tzinfo=BERLIN_TZ),
+            ),
+            (
+                "Swiss Life Hall",
+                "Der Nussknacker",
+                datetime(2027, 1, 28, 19, 30, tzinfo=BERLIN_TZ),
+            ),
+        ]
+        capitol_outcome, hall_outcome = data["source_outcomes"]
+        assert (capitol_outcome.source, capitol_outcome.items) == (
+            "capitol_hannover",
+            ItemCounts(3),
+        )
+        assert hall_outcome.source == "swiss_life_hall"
+        assert hall_outcome.items is not None
+        assert (hall_outcome.items.candidates, hall_outcome.items.malformed) == (4, 1)
+
+    @pytest.mark.parametrize(
+        ("source", "fixture", "address", "expected"),
+        [
+            (
+                CapitolSource,
+                "capitol_listing.html",
+                "Schwarzer Bär 2, 30449 Hannover",
+                [
+                    ("Forever Young \u2013 Das Original", "2026-12-26 21:00", None),
+                    ("The Jetlags", "2027-01-13 20:00", None),
+                    ("LaFee", "2027-01-28 19:30", "sold_out"),
+                ],
+            ),
+            (
+                SwissLifeHallSource,
+                "swiss_life_hall_listing.html",
+                "Ferdinand-Wilhelm-Fricke-Weg 8, 30169 Hannover",
+                [
+                    ("Özcan Cosar", "2027-01-16 20:00", None),
+                    ("Der Nussknacker", "2027-01-28 19:30", None),
+                    ("Riverdance", "2027-02-06 20:00", None),
+                ],
+            ),
+        ],
+    )
+    def test_captured_cards(
+        self,
+        source: type[HCVenueSource],
+        fixture: str,
+        address: str,
+        expected: list[tuple[str, str, str | None]],
+    ) -> None:
+        assert get_all_sources()[source.source_key] is source
+        events = source()._parse_events(_soup(fixture))
+
+        assert [
+            (e.title, f"{e.date:%Y-%m-%d %H:%M}", e.metadata.get("status"))
+            for e in events
+        ] == expected
+        for event in events:
+            assert event.venue == source.source_name
+            assert event.url.startswith(f"{source.BASE_URL}/events/")
+            assert str(event.metadata["image_url"]).startswith(source.BASE_URL)
+            assert event.metadata["address"] == address
+            assert event.metadata["time_confidence"] == CONFIRMED_TIME
+
+    def test_a_card_without_the_time_attribute_keeps_its_visible_day(self) -> None:
+        card = BeautifulSoup(
+            '<a class="hc-card-link-wrapper" title="Show" href="/events/show/">'
+            "<time><text>AB</text><text>13</text><text>MRZ</text><text>2027</text>"
+            "</time></a>",
+            "html.parser",
+        )
+
+        (event,) = CapitolSource()._parse_events(card)
+
+        assert event.date.date() == date(2027, 3, 13)
+        assert get_display_time(event) is None
+        assert event.url == "https://www.capitol-hannover.de/events/show/"
 
 
 class TestKulturpalastLinden:
