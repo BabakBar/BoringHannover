@@ -178,7 +178,7 @@ class GlockseeSource(BaseSource):
         title_parts = data.get("title", [])
         if not title_parts or not isinstance(title_parts, list):
             return None
-        title = title_parts[0].get("text", "").strip()
+        title = str(title_parts[0].get("text") or "").strip()
         if not title:
             return None
 
@@ -215,7 +215,7 @@ class GlockseeSource(BaseSource):
             description_parts = []
             for part in text_parts[:2]:  # First 2 paragraphs
                 if isinstance(part, dict) and part.get("type") == "paragraph":
-                    text = part.get("text", "").strip()
+                    text = str(part.get("text") or "").strip()
                     if text:
                         description_parts.append(text)
             description = " ".join(description_parts)
@@ -240,8 +240,8 @@ class GlockseeSource(BaseSource):
         if isinstance(bands, list):
             for band in bands:
                 if isinstance(band, dict):
-                    band_name = band.get("name", "").strip()
-                    band_role = band.get("role", "").strip()
+                    band_name = str(band.get("name") or "").strip()
+                    band_role = str(band.get("role") or "").strip()
                     if band_name and band_role:
                         support_bands.append(f"{band_name} ({band_role})")
 

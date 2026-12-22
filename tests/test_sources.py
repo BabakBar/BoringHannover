@@ -1258,6 +1258,22 @@ class TestGlocksee:
         assert event is not None
         assert event.metadata["event_type"] == expected
 
+    def test_a_show_without_band_names_is_kept(self) -> None:
+        """Parties list one band whose name is null; it cost the whole show."""
+        data = {
+            "title": [{"text": "NYE"}],
+            "datetime": "2026-12-31T22:00:00+0000",
+            "bands": [
+                {"name": None, "role": "Main"},
+                {"name": "DJ Test", "role": "Support"},
+            ],
+        }
+
+        event = GlockseeSource()._parse_event({"uid": "x", "data": data}, NOW)
+
+        assert event is not None
+        assert event.metadata["support"] == "DJ Test (Support)"
+
     def test_date_only_show_lasts_its_whole_day(self) -> None:
         """The API's midnight means "no time"; it must not expire the show."""
         now = datetime(2026, 10, 11, 20, 1, tzinfo=BERLIN_TZ)
