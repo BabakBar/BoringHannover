@@ -203,6 +203,7 @@ class PavillonSource(BaseSource):
                 "time": time_str,
                 "time_confidence": time_confidence,
                 "event_type": "concert",
+                "event_type_assumed": True,
                 "address": self.ADDRESS,
             }
             if genre:

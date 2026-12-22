@@ -18,6 +18,7 @@ from boringhannover.event_time import (
     get_time_confidence,
 )
 from boringhannover.genre import normalize_genre
+from boringhannover.languages import parse_language_label
 from boringhannover.occasions import (
     OccasionBundle,
     OccasionDefinition,
@@ -103,7 +104,11 @@ def _format_web_event(
     *,
     include_radar_facets: bool = True,
 ) -> dict[str, object]:
-    """Format one event for regular and occasion web surfaces."""
+    """Format one event for regular and occasion web surfaces.
+
+    ``year`` is the current calendar year in Berlin; a date outside it states
+    its own. The ISO week-year only labels weeks: it differs around New Year.
+    """
     dt = event.date
     day_name = _GERMAN_DAYS[dt.weekday()]
     month_name = _GERMAN_MONTHS[dt.month]
@@ -149,6 +154,8 @@ def _format_web_event(
             event.title,
             description=str(subtitle or ""),
             event_type=str(event_type or ""),
+            type_assumed=bool(event.metadata.get("event_type_assumed"))
+            or "event_type" not in event.metadata,
             genre=str(genre or ""),
         )
         if source_name:
@@ -337,9 +344,13 @@ def export_web_json(
         movies: List of movie events.
         concerts: List of concert events.
         output_path: Path to output directory.
-        week_num: Current week number.
-        year: Current year.
+        week_num: Current ISO week number.
+        year: The ISO week's year, which labels the week.
+        generated_at: The run's clock; its Berlin year decides which dates
+            state their year.
     """
+    generated_at = generated_at or datetime.now(BERLIN_TZ)
+    calendar_year = generated_at.astimezone(BERLIN_TZ).year
     json_path = output_path / "web_events.json"
 
     # Group movies by date
@@ -349,25 +360,10 @@ def export_web_json(
         if date_key not in movies_by_date:
             movies_by_date[date_key] = []
 
-        # Format language display (JP→DE style)
-        language = str(event.metadata.get("language", ""))
-        lang_parts: list[str] = []
-        if "Sprache:" in language:
-            lang = language.split("Sprache:")[-1].strip().split(",")[0].strip()
-            lang_abbrevs: dict[str, str] = {
-                "Englisch": "EN",
-                "Japanisch": "JP",
-                "Deutsch": "DE",
-                "Französisch": "FR",
-                "Italienisch": "IT",
-                "Spanisch": "ES",
-                "Russisch": "RU",
-                "Koreanisch": "KR",
-                "Chinesisch": "ZH",
-            }
-            lang_parts.append(lang_abbrevs.get(lang, lang[:2].upper()))
-        if "Untertitel:" in language:
-            lang_parts.append("DE")
+        language, subtitles = parse_language_label(
+            str(event.metadata.get("language") or "")
+        )
+        rating = event.metadata.get("rating")
 
         # Get primary genre (first one if available)
         genres = event.metadata.get("genres", [])
@@ -384,11 +380,10 @@ def export_web_json(
                     if isinstance(dur := event.metadata.get("duration", 0), int)
                     else 0
                 ),
-                "language": lang_parts[0] if lang_parts else None,
-                "subtitles": "DE" if len(lang_parts) == 2 else None,
-                "rating": f"FSK{event.metadata.get('rating')}"
-                if event.metadata.get("rating")
-                else None,
+                "language": language,
+                "subtitles": subtitles,
+                # FSK 0 is a rating; only an absent one is unknown.
+                "rating": f"FSK{rating}" if rating is not None else None,
                 "genre": sanitize_text(primary_genre, 50) if primary_genre else None,
                 "url": sanitize_url(event.url),
             }
@@ -413,21 +408,20 @@ def export_web_json(
             }
         )
 
-    generated_at = generated_at or datetime.now(BERLIN_TZ)
     regular_concerts, occasion_bundles = build_occasion_bundles(
         concerts,
         occasion_definitions=occasion_definitions,
         now=generated_at,
     )
     concerts_list = [
-        _format_web_event(event, year)
+        _format_web_event(event, calendar_year)
         for event in sorted(regular_concerts, key=lambda event: event.date)
     ]
     occasions = _export_occasions(
         occasion_bundles,
         output_path,
         generated_at=generated_at,
-        year=year,
+        year=calendar_year,
     )
 
     # Build final structure

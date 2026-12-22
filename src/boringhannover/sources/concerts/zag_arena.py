@@ -114,6 +114,7 @@ class ZAGArenaSource(BaseSource):
         if event_url and not event_url.startswith("http"):
             event_url = f"{self.BASE_URL}{event_url}"
 
+        event_type = self._determine_event_type(event_url)
         return Event(
             title=title,
             date=event_date,
@@ -123,7 +124,9 @@ class ZAGArenaSource(BaseSource):
             metadata={
                 "time": time_str,
                 "time_confidence": time_confidence,
-                "event_type": self._determine_event_type(event_url),
+                "event_type": event_type,
+                # "concert" is what a URL without a hint falls back to.
+                "event_type_assumed": event_type == "concert",
                 "image_url": self._extract_image_url(item),
                 "address": self.ADDRESS,
             },

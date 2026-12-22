@@ -198,7 +198,7 @@ class AstorSource(BaseSource):
 
         return {
             "duration": movie.get("minutes", 0),
-            "rating": movie.get("rating", 0),
+            "rating": movie.get("rating"),
             "year": movie.get("year", 0),
             "country": movie.get("country", ""),
             "genres": genre_names,

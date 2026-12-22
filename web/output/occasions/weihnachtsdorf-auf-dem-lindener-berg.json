@@ -1,13 +1,13 @@
 {
   "meta": {
-    "updatedAt": "Fri 18 Dec 10:00"
+    "updatedAt": "Sun 20 Dec 19:00"
   },
   "occasion": {
     "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
     "slug": "weihnachtsdorf-auf-dem-lindener-berg",
     "name": "Weihnachtsdorf auf dem Lindener Berg",
     "kind": "festival",
-    "startDate": "2026-12-18",
+    "startDate": "2026-12-19",
     "endDate": "2026-12-20",
     "location": "Lindener Turm",
     "description": "Weihnachtsdorf auf dem Lindener Berg at Lindener Turm. See the source for details.",
@@ -18,16 +18,6 @@
     "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-18",
-        "startTime": "16:00",
-        "endTime": "20:00"
-      },
-      {
-        "date": "2026-12-19",
-        "startTime": "14:00",
-        "endTime": "20:00"
-      },
       {
         "date": "2026-12-20",
         "startTime": "14:00",

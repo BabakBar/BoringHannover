@@ -40,6 +40,8 @@ def export_run(
 ) -> None:
     """Write web_events.json, the occasion programmes and the weekly archive."""
     current = (now or datetime.now(BERLIN_TZ)).astimezone(BERLIN_TZ)
+    # The ISO year labels the week and names the archive; see export_web_json
+    # for the calendar year dates are displayed against.
     year, week, _ = current.isocalendar()
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)

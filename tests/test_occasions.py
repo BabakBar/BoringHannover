@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from datetime import date, datetime
 
+import pytest
+
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME
 from boringhannover.exporters import export_web_json
@@ -14,6 +16,11 @@ from boringhannover.occasions import (
     build_occasion_bundles,
     classify_programme_item,
 )
+from boringhannover.sources.festivals.maschseefest import MaschseefestSource
+
+
+assert MaschseefestSource.occasion is not None
+MASCHSEEFEST: OccasionDefinition = MaschseefestSource.occasion
 
 
 def _event(
@@ -52,6 +59,101 @@ def test_programme_classification_is_conservative_and_ordered() -> None:
     assert classify_programme_item("Ein schöner Abend") is None
 
 
+@pytest.mark.parametrize(
+    ("title", "category"),
+    [
+        # Keywords inside unrelated words (#151).
+        ("Oliver Polak liest", None),
+        ("Chorizo-Grill", None),
+        ("Husband & Wife", None),
+        # Deliberate compounds from past Maschseefest programmes.
+        ("Weingut Kirchner aus Freinsheim / Pfalz", "Food & Drink"),
+        ("Die größten Partyhits", "Party"),
+    ],
+)
+def test_programme_keywords_match_whole_words(title: str, category: str | None) -> None:
+    assert classify_programme_item(title) == category
+
+
+@pytest.mark.parametrize(
+    ("name", "location", "title", "venue", "joins"),
+    [
+        # Rows the published archive attached by name.
+        (
+            "Fähr\N{SOFT HYPHEN}manns\N{SOFT HYPHEN}fest 2026",
+            "Justus-Garten-Brücke",
+            "Fährmannsfest: Betontod + Rantanplan",
+            "Weddigenufer",
+            True,
+        ),
+        (
+            "KiezKultur Festival",
+            "Zur Bettfedernfabrik 3, 30451 Hannover",
+            "KiezKultur-Festival / Aftershow-Party",
+            "Faust",
+            True,
+        ),
+        (
+            "Vahrenwald Open Air",
+            "Freizeitheim Vahrenwald",
+            "Vahrenwald Open Air 2026",
+            "MusikZentrum",
+            True,
+        ),
+        # Spacing may differ; the name must still be whole words.
+        ("Vahrenwald Open Air", "", "Vahrenwald Openair", "MusikZentrum", True),
+        ("Liminale", "", "Subliminale Botschaften", "Faust", False),
+        # A generic name needs the place to agree as well.
+        (
+            "Weihnachtsmarkt Hannover",
+            "Weihnachtsmarkt an der Marktkirche",
+            "Weihnachtsmarkt im Pavillon",
+            "Pavillon",
+            False,
+        ),
+        (
+            "Weihnachtsmarkt Hannover",
+            "Weihnachtsmarkt an der Marktkirche",
+            "Bläserchor auf dem Weihnachtsmarkt",
+            "Marktkirche",
+            True,
+        ),
+        ("Nikolausmarkt", "Stadtteilzentrum Stöcken", "Nikolausmarkt", "Faust", False),
+    ],
+)
+def test_programme_attachment_needs_more_than_a_substring(
+    name: str, location: str, title: str, venue: str, joins: bool
+) -> None:
+    occasion = OccasionDefinition(
+        id="test:occasion",
+        slug="occasion",
+        name=name,
+        kind="festival",
+        start_date=date(2026, 7, 27),
+        end_date=date(2026, 7, 29),
+        location=location,
+        source_url="https://example.com/occasion",
+        description="",
+    )
+    event = _event(title=title, day=28, venue=venue)
+
+    regular, (bundle,) = build_occasion_bundles(
+        [event],
+        occasion_definitions=[occasion],
+        now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ),
+    )
+
+    assert (bundle.events, regular) == (((event,), []) if joins else ((), [event]))
+
+
+def test_bundles_use_only_the_definitions_they_are_given() -> None:
+    """The global registry also knows Maschseefest; it must not leak in (#162)."""
+    _, bundles = build_occasion_bundles(
+        [], now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ)
+    )
+    assert bundles == []
+
+
 def test_build_occasion_bundles_partitions_programme_items() -> None:
     regular = _event(title="Regular Concert", day=27)
     programme = _event(
@@ -62,6 +164,7 @@ def test_build_occasion_bundles_partitions_programme_items() -> None:
 
     regular_events, bundles = build_occasion_bundles(
         [regular, programme],
+        occasion_definitions=[MASCHSEEFEST],
         now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ),
     )
 
@@ -77,6 +180,7 @@ def test_unknown_occasion_id_fails_open_into_regular_radar() -> None:
 
     regular_events, bundles = build_occasion_bundles(
         [event],
+        occasion_definitions=[MASCHSEEFEST],
         now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ),
     )
 
@@ -130,7 +234,7 @@ def test_first_party_programme_definition_wins_discovery_deduplication() -> None
 
     _, bundles = build_occasion_bundles(
         [],
-        occasion_definitions=[discovered],
+        occasion_definitions=[MASCHSEEFEST, discovered],
         now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ),
     )
 
@@ -151,6 +255,7 @@ def test_web_export_splits_regular_events_and_occasion_programme(tmp_path) -> No
         tmp_path,
         31,
         2026,
+        occasion_definitions=[MASCHSEEFEST],
         generated_at=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ),
     )
 
@@ -182,6 +287,7 @@ def test_web_export_keeps_summary_when_programme_is_empty(tmp_path) -> None:
         tmp_path,
         31,
         2026,
+        occasion_definitions=[MASCHSEEFEST],
         generated_at=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ),
     )
 
@@ -207,6 +313,7 @@ def test_web_export_removes_expired_occasion_files(tmp_path) -> None:
         tmp_path,
         40,
         2026,
+        occasion_definitions=[MASCHSEEFEST],
         generated_at=datetime(2026, 10, 1, 12, 0, tzinfo=BERLIN_TZ),
     )
 

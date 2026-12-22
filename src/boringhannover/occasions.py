@@ -17,6 +17,7 @@ from boringhannover.constants import (
     OCCASION_LOOKAHEAD_DAYS,
     OCCASION_RETENTION_DAYS,
 )
+from boringhannover.keywords import keyword_pattern
 
 
 if TYPE_CHECKING:
@@ -38,6 +39,7 @@ __all__ = [
     "build_occasion_bundles",
     "classify_programme_item",
     "collect_occasion_definitions",
+    "names_occasion",
     "occasion_area",
     "occasion_lifecycle",
     "occasion_status_on",
@@ -244,77 +246,78 @@ class OccasionBundle:
     events: tuple[Event, ...]
 
 
-_PROGRAMME_CATEGORY_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+# Whole words; ``*`` admits German compounds (see keyword_pattern).
+_PROGRAMME_CATEGORY_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "Family",
-        (
-            "familie",
-            "familien",
-            "family",
-            "kinder",
-            "kids",
-            "kindertheater",
-        ),
+        keyword_pattern(("famili*", "family", "kids", "kinder*")),
     ),
     (
         "Activities",
-        (
-            "quiz",
-            "workshop",
-            "yoga",
-            "sport",
-            "turnier",
-            "mitmach",
+        keyword_pattern(
+            ("*quiz*", "*workshop*", "yoga*", "sport", "*turnier*", "mitmach*")
         ),
     ),
     (
         "Shows",
-        (
-            "comedy",
-            "poetry slam",
-            "show",
-            "performance",
-            "theater",
+        keyword_pattern(
+            ("*comedy*", "poetry slam", "*show", "*shows", "*performance*", "*theater*")
         ),
     ),
     (
         "Party",
-        (
-            "after work",
-            "afterwork",
-            "daydrinking",
-            "disco",
-            "party",
-            "tanzen",
+        keyword_pattern(
+            (
+                "after work",
+                "afterwork*",
+                "daydrinking",
+                "*disco",
+                "*party*",
+                "tanzen",
+            )
         ),
     ),
     (
         "Music",
-        (
-            "band",
-            "beats",
-            "chor",
-            "dj",
-            "festival",
-            "folk",
-            "konzert",
-            "live",
-            "music",
-            "musik",
-            "sänger",
-            "singer",
+        keyword_pattern(
+            (
+                "band",
+                "bands",
+                "bigband",
+                "coverband",
+                "liveband",
+                "beats",
+                "chor",
+                "gospelchor",
+                "kinderchor",
+                "shantychor",
+                "dj",
+                "djs",
+                "*festival*",
+                "folk",
+                "*konzert*",
+                "live",
+                "livemusik",
+                "music",
+                "*musik*",
+                "*sänger*",
+                "singer",
+            )
         ),
     ),
     (
         "Food & Drink",
-        (
-            "bier",
-            "drink",
-            "food",
-            "happy hour",
-            "kulinar",
-            "prosecco",
-            "wein",
+        keyword_pattern(
+            (
+                "bier*",
+                "drink",
+                "drinks",
+                "*food",
+                "happy hour",
+                "kulinar*",
+                "prosecco*",
+                "wein*",
+            )
         ),
     ),
 )
@@ -322,9 +325,9 @@ _PROGRAMME_CATEGORY_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def classify_programme_item(title: str, description: str = "") -> str | None:
     """Assign a conservative occasion-specific category from source-owned text."""
-    searchable = f" {title} {description} ".casefold()
-    for category, keywords in _PROGRAMME_CATEGORY_RULES:
-        if any(keyword in searchable for keyword in keywords):
+    searchable = f"{title} {description}".casefold()
+    for category, pattern in _PROGRAMME_CATEGORY_RULES:
+        if pattern.search(searchable):
             return category
     return None
 
@@ -336,6 +339,66 @@ def _identity_key(name: str) -> str:
     return "".join(character for character in without_city if character.isalnum())
 
 
+# Names many unrelated events share: alone they do not identify an occasion.
+_GENERIC_OCCASION_WORDS: frozenset[str] = frozenset(
+    {
+        "adventsmarkt",
+        "christkindlmarkt",
+        "festival",
+        "flohmarkt",
+        "herbstfest",
+        "herbstmarkt",
+        "lichterfest",
+        "nikolausmarkt",
+        "oktoberfest",
+        "sommerfest",
+        "stadtfest",
+        "weihnachtsmarkt",
+        "winterfest",
+        "wintermarkt",
+    }
+)
+
+
+def _name_words(text: str) -> list[str]:
+    """Split a name into comparable words, without its year and the city."""
+    words = re.findall(r"\w+", text.replace("\N{SOFT HYPHEN}", "").casefold())
+    return [
+        word
+        for word in words
+        if word != "hannover" and not re.fullmatch(r"20\d{2}", word)
+    ]
+
+
+def _contains_name(words: list[str], name: list[str]) -> bool:
+    """Whether whole consecutive words spell the name, however it is spaced."""
+    target = "".join(name)
+    return bool(target) and any(
+        "".join(words[start:end]) == target
+        for start in range(len(words))
+        for end in range(start + 1, len(words) + 1)
+    )
+
+
+def names_occasion(event: Event, name: str, locations: Sequence[str]) -> bool:
+    """Whether an event's title names an occasion, so it joins its programme.
+
+    The whole name must appear as whole words. A name made only of generic
+    words, such as "Weihnachtsmarkt Hannover", is no evidence by itself: the
+    event must then also take place at one of the occasion's locations.
+    """
+    wanted = _name_words(name)
+    if len("".join(wanted)) < 7 or not _contains_name(_name_words(event.title), wanted):
+        return False
+    if not _GENERIC_OCCASION_WORDS.issuperset(wanted):
+        return True
+    venue = _name_words(event.venue)
+    return any(
+        _contains_name(location, venue) or _contains_name(venue, location)
+        for location in map(_name_words, locations)
+    )
+
+
 def _date_ranges_overlap(
     left: OccasionDefinition,
     right: OccasionDefinition,
@@ -344,33 +407,23 @@ def _date_ranges_overlap(
 
 
 def collect_occasion_definitions(
-    discovered: Sequence[OccasionDefinition],
+    definitions: Sequence[OccasionDefinition],
 ) -> dict[str, OccasionDefinition]:
-    """Merge enabled sources' own definitions with discovered ones, by id."""
-    from boringhannover.sources import get_all_sources
+    """Merge one run's definitions by id, dropping cross-source duplicates.
 
-    definitions: dict[str, OccasionDefinition] = {}
-    for source_class in get_all_sources().values():
-        if not source_class.enabled:
-            continue
-
-        definition = source_class.occasion
-        if definition is None:
-            continue
-        if definition.id in definitions:
-            msg = f"Duplicate City Occasion id: {definition.id}"
-            raise ValueError(msg)
-        definitions[definition.id] = definition
-
-    for definition in discovered:
-        if definition.id in definitions:
+    The first definition of an occasion wins; fetch_all_events puts its
+    sources' own definitions ahead of the discovered ones.
+    """
+    merged: dict[str, OccasionDefinition] = {}
+    for definition in definitions:
+        if definition.id in merged:
             continue
 
         identity = _identity_key(definition.name)
         duplicate = next(
             (
                 existing
-                for existing in definitions.values()
+                for existing in merged.values()
                 if _identity_key(existing.name) == identity
                 and _date_ranges_overlap(existing, definition)
             ),
@@ -383,9 +436,9 @@ def collect_occasion_definitions(
                 duplicate.name,
             )
             continue
-        definitions[definition.id] = definition
+        merged[definition.id] = definition
 
-    return definitions
+    return merged
 
 
 def build_occasion_bundles(
@@ -396,7 +449,7 @@ def build_occasion_bundles(
 ) -> tuple[list[Event], list[OccasionBundle]]:
     """Partition regular events and assemble active and retained City Occasions.
 
-    Definitions come from source plugins, so the exporter and frontend never
+    Definitions come from the run's sources, so the exporter and frontend never
     need an event-name allowlist. A discoverable definition is emitted even
     when its programme fetch failed, enabling summary-only degradation.
     """
@@ -416,12 +469,14 @@ def build_occasion_bundles(
             matching_definitions = [
                 definition
                 for definition in definitions.values()
-                if (
-                    len(identity := _identity_key(definition.name)) >= 7
-                    and identity in _identity_key(event.title)
-                    and definition.start_date
-                    <= event.date.date()
-                    <= definition.end_date
+                if definition.start_date <= event.date.date() <= definition.end_date
+                and names_occasion(
+                    event,
+                    definition.name,
+                    [
+                        definition.location,
+                        definition.place.venue if definition.place else "",
+                    ],
                 )
             ]
             if len(matching_definitions) == 1:

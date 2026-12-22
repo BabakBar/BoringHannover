@@ -30,8 +30,8 @@ from boringhannover.exporters import (
 )
 from boringhannover.occasions import (
     OccasionDefinition,
-    _identity_key,
     collect_occasion_definitions,
+    names_occasion,
     occasion_status_on,
 )
 from boringhannover.sanitize import sanitize_text
@@ -539,9 +539,8 @@ def _partition_carried_programmes(
     now: datetime,
 ) -> None:
     radar = _events(manifest["concerts"])
-    year = _object(manifest["meta"]).get("year")
-    if type(year) is not int:
-        raise ValueError("Invalid export year for programme classification")
+    # Rows are compared with the export's, so they need its display year.
+    year = now.astimezone(BERLIN_TZ).year
     fresh_rows = [_occasion_programme_item(event, year) for event in events]
     fresh_keys = {_event_key(row) for row in fresh_rows}
     for event in events:
@@ -559,11 +558,17 @@ def _partition_carried_programmes(
                 <= _date(summary["endDate"])
             ):
                 continue
-            name = _identity_key(_text(summary, "name"))
+            place = _object(summary.get("place") or {})
             if explicit_id == identity or (
                 not explicit_id
-                and len(name) >= 7
-                and name in _identity_key(event.title)
+                and names_occasion(
+                    event,
+                    _text(summary, "name"),
+                    [
+                        str(summary.get("location") or ""),
+                        str(place.get("venue") or ""),
+                    ],
+                )
             ):
                 matches.append(identity)
         if len(matches) != 1:

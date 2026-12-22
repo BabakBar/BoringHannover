@@ -105,7 +105,6 @@ def test_normalize_genre(raw: str, genre: str | None) -> None:
             "Workshop",
         ),
         ("Swing am PLATZ", "Social dance party with DJ.", "event", "Party"),
-        ("FINALS 2026 HANNOVER", "", "concert", "Sport"),
         # Unknown general events stay honestly broad.
         ("A new local gathering", "", None, "Culture & Community"),
     ],
@@ -118,6 +117,37 @@ def test_radar_category(
         kwargs["description"] = description
 
     assert classify_radar_category(title, **kwargs) == category
+
+
+@pytest.mark.parametrize(
+    ("title", "event_type", "assumed", "category"),
+    [
+        # A type the source states beats any word in the title (#151).
+        ("Konzert im Café Glocksee", "concert", False, "Live Music"),
+        ("Retsu + Zerfressen + Flohmarkt ab 12", "concert", False, "Live Music"),
+        ("After Hochschulsport-Party", "party", False, "Party"),
+        ("KÖBRA | AFTER-SHOW-PARTY", "Konzert", False, "Live Music"),
+        # Without one, only whole words count.
+        ("Live: The Notwist (Transport Tour)", "", False, "Live Music"),
+        ("Sportfreunde Stiller live", "", False, "Live Music"),
+        ("KAAK & PARTYNG GYFTS & WBC", "event", False, "Culture & Community"),
+        ("KULTURPALAST ADVENTSKONZERT: laGRETA", "event", False, "Live Music"),
+        ("blaublau \N{EN DASH} Wildkräuterworkshop", "event", False, "Workshop"),
+        # Mixed venues type every row "concert", so clear words still win.
+        ("Workshop Session für Kinder", "concert", True, "Workshop"),
+        ("Silvesterparty 2026", "concert", True, "Party"),
+        ("FINALS 2026 HANNOVER", "concert", True, "Sport"),
+        ("PA SPORTS und MUCCO", "concert", True, "Live Music"),
+        ("Monika Roscher Bigband", "concert", True, "Live Music"),
+    ],
+)
+def test_radar_category_of_archived_titles(
+    title: str, event_type: str, assumed: bool, category: str
+) -> None:
+    assert (
+        classify_radar_category(title, event_type=event_type, type_assumed=assumed)
+        == category
+    )
 
 
 @pytest.mark.parametrize(

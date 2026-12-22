@@ -118,6 +118,7 @@ def exported(tmp_path: Path) -> Path:
                 _event("Regular Gig", 3),
             ],
             "city_occasions": [
+                SOURCE_OWNED,
                 lakeside,
                 _occasion("kiezkultur", "Kiezkultur Festival"),
                 _occasion("quiet-market", "Quiet Market"),
