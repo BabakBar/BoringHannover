@@ -28,6 +28,7 @@ from boringhannover.exporters import export_web_json
 from boringhannover.github_sync import carry_forward_occasions
 from boringhannover.models import Event
 from boringhannover.occasions import OccasionDefinition, Occurrence, Place
+from boringhannover.sanitize import MAX_VENUE_LENGTH, to_plain_text
 from boringhannover.sources.cinema.astor import AstorSource
 from boringhannover.sources.concerts.kulturpalast_linden import (
     KulturpalastLindenSource,
@@ -858,3 +859,98 @@ def test_occasion_programme_shows_cancelled_and_postponed_rows(tmp_path: Path) -
     assert "programme-item__title--cancelled" in rows["TRAUMATIN"].h4["class"]
     link = rows["TRAUMATIN"].select_one("a.programme-item__link")
     assert link["aria-label"] == "Open official details for TRAUMATIN (cancelled)"
+
+
+def test_markup_in_scraped_text_stays_text_in_every_output(tmp_path: Path) -> None:
+    """Entity-encoded markup is decoded on export, so each output must escape it.
+
+    nginx runs SSI over the homepage and the sitemap, so an include directive
+    must not survive either. Poster SVG and sitemap values have unit tests;
+    a build only exposes the rasterised poster and validated slugs.
+    """
+    now = datetime.now(BERLIN_TZ)
+    day = now.date() + timedelta(days=2)
+    encoded = (
+        "&lt;/script&gt;&lt;img src=x onerror=alert(1)&gt;"
+        "&lt;!--#include virtual='/x' --&gt; Fest; A, B"
+    )
+    text = (
+        "</script><img src=x onerror=alert(1)><!--#include virtual='/x' --> Fest; A, B"
+    )
+    occasion = OccasionDefinition(
+        id="e2e:markup",
+        slug="markup",
+        name=encoded,
+        kind="festival",
+        start_date=day,
+        end_date=day,
+        location=encoded,
+        source_url="https://www.hannover.de/Veranstaltungskalender/Markup",
+        description=encoded,
+        schedule_confidence="continuous",
+        occurrences=(Occurrence(day, start_time="14:00", end_time="18:00"),),
+    )
+    shows = [
+        Event(
+            title=encoded,
+            date=datetime(day.year, day.month, day.day, 20, 0, tzinfo=BERLIN_TZ),
+            venue=encoded[:100],
+            url="https://example.com/show",
+            category=category,
+            metadata={"time": "20:00", "subtitle": encoded, **extra},
+        )
+        for category, extra in (
+            ("movie", {"language": "Sprache: Englisch"}),
+            ("radar", {}),
+            ("radar", {"occasion_id": occasion.id}),
+        )
+    ]
+    data_root = tmp_path / "output"
+    data_root.mkdir()
+    iso_year, iso_week, _ = now.isocalendar()
+    export_web_json(
+        shows[:1],
+        shows[1:],
+        data_root,
+        iso_week,
+        iso_year,
+        occasion_definitions=[occasion],
+    )
+
+    dist = tmp_path / "dist"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("WEB_DATA_")}
+    build = subprocess.run(
+        [BUN, str(ASTRO), "build", "--root", str(WEB), "--outDir", str(dist)],
+        cwd=tmp_path,
+        env={**env, "WEB_DATA_ROOT": str(data_root), "WEB_DATA_MODE": "production"},
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+    )
+    assert build.returncode == 0, build.stdout + build.stderr
+
+    pages = [dist / "index.html", dist / "special/index.html"]
+    detail = dist / "special/markup/index.html"
+    for page in [*pages, detail]:
+        html = page.read_text(encoding="utf-8")
+        assert "<!--#include" not in html, page
+        soup = BeautifulSoup(html, "html.parser")
+        assert not soup.select("[onerror]"), page
+        assert "onerror=alert(1)" in soup.get_text(), page
+    assert "<!--#include" not in (dist / "sitemap.xml").read_text(encoding="utf-8")
+
+    soup = BeautifulSoup(detail.read_text(encoding="utf-8"), "html.parser")
+    json_ld = [
+        json.loads(script.string)
+        for script in soup.select('script[type="application/ld+json"]')
+    ]
+    (event,) = [item for item in json_ld if item.get("@type") == "Event"]
+    assert (event["name"], event["location"]["name"]) == (
+        text,
+        to_plain_text(encoded, MAX_VENUE_LENGTH),
+    )
+
+    calendar = dist / f"special/markup/calendar/{day}.ics"
+    (appointment,) = Calendar(calendar.read_text(encoding="utf-8")).events
+    assert appointment.name == text

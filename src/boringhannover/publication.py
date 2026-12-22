@@ -34,7 +34,7 @@ from boringhannover.occasions import (
     names_occasion,
     occasion_status_on,
 )
-from boringhannover.sanitize import sanitize_text
+from boringhannover.sanitize import to_plain_text
 
 
 if TYPE_CHECKING:
@@ -447,7 +447,7 @@ def _refines_unknown_schedule(previous: Record, definition: OccasionDefinition) 
         return False
     return (
         previous.get("hoursText")
-        == sanitize_text(definition.hours_text, len(definition.hours_text))
+        == to_plain_text(definition.hours_text, len(definition.hours_text))
         and _date(previous["startDate"]) <= definition.start_date
         and definition.end_date <= _date(previous["endDate"])
     )

@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
 from boringhannover.models import Event
-from boringhannover.sanitize import sanitize_text, sanitize_url
+from boringhannover.sanitize import sanitize_url, to_plain_text
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
@@ -121,7 +121,7 @@ class PlatzprojektSource(BaseSource):
         if not all(isinstance(value, str) for value in (raw_title, raw_start, raw_url)):
             return None
 
-        title = sanitize_text(cast("str", raw_title), 200)
+        title = to_plain_text(cast("str", raw_title), 200)
         url = sanitize_url(cast("str", raw_url))
         if not title or not self._is_canonical_event_url(url):
             return None
@@ -143,13 +143,13 @@ class PlatzprojektSource(BaseSource):
 
         venue, address = self._parse_venue(data.get("venue"))
         raw_description = data.get("description")
-        description = sanitize_text(
+        description = to_plain_text(
             raw_description if isinstance(raw_description, str) else "",
             200,
         )
         image_url = self._parse_image_url(data.get("image"))
         raw_cost = data.get("cost")
-        price = sanitize_text(
+        price = to_plain_text(
             raw_cost if isinstance(raw_cost, str) else "",
             100,
         )
@@ -186,22 +186,22 @@ class PlatzprojektSource(BaseSource):
 
         venue_data = cast("dict[str, object]", raw_venue)
         raw_name = venue_data.get("venue")
-        venue = sanitize_text(
+        venue = to_plain_text(
             raw_name if isinstance(raw_name, str) else "",
             100,
         )
         raw_street = venue_data.get("address")
-        street = sanitize_text(
+        street = to_plain_text(
             raw_street if isinstance(raw_street, str) else "",
             100,
         )
         raw_postal_code = venue_data.get("zip")
-        postal_code = sanitize_text(
+        postal_code = to_plain_text(
             raw_postal_code if isinstance(raw_postal_code, str) else "",
             20,
         )
         raw_city = venue_data.get("city")
-        city = sanitize_text(
+        city = to_plain_text(
             raw_city if isinstance(raw_city, str) else "",
             100,
         )

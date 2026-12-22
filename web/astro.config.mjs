@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
+import { ssiSafeAttributes } from './src/utils/ssi';
 
 export default defineConfig({
   // Canonical URLs + sitemap; set by the deploy environment.
@@ -9,6 +10,7 @@ export default defineConfig({
   // adjacent inline elements ("25 Aug" -> "25Aug"). This site renders scraped
   // German text where those spaces are meaningful, so keep HTML rules.
   compressHTML: true,
+  integrations: [ssiSafeAttributes()],
   vite: {
     define: {
       'import.meta.env.WEB_PROJECT_ROOT': JSON.stringify(fileURLToPath(new URL('.', import.meta.url))),

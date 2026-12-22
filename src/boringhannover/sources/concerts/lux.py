@@ -17,8 +17,8 @@ from boringhannover.models import Event
 from boringhannover.sanitize import (
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
-    sanitize_text,
     sanitize_url,
+    to_plain_text,
     truncate_text,
 )
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
@@ -108,7 +108,7 @@ class LuxSource(BaseSource):
         title_element = card.select_one("h3.headline")
         if not title_element:
             return None
-        title = sanitize_text(title_element.get_text(" ", strip=True), MAX_TITLE_LENGTH)
+        title = to_plain_text(title_element.get_text(" ", strip=True), MAX_TITLE_LENGTH)
         if not title:
             return None
 
@@ -157,7 +157,7 @@ class LuxSource(BaseSource):
 
         price = fields.get("vvk", "")
         if price and any(character.isdigit() for character in price):
-            metadata["price"] = sanitize_text(price, 100)
+            metadata["price"] = to_plain_text(price, 100)
 
         genre = normalize_genre(description)
         if genre:
@@ -191,7 +191,7 @@ class LuxSource(BaseSource):
             return ""
         text = element.get_text(" ", strip=True)
         text = re.sub(r"\s*…\s*weiter\s*$", "", text, flags=re.IGNORECASE)
-        return sanitize_text(text, MAX_DESCRIPTION_LENGTH)
+        return to_plain_text(text, MAX_DESCRIPTION_LENGTH)
 
     def _extract_notice_text(self, card: Tag, fields: dict[str, str]) -> str:
         notices = [

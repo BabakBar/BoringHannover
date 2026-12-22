@@ -2,8 +2,8 @@
  * URL sanitization utilities for the frontend.
  *
  * Provides defense-in-depth against XSS via malicious URLs that may
- * slip through backend validation. Blocks javascript:, data:, and
- * other dangerous URI schemes.
+ * slip through backend validation: only http and https pass, so
+ * javascript:, data: and every other scheme are rejected.
  */
 
 /**
@@ -32,26 +32,9 @@ export function sanitizeUrl(url?: string): string {
     return '#';
   }
 
-  // Normalize for case-insensitive protocol check
+  // Schemes are case-insensitive.
   const lower = trimmed.toLowerCase();
 
-  // Block dangerous protocols (XSS vectors)
-  const dangerousProtocols = [
-    'javascript:',
-    'data:',
-    'vbscript:',
-    'file:',
-    'about:',
-    'blob:',
-  ];
-
-  for (const proto of dangerousProtocols) {
-    if (lower.startsWith(proto)) {
-      return '#';
-    }
-  }
-
-  // Only allow http and https
   if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
     return '#';
   }
