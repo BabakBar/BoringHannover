@@ -33,7 +33,8 @@ function activeSlugs() {
 function guard(r) {
     noStore(r);
     if (r.uri === '/special/') return;
-    const query = r.variables.is_args + r.variables.args;
+    // Without a query string, njs reads $args as undefined.
+    const query = r.variables.args ? '?' + r.variables.args : '';
     if (r.uri === '/special/index.html') {
         r.return(301, '/special/' + query);
         return;

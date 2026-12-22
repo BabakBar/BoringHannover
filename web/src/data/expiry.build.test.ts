@@ -135,6 +135,16 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
     const retained = await request('/special/transition/');
     expect(retained.status).toBe(200);
     expect(retained.headers.get('x-robots-tag')).toBe('noindex, follow');
+    for (const [path, target] of [
+      // Canonical redirects without a query string.
+      ['/special/active', '/special/active/'],
+      ['/special/index.html', '/special/'],
+    ]) {
+      const moved = await request(path);
+      expect(moved.status, path).toBe(301);
+      expect(new URL(moved.headers.get('location')!, origin).href, path).toBe(origin + target);
+      expect(moved.headers.get('cache-control'), path).toBe('no-store');
+    }
     const expiredEtag = retained.headers.get('etag')!;
     for (const method of ['GET', 'HEAD']) {
       for (const path of ['/special/expired/', '/special/expired', '/special/expired/index.html', '/special/orphan/', '/special/invalid/', '/special/constructor/', '/SPECIAL/transition/', '/special/TRANSITION/', '/occasion-lifecycle.js', '/OCCASION-LIFECYCLE.JS', '/special/transition/calendar.ics', '/special/transition.ics', `${calendarPath}/`, calendarPath.toUpperCase(), '/special/ending/calendar/2099-01-01.ics']) {
