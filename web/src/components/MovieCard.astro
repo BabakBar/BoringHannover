@@ -9,7 +9,7 @@ interface Props {
   time: string;         // e.g., "22:50"
   venue?: string | null;
   duration?: string;    // e.g., "1h41m"
-  language?: string;    // e.g., "JP"
+  language?: string;    // ISO 639-1, e.g., "JA"
   subtitles?: string;   // e.g., "DE"
   rating?: string;      // e.g., "FSK16"
   genre?: string;       // e.g., "Drama"
@@ -32,10 +32,10 @@ const {
 const safeUrl = sanitizeUrl(url);
 const cinemaLabel = getCinemaLabel(venue);
 
-// Format language display (JP→DE)
+// Format language display (JA→DE)
 const langDisplay = language && subtitles
   ? `${language}\u2192${subtitles}`
-  : language || '';
+  : language || (subtitles ? `${subtitles} subs` : '');
 ---
 
 <a

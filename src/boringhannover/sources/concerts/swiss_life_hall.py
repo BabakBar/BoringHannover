@@ -152,6 +152,7 @@ class SwissLifeHallSource(BaseSource):
                     # Only a sold-out notice is evidence; omitted means unknown.
                     **({"status": status} if status else {}),
                     "event_type": "concert",
+                    "event_type_assumed": True,
                     "address": self.ADDRESS,
                 },
             )

@@ -261,6 +261,7 @@ class GlockseeSource(BaseSource):
                     "time": event_date.strftime("%H:%M"),
                     "time_confidence": time_confidence,
                     "event_type": event_type,
+                    "event_type_assumed": not raw_type,
                     "description": description[:300] if description else "",
                     "image_url": image_url,
                     "support": ", ".join(support_bands) if support_bands else "",

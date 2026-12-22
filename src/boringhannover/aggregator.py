@@ -76,7 +76,6 @@ def fetch_all_events(
 
     all_movies: list[Event] = []
     radar_events: list[Event] = []
-    city_occasions: list[OccasionDefinition] = []
     outcomes: list[SourceOutcome] = []
 
     if sources is None:
@@ -86,6 +85,8 @@ def fetch_all_events(
             for module, exc in sorted(get_import_failures().items())
         )
     logger.info("Found %d registered sources", len(sources))
+    # First, so a source's own definition outranks a calendar's listing of it.
+    city_occasions = _own_occasions(sources)
 
     # Fetch from each enabled source with rate limiting
     source_count = 0
@@ -202,6 +203,25 @@ def _fetch(name: str, source: BaseSource) -> tuple[list[Event], SourceOutcome]:
     )
 
 
+def _own_occasions(
+    sources: Mapping[str, type[BaseSource]],
+) -> list[OccasionDefinition]:
+    """Return the definitions enabled sources carry themselves.
+
+    They are configuration, so one survives its source failing to fetch.
+    """
+    own: dict[str, OccasionDefinition] = {}
+    for source_cls in sources.values():
+        definition = source_cls.occasion
+        if definition is None or not source_cls.enabled:
+            continue
+        if definition.id in own:
+            msg = f"Duplicate City Occasion id: {definition.id}"
+            raise ValueError(msg)
+        own[definition.id] = definition
+    return list(own.values())
+
+
 def _discovers_occasions(source_cls: type[BaseSource]) -> bool:
     """Whether a source observes occasions rather than only carrying its own."""
     return source_cls.discover_occasions is not BaseSource.discover_occasions
@@ -214,12 +234,13 @@ def _discover_occasions(
     """Run one source's occasion discovery and record what it observed.
 
     The base implementation only returns the source's own definition, which
-    is configuration rather than an observation, so it records no outcome.
+    is configuration rather than an observation: _own_occasions has it
+    already, and it records no outcome.
     A discovering source returns its complete inventory or raises; a partial
     one keeps every occasion it read.
     """
     if not _discovers_occasions(type(source)):
-        return source.discover_occasions(), None
+        return [], None
 
     try:
         occasions = source.discover_occasions()

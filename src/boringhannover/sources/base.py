@@ -69,6 +69,11 @@ def register_source(name: str) -> Callable[[type[T]], type[T]]:
     Returns:
         Decorator function that registers the class.
 
+    Raises:
+        ValueError: If the name is taken. While sources are discovered this
+            fails the second module's import, which is recorded as a failed
+            outcome, and the first registration stays.
+
     Example:
         @register_source("my_cinema")
         class MyCinemaSource(BaseSource):
@@ -76,12 +81,12 @@ def register_source(name: str) -> Callable[[type[T]], type[T]]:
     """
 
     def decorator(cls: type[T]) -> type[T]:
-        if name in _REGISTRY:
-            logger.warning(
-                "Source '%s' already registered, overwriting with %s",
-                name,
-                cls.__name__,
+        if (existing := _REGISTRY.get(name)) is not None:
+            msg = (
+                f"Source {name!r} is already registered by "
+                f"{existing.__module__}.{existing.__qualname__}"
             )
+            raise ValueError(msg)
         _REGISTRY[name] = cls
         logger.debug("Registered source: %s -> %s", name, cls.__name__)
         return cls

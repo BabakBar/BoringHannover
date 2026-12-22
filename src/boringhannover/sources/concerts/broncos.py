@@ -116,6 +116,7 @@ class BroncosSource(BaseSource):
                 "genre": genre or "",
                 "genre_source": "stadtkind_tagline" if genre else "",
                 "event_type": "concert",
+                "event_type_assumed": True,
                 "address": self.ADDRESS,
             }
             if raw_genre:
