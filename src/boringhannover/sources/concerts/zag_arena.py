@@ -7,24 +7,21 @@ Uses WordPress Event Manager (WPEM) selectors for HTML parsing.
 from __future__ import annotations
 
 import logging
-import re
-from datetime import datetime
 from typing import TYPE_CHECKING, ClassVar
 
 from bs4 import BeautifulSoup
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.date_parsing import log_unknown_month, lookup_german_month
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import EventStart, parse_event_start
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from bs4 import Tag
 from boringhannover.models import Event
 from boringhannover.sources.base import (
     BaseSource,
     create_http_client,
-    parse_german_date,
     register_source,
 )
 
@@ -65,7 +62,7 @@ class ZAGArenaSource(BaseSource):
     SELECTOR_MONTH: ClassVar[str] = ".wpem-month"
     SELECTOR_LINK: ClassVar[str] = "a.wpem-event-action-url"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch concert events from ZAG Arena.
 
         Returns:
@@ -81,18 +78,19 @@ class ZAGArenaSource(BaseSource):
             response.raise_for_status()
             soup = BeautifulSoup(response.text, "html.parser")
 
-        events = self._parse_events(soup)
+        events = self._parse_events(soup, now)
         logger.info("Found %d events from %s", len(events), self.source_name)
         return events
 
-    def _parse_events(self, soup: BeautifulSoup) -> list[Event]:
+    def _parse_events(self, soup: BeautifulSoup, now: datetime) -> list[Event]:
         """Parse each listed card; a card that cannot be read is counted."""
         cards = soup.select(self.SELECTOR_EVENT)
         return self.parse_items(
-            cards[: self.max_events or len(cards)], self._parse_event
+            cards[: self.max_events or len(cards)],
+            lambda card: self._parse_event(card, now),
         )
 
-    def _parse_event(self, item: Tag) -> Event:
+    def _parse_event(self, item: Tag, now: datetime) -> Event:
         """Parse one card, raising when it lacks what an event needs."""
         title_elem = item.select_one(self.SELECTOR_TITLE)
         if not title_elem:
@@ -100,8 +98,8 @@ class ZAGArenaSource(BaseSource):
             raise ValueError(msg)
         title = title_elem.get_text(strip=True)
 
-        event_date, time_str, time_confidence = self._parse_date(item)
-        if not event_date:
+        start = self._parse_start(item, now)
+        if start is None:
             msg = f"card has no readable date: {title}"
             raise ValueError(msg)
 
@@ -117,13 +115,12 @@ class ZAGArenaSource(BaseSource):
         event_type = self._determine_event_type(event_url)
         return Event(
             title=title,
-            date=event_date,
+            date=start.at,
             venue=self.source_name,
             url=event_url,
             category="radar",
             metadata={
-                "time": time_str,
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "event_type": event_type,
                 # "concert" is what a URL without a hint falls back to.
                 "event_type_assumed": event_type == "concert",
@@ -132,58 +129,29 @@ class ZAGArenaSource(BaseSource):
             },
         )
 
-    def _parse_date(self, item: Tag) -> tuple[datetime | None, str, str]:
-        """Parse date and time from event item.
+    def _parse_start(self, item: Tag, now: datetime) -> EventStart | None:
+        """Read the start from the date line ("31.12.2026 // 17:00").
 
-        Args:
-            item: BeautifulSoup Tag element.
-
-        Returns:
-            Tuple of (datetime, time_string).
+        A card without one still shows its day and month as a calendar leaf,
+        which names no year.
         """
-        event_date = None
-        time_str = "20:00"
-        time_confidence = FALLBACK_TIME
-
-        # Try date-time text element first
         date_time_elem = item.select_one(self.SELECTOR_DATE_TIME)
         if date_time_elem:
-            date_text = date_time_elem.get_text(strip=True)
-            event_date = parse_german_date(date_text)
-            # Extract time if available
-            time_match = re.search(r"(\d{1,2}):(\d{2})", date_text)
-            if time_match:
-                time_str = f"{time_match.group(1)}:{time_match.group(2)}"
-                time_confidence = CONFIRMED_TIME
+            start = parse_event_start(
+                date_time_elem.get_text(strip=True), source_key="zag_arena", now=now
+            )
+            if start is not None:
+                return start
 
-        if not event_date:
-            # Fallback to day/month elements
-            day_elem = item.select_one(self.SELECTOR_DATE)
-            month_elem = item.select_one(self.SELECTOR_MONTH)
-            if day_elem and month_elem:
-                try:
-                    day_str = day_elem.get_text(strip=True)
-                    month_raw = month_elem.get_text(strip=True)
-                    day = int(day_str)
-                    month_str = month_raw.rstrip(".")
-                    month = lookup_german_month(month_str)
-                    if month is None:
-                        log_unknown_month(
-                            month_str,
-                            source_key="zag_arena",
-                            raw_value=f"{day_str} {month_raw}",
-                        )
-                        return event_date, time_str, time_confidence
-
-                    # Use next year if month is before current month
-                    year = datetime.now(BERLIN_TZ).year
-                    if month < datetime.now(BERLIN_TZ).month:
-                        year += 1
-                    event_date = datetime(year, month, day, 20, 0, tzinfo=BERLIN_TZ)
-                except ValueError, TypeError:
-                    pass
-
-        return event_date, time_str, time_confidence
+        leaf = [
+            element.get_text(strip=True)
+            for element in (
+                item.select_one(self.SELECTOR_DATE),
+                item.select_one(self.SELECTOR_MONTH),
+            )
+            if element
+        ]
+        return parse_event_start(" ".join(leaf), source_key="zag_arena", now=now)
 
     def _extract_image_url(self, item: Tag) -> str:
         """Extract image URL from event item.

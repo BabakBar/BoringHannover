@@ -18,6 +18,7 @@ jobs:
   auto-merge:
     name: Auto-merge patch and minor updates
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # The PR author, not github.actor, which reflects whoever triggered the run.
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'BabakBar/BoringHannover'
     permissions:

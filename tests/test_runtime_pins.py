@@ -5,10 +5,11 @@ from pathlib import Path
 
 import pytest
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from settled_release import settled_release  # noqa: E402
-from update_runtime_pins import (  # noqa: E402
+from settled_release import settled_release
+from update_runtime_pins import (
     TRIVY_SCRIPT,
     runtime_update,
     update_pins,

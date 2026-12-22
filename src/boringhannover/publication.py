@@ -20,6 +20,7 @@ import httpx
 from boringhannover.availability import CHANGE_STATUSES, act_title
 from boringhannover.constants import (
     BERLIN_TZ,
+    MAX_OCCASIONS,
     OCCASION_LOOKAHEAD_DAYS,
     OCCASION_RETENTION_DAYS,
 )
@@ -27,6 +28,7 @@ from boringhannover.exporters import (
     _format_web_event,
     _occasion_programme_item,
     _write_json_atomic,
+    log_occasion_inventory,
 )
 from boringhannover.occasions import (
     OccasionDefinition,
@@ -34,7 +36,7 @@ from boringhannover.occasions import (
     names_occasion,
     occasion_status_on,
 )
-from boringhannover.sanitize import sanitize_text
+from boringhannover.sanitize import to_plain_text
 
 
 if TYPE_CHECKING:
@@ -70,7 +72,6 @@ class PublishedState:
 _MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 _MAX_FILE_BYTES = 1024 * 1024
 _MAX_PUBLICATION_BYTES = 8 * 1024 * 1024
-_MAX_OCCASIONS = 100
 _MANIFEST = "web/output/web_events.json"
 
 
@@ -237,7 +238,7 @@ def _summary(value: object) -> Record:
 
 def _programmes(manifest: Record, read: Callable[[str], Record]) -> dict[str, Record]:
     summaries = _rows(manifest.get("occasions"))
-    if len(summaries) > _MAX_OCCASIONS:
+    if len(summaries) > MAX_OCCASIONS:
         raise ValueError("Published occasion inventory exceeds read budget")
     result: dict[str, Record] = {}
     slugs: set[str] = set()
@@ -279,9 +280,9 @@ def read_publication(client: httpx.Client, repo: str) -> PublishedState:
     manifest_sha: str | None = None
     blobs: dict[str, bytes] = {}
     visited: set[str] = set()
-    # A run uploads at most 100 programmes. Keep recovery bounded, including
+    # A run uploads at most MAX_OCCASIONS programmes. Keep recovery bounded, including
     # cached old/new blobs, and never rewind a changed manifest's source facts.
-    for attempt in range(_MAX_OCCASIONS + 1):
+    for attempt in range(MAX_OCCASIONS + 1):
         revision = _sha(commit.get("sha"))
         if revision in visited:
             raise ValueError("Cyclic publication recovery history")
@@ -376,7 +377,7 @@ def read_publication(client: httpx.Client, repo: str) -> PublishedState:
             result = _programmes(manifest, lambda path: read(f"web/output/{path}"))
         except InconsistentPublication as cause:
             parents = _rows(commit.get("parents", []))
-            if not parents or attempt == _MAX_OCCASIONS:
+            if not parents or attempt == MAX_OCCASIONS:
                 raise ValueError(
                     "No coherent publication within recovery history"
                 ) from cause
@@ -447,7 +448,7 @@ def _refines_unknown_schedule(previous: Record, definition: OccasionDefinition) 
         return False
     return (
         previous.get("hoursText")
-        == sanitize_text(definition.hours_text, len(definition.hours_text))
+        == to_plain_text(definition.hours_text, len(definition.hours_text))
         and _date(previous["startDate"]) <= definition.start_date
         and definition.end_date <= _date(previous["endDate"])
     )
@@ -724,7 +725,8 @@ def reconcile_occasions(
         current[identity] = deepcopy(old)
         _refresh(current[identity], today, now.astimezone(BERLIN_TZ))
         carried.add(identity)
-    if len(current) > _MAX_OCCASIONS:
+    log_occasion_inventory(len(current), "with carried-forward occasions")
+    if len(current) > MAX_OCCASIONS:
         raise ValueError("Reconciled occasion inventory exceeds read budget")
     _partition_carried_programmes(
         manifest, current, carried, events, now.astimezone(BERLIN_TZ)

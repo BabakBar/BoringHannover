@@ -61,7 +61,7 @@ def fetch_all_events(
 
     Args:
         sources: Sources to fetch from; defaults to every registered source.
-        now: The clock both windows share; defaults to after fetching.
+        now: The clock every source and both windows share; defaults to now.
 
     Returns:
         Categorized event lists, every occasion read (including those from a
@@ -72,6 +72,7 @@ def fetch_all_events(
         >>> print(f"Movies: {len(events['movies_this_week'])}")
         >>> print(f"Radar: {len(events['big_events_radar'])}")
     """
+    now = now or datetime.now(BERLIN_TZ)
     logger.info("Fetching events from all registered sources...")
 
     all_movies: list[Event] = []
@@ -117,7 +118,7 @@ def fetch_all_events(
             time.sleep(SCRAPE_DELAY_SECONDS)
         source_count += 1
 
-        events, outcome = _fetch(name, source)
+        events, outcome = _fetch(name, source, now)
         outcomes.append(outcome)
         # Categorize events by type
         for event in events:
@@ -126,7 +127,7 @@ def fetch_all_events(
             else:
                 radar_events.append(event)
 
-        occasions, outcome = _discover_occasions(name, source)
+        occasions, outcome = _discover_occasions(name, source, now)
         city_occasions.extend(occasions)
         if outcome is not None:
             outcomes.append(outcome)
@@ -138,7 +139,6 @@ def fetch_all_events(
         or "none",
     )
 
-    now = now or datetime.now(BERLIN_TZ)
     # Filter movies to the configured lookahead window
     movies_this_week = sorted(
         (m for m in all_movies if m.is_within_next_days(EVENT_LOOKAHEAD_DAYS, now=now)),
@@ -170,7 +170,9 @@ def fetch_all_events(
     }
 
 
-def _fetch(name: str, source: BaseSource) -> tuple[list[Event], SourceOutcome]:
+def _fetch(
+    name: str, source: BaseSource, now: datetime
+) -> tuple[list[Event], SourceOutcome]:
     """Fetch one source's events; a failure isolates to this source.
 
     No fetch adapter confirms it read its whole source, so completion stays
@@ -180,7 +182,7 @@ def _fetch(name: str, source: BaseSource) -> tuple[list[Event], SourceOutcome]:
     """
     logger.debug("Fetching from source: %s (%s)", name, source.source_name)
     try:
-        events = source.fetch()
+        events = source.fetch(now=now)
     except Exception as exc:
         logger.warning("Source %s failed: %s", name, exc)
         return [], SourceOutcome.failed(name, "fetch", exc)
@@ -230,6 +232,7 @@ def _discovers_occasions(source_cls: type[BaseSource]) -> bool:
 def _discover_occasions(
     name: str,
     source: BaseSource,
+    now: datetime,
 ) -> tuple[list[OccasionDefinition], SourceOutcome | None]:
     """Run one source's occasion discovery and record what it observed.
 
@@ -243,7 +246,7 @@ def _discover_occasions(
         return [], None
 
     try:
-        occasions = source.discover_occasions()
+        occasions = source.discover_occasions(now=now)
     except IncompleteDiscoveryError as exc:
         logger.warning(
             "Occasion discovery for source %s is incomplete: %s", name, exc.reason

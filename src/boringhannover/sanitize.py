@@ -1,14 +1,10 @@
-"""Text sanitization for untrusted scraped content.
+"""Normalise scraped text and URLs before they are exported.
 
-This module provides security functions to sanitize data from external sources
-before it flows to the frontend. Uses nh3 (Rust-based Ammonia bindings) for
-HTML sanitization - NOT bleach (deprecated January 2023).
-
-Usage:
-    from boringhannover.sanitize import sanitize_text, sanitize_url
-
-    title = sanitize_text(scraped_title)
-    url = sanitize_url(scraped_url)
+``to_plain_text`` is not a security boundary: its result is plain text and may
+contain a literal ``<``. Each output escapes for its own format instead: Astro
+text and attributes, JSON-LD, SVG, ICS, sitemap XML, and the SSI that nginx runs
+over the built pages (web/src/utils/ssi.ts). ``sanitize_url`` is a boundary: it
+lets only http(s) URLs through.
 """
 
 from __future__ import annotations
@@ -25,8 +21,8 @@ __all__ = [
     "MAX_TITLE_LENGTH",
     "MAX_URL_LENGTH",
     "MAX_VENUE_LENGTH",
-    "sanitize_text",
     "sanitize_url",
+    "to_plain_text",
     "truncate_text",
 ]
 
@@ -34,37 +30,42 @@ __all__ = [
 # where it breaks copy-paste and search (#60).
 _SOFT_HYPHEN: Final[str] = "\u00ad"
 
-# Maximum lengths to prevent data corruption attacks
+# The one definition of each length limit. Event refuses anything longer, as a
+# sign of a scraper reading the wrong element; the export shortens to fit.
 MAX_TITLE_LENGTH: Final[int] = 200
 MAX_VENUE_LENGTH: Final[int] = 100
 MAX_URL_LENGTH: Final[int] = 500
 MAX_DESCRIPTION_LENGTH: Final[int] = 1000
 
 
-def sanitize_text(text: str | None, max_length: int = 500) -> str:
-    """Remove all HTML tags and limit length.
+def to_plain_text(text: str | None, max_length: int = 500) -> str:
+    """Turn an HTML fragment into one line of plain text, shortened to fit.
 
-    Uses nh3 (Rust-based) for fast, safe HTML stripping.
-    All HTML tags are removed - no allowlist.
+    Tags are dropped, then entities are decoded, so text that was encoded in
+    the source comes back as the characters it stands for. The result can
+    therefore look like markup and must be escaped wherever it is written.
 
     Args:
         text: Raw text that may contain HTML.
         max_length: Maximum allowed length (default 500).
 
     Returns:
-        Sanitized plain text, or empty string if input is None/empty.
+        Plain text, or an empty string if the input is None or empty.
 
     Example:
-        >>> sanitize_text("<script>alert('xss')</script>Hello")
+        >>> to_plain_text("<b>Rock</b> &amp; Pop")
+        'Rock & Pop'
+        >>> to_plain_text("&lt;b&gt; is a tag")
+        '<b> is a tag'
+        >>> to_plain_text("<script>alert('xss')</script>Hello")
         'Hello'
-        >>> sanitize_text("one two three", max_length=10)
+        >>> to_plain_text("one two three", max_length=10)
         'one two…'
     """
     if not text:
         return ""
 
-    # nh3.clean with empty tags set strips ALL HTML
-    # This is safer than trying to maintain an allowlist
+    # An empty tag set drops every tag, and script and style with their content.
     cleaned = nh3.clean(text, tags=set())
 
     # Decode HTML entities (e.g., &amp; -> &, &shy; -> U+00AD)
@@ -102,8 +103,8 @@ def truncate_text(text: str, max_length: int) -> str:
 def sanitize_url(url: str | None) -> str:
     """Validate and sanitize URL to prevent injection attacks.
 
-    Only allows http:// and https:// schemes. Blocks javascript:,
-    data:, vbscript:, and other dangerous protocols.
+    Only http:// and https:// pass; javascript:, data: and every other
+    scheme are rejected.
 
     Args:
         url: URL string to validate.
@@ -128,23 +129,7 @@ def sanitize_url(url: str | None) -> str:
     if len(url) > MAX_URL_LENGTH:
         return ""
 
-    # Normalize for comparison (case-insensitive protocol check)
-    url_lower = url.lower()
-
-    # Block dangerous protocols
-    dangerous_protocols = (
-        "javascript:",
-        "data:",
-        "vbscript:",
-        "file:",
-        "about:",
-        "blob:",
-    )
-    if any(url_lower.startswith(proto) for proto in dangerous_protocols):
-        return ""
-
-    # Only allow http/https
-    if not url_lower.startswith(("http://", "https://")):
+    if not url.lower().startswith(("http://", "https://")):
         return ""
 
     return url

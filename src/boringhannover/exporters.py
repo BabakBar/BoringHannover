@@ -12,10 +12,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from boringhannover.availability import listing_status
-from boringhannover.constants import BERLIN_TZ
+from boringhannover.constants import BERLIN_TZ, MAX_OCCASIONS
 from boringhannover.event_time import (
+    FALLBACK_TIME,
     get_display_time,
     get_time_confidence,
+    has_started,
 )
 from boringhannover.genre import normalize_genre
 from boringhannover.languages import parse_language_label
@@ -31,8 +33,8 @@ from boringhannover.sanitize import (
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
     MAX_VENUE_LENGTH,
-    sanitize_text,
     sanitize_url,
+    to_plain_text,
 )
 
 
@@ -42,7 +44,7 @@ if TYPE_CHECKING:
     from boringhannover.models import Event
     from boringhannover.source_outcomes import SourceOutcome
 
-__all__ = ["archive_weekly_data", "export_web_json"]
+__all__ = ["archive_weekly_data", "export_web_json", "log_occasion_inventory"]
 
 logger = logging.getLogger(__name__)
 
@@ -129,22 +131,22 @@ def _format_web_event(
     source_name = event.metadata.get("source_name")
 
     formatted_event: dict[str, object] = {
-        "title": sanitize_text(event.title, MAX_TITLE_LENGTH),
+        "title": to_plain_text(event.title, MAX_TITLE_LENGTH),
         "date": date_display,
         "dateISO": dt.date().isoformat(),
         "day": day_name,
         "time": get_display_time(event),
         "timeConfidence": get_time_confidence(event),
-        "endTime": sanitize_text(str(end_time), 5) if end_time else None,
-        "venue": sanitize_text(event.venue, MAX_VENUE_LENGTH),
+        "endTime": to_plain_text(str(end_time), 5) if end_time else None,
+        "venue": to_plain_text(event.venue, MAX_VENUE_LENGTH),
         "url": sanitize_url(event.url),
-        "eventType": sanitize_text(str(event_type), 50) if event_type else "concert",
-        "genre": sanitize_text(str(genre), 50) if genre else None,
+        "eventType": to_plain_text(str(event_type), 50) if event_type else "concert",
+        "genre": to_plain_text(str(genre), 50) if genre else None,
         "programmeCategory": (
-            sanitize_text(str(programme_category), 50) if programme_category else None
+            to_plain_text(str(programme_category), 50) if programme_category else None
         ),
         "description": (
-            sanitize_text(str(subtitle), MAX_DESCRIPTION_LENGTH) if subtitle else None
+            to_plain_text(str(subtitle), MAX_DESCRIPTION_LENGTH) if subtitle else None
         ),
         "imageUrl": sanitize_url(str(image_url)) if image_url else None,
         "status": status,
@@ -159,7 +161,7 @@ def _format_web_event(
             genre=str(genre or ""),
         )
         if source_name:
-            formatted_event["sourceName"] = sanitize_text(
+            formatted_event["sourceName"] = to_plain_text(
                 str(source_name),
                 MAX_VENUE_LENGTH,
             )
@@ -180,9 +182,9 @@ def _occasion_description(definition: OccasionDefinition) -> str:
     published; the fallback states nothing the source did not.
     """
     if definition.description:
-        return sanitize_text(definition.description, 240)
-    name = sanitize_text(definition.name, MAX_TITLE_LENGTH)
-    place = sanitize_text(definition.location, MAX_VENUE_LENGTH)
+        return to_plain_text(definition.description, 240)
+    name = to_plain_text(definition.name, MAX_TITLE_LENGTH)
+    place = to_plain_text(definition.location, MAX_VENUE_LENGTH)
     subject = f"{name} at {place}" if place else name
     if not subject.endswith((".", "!", "?", "…")):
         subject += "."
@@ -200,7 +202,11 @@ def _occasion_summary(
     upcoming = [
         item
         for event, item in zip(bundle.events, programme, strict=True)
-        if event.date >= generated_at
+        if not has_started(
+            event.date,
+            generated_at,
+            fallback_time=get_time_confidence(event) == FALLBACK_TIME,
+        )
     ]
     preview = upcoming[:3] if upcoming else programme[:3]
     locations = {event.venue for event in bundle.events if event.venue}
@@ -208,11 +214,11 @@ def _occasion_summary(
     summary: dict[str, object] = {
         "id": definition.id,
         "slug": definition.slug,
-        "name": sanitize_text(definition.name, MAX_TITLE_LENGTH),
-        "kind": sanitize_text(definition.kind, 50),
+        "name": to_plain_text(definition.name, MAX_TITLE_LENGTH),
+        "kind": to_plain_text(definition.kind, 50),
         "startDate": definition.start_date.isoformat(),
         "endDate": definition.end_date.isoformat(),
-        "location": sanitize_text(definition.location, MAX_VENUE_LENGTH),
+        "location": to_plain_text(definition.location, MAX_VENUE_LENGTH),
         "description": _occasion_description(definition),
         "sourceUrl": sanitize_url(definition.source_url),
         "status": bundle.status,
@@ -247,7 +253,7 @@ def _occasion_summary(
     if definition.schedule_confidence == "unknown" and definition.hours_text:
         # Never cut off a schedule's conditions or exclusions. Oversized source
         # wording stays behind the source link instead of publishing a fragment.
-        hours_text = sanitize_text(definition.hours_text, len(definition.hours_text))
+        hours_text = to_plain_text(definition.hours_text, len(definition.hours_text))
         if len(hours_text) <= 4000:
             summary["hoursText"] = hours_text
     if definition.source_status:
@@ -259,20 +265,20 @@ def _occasion_summary(
         place = definition.place
         summary["place"] = {
             **(
-                {"venue": sanitize_text(place.venue, MAX_VENUE_LENGTH)}
+                {"venue": to_plain_text(place.venue, MAX_VENUE_LENGTH)}
                 if place.venue
                 else {}
             ),
-            "street": sanitize_text(place.street, MAX_VENUE_LENGTH),
+            "street": to_plain_text(place.street, MAX_VENUE_LENGTH),
             "postalCode": place.postal_code,
-            "locality": sanitize_text(place.locality, MAX_VENUE_LENGTH),
+            "locality": to_plain_text(place.locality, MAX_VENUE_LENGTH),
         }
         if area := occasion_area(place):
             summary["area"], summary["place"]["municipality"] = area
     if definition.admission:
         summary["admission"] = [
             {
-                **({"label": sanitize_text(item.label, 120)} if item.label else {}),
+                **({"label": to_plain_text(item.label, 120)} if item.label else {}),
                 "price": item.price,
                 **({"isFrom": True} if item.is_from else {}),
             }
@@ -371,10 +377,10 @@ def export_web_json(
 
         movies_by_date[date_key].append(
             {
-                "title": sanitize_text(event.title, MAX_TITLE_LENGTH),
+                "title": to_plain_text(event.title, MAX_TITLE_LENGTH),
                 "year": event.metadata.get("year"),
                 "time": event.date.strftime("%H:%M"),
-                "venue": sanitize_text(event.venue, MAX_VENUE_LENGTH),
+                "venue": to_plain_text(event.venue, MAX_VENUE_LENGTH),
                 "duration": _format_duration(
                     int(dur)
                     if isinstance(dur := event.metadata.get("duration", 0), int)
@@ -384,7 +390,7 @@ def export_web_json(
                 "subtitles": subtitles,
                 # FSK 0 is a rating; only an absent one is unknown.
                 "rating": f"FSK{rating}" if rating is not None else None,
-                "genre": sanitize_text(primary_genre, 50) if primary_genre else None,
+                "genre": to_plain_text(primary_genre, 50) if primary_genre else None,
                 "url": sanitize_url(event.url),
             }
         )
@@ -442,6 +448,24 @@ def export_web_json(
     _write_json_atomic(json_path, data)
 
     logger.info("Exported web frontend JSON to %s (atomic write)", json_path)
+    log_occasion_inventory(len(occasions), "exported")
+
+
+def log_occasion_inventory(count: int, stage: str) -> None:
+    """Report the occasion count against the limit, early enough to act on it.
+
+    Beyond the limit every publication is refused, so the site would go stale
+    in the busiest season. Each run logs its fresh export, and a production
+    run also logs the total once known occasions are carried forward.
+    """
+    level = logging.WARNING if count >= 0.8 * MAX_OCCASIONS else logging.INFO
+    logger.log(
+        level,
+        "Occasion inventory (%s): %d of at most %d",
+        stage,
+        count,
+        MAX_OCCASIONS,
+    )
 
 
 def archive_weekly_data(

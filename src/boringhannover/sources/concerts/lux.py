@@ -4,27 +4,27 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, ClassVar
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import EventStart, parse_day, parse_start_time
 from boringhannover.genre import normalize_genre
 from boringhannover.models import Event
 from boringhannover.sanitize import (
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
-    sanitize_text,
     sanitize_url,
+    to_plain_text,
     truncate_text,
 )
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from bs4 import Tag
 
 __all__ = ["LuxSource"]
@@ -43,17 +43,14 @@ class LuxSource(BaseSource):
     URL: ClassVar[str] = "https://www.lux-linden.de/programm/"
     BASE_URL: ClassVar[str] = "https://www.lux-linden.de"
     ADDRESS: ClassVar[str] = "Schwarzer Bär 2, 30449 Hannover"
-    MAX_FUTURE_DAYS: ClassVar[int] = 330
     _CANCELLED_MARKERS: ClassVar[tuple[str, ...]] = (
         "abgesagt",
         "entfällt",
         "ersatzlos gestrichen",
     )
     _POSTPONED_MARKERS: ClassVar[tuple[str, ...]] = ("verlegt", "verschoben")
-    _DATE_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.")
-    _TIME_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"\b(\d{1,2})[:.](\d{2})\b")
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch and parse the official LUX programme."""
         logger.info("Fetching events from %s", self.source_name)
 
@@ -62,23 +59,21 @@ class LuxSource(BaseSource):
             response.raise_for_status()
             soup = BeautifulSoup(response.text, "html.parser")
 
-        events = self._parse_events(soup)
+        events = self._parse_events(soup, now)
         logger.info("Found %d events from %s", len(events), self.source_name)
         return events
 
     def _parse_events(
         self,
         soup: BeautifulSoup,
-        *,
-        now: datetime | None = None,
+        now: datetime,
     ) -> list[Event]:
         """Parse unique, future programme cards."""
-        reference = now or datetime.now(BERLIN_TZ)
         events: list[Event] = []
         seen: set[tuple[str, datetime]] = set()
 
         for card in soup.select(".event-listing-element.event"):
-            event = self._parse_event(card, now=reference)
+            event = self._parse_event(card, now)
             if not event:
                 continue
 
@@ -93,8 +88,8 @@ class LuxSource(BaseSource):
 
         return sorted(events, key=lambda event: event.date)
 
-    def _parse_event(self, card: Tag, *, now: datetime) -> Event | None:
-        """Parse one programme card, failing closed on incomplete timing."""
+    def _parse_event(self, card: Tag, now: datetime) -> Event | None:
+        """Parse one programme card; without a start time it lasts its whole day."""
         fields = self._extract_info_fields(card)
         notice_text = self._extract_notice_text(card, fields).casefold()
         # A changed card stays published, labelled with the change, so a
@@ -108,7 +103,7 @@ class LuxSource(BaseSource):
         title_element = card.select_one("h3.headline")
         if not title_element:
             return None
-        title = sanitize_text(title_element.get_text(" ", strip=True), MAX_TITLE_LENGTH)
+        title = to_plain_text(title_element.get_text(" ", strip=True), MAX_TITLE_LENGTH)
         if not title:
             return None
 
@@ -118,24 +113,17 @@ class LuxSource(BaseSource):
         if not event_url:
             return None
 
-        event_date = self._parse_start(
-            fields.get("am", ""), fields.get("beginn", ""), now
-        )
-        time_confidence = CONFIRMED_TIME
-        if not event_date and change:
-            # A cancelled or postponed card often drops its start time. Its
-            # date and URL still identify the performance: publish it for the
-            # whole listed day, with no time.
-            event_date = self._parse_day(fields.get("am", ""), now)
-            time_confidence = FALLBACK_TIME
-        if not event_date:
+        day = parse_day(fields.get("am", ""), source_key="lux", now=now)
+        if day is None:
+            return None
+        start = EventStart(day, parse_start_time(f"Beginn {fields.get('beginn', '')}"))
+        if start.has_passed(now):
             return None
 
         description = self._extract_description(card)
         event_type = "party" if "clubnight" in (card.get("class") or []) else "concert"
         metadata: dict[str, str | int | list[str]] = {
-            "time": event_date.strftime("%H:%M"),
-            "time_confidence": time_confidence,
+            **start.metadata(),
             "event_type": event_type,
             "address": self.ADDRESS,
         }
@@ -157,7 +145,7 @@ class LuxSource(BaseSource):
 
         price = fields.get("vvk", "")
         if price and any(character.isdigit() for character in price):
-            metadata["price"] = sanitize_text(price, 100)
+            metadata["price"] = to_plain_text(price, 100)
 
         genre = normalize_genre(description)
         if genre:
@@ -166,7 +154,7 @@ class LuxSource(BaseSource):
 
         return Event(
             title=title,
-            date=event_date,
+            date=start.at,
             venue=self.source_name,
             url=event_url,
             category="radar",
@@ -191,7 +179,7 @@ class LuxSource(BaseSource):
             return ""
         text = element.get_text(" ", strip=True)
         text = re.sub(r"\s*…\s*weiter\s*$", "", text, flags=re.IGNORECASE)
-        return sanitize_text(text, MAX_DESCRIPTION_LENGTH)
+        return to_plain_text(text, MAX_DESCRIPTION_LENGTH)
 
     def _extract_notice_text(self, card: Tag, fields: dict[str, str]) -> str:
         notices = [
@@ -199,58 +187,6 @@ class LuxSource(BaseSource):
         ]
         notices.extend(fields.values())
         return " ".join(notices)
-
-    def _parse_start(
-        self,
-        date_text: str,
-        time_text: str,
-        now: datetime,
-    ) -> datetime | None:
-        date_match = self._DATE_PATTERN.search(date_text)
-        time_match = self._TIME_PATTERN.search(time_text)
-        if not date_match or not time_match:
-            return None
-
-        day, month = (int(value) for value in date_match.groups())
-        hour, minute = (int(value) for value in time_match.groups())
-        try:
-            candidate = datetime(
-                now.year,
-                month,
-                day,
-                hour,
-                minute,
-                tzinfo=BERLIN_TZ,
-            )
-            if candidate < now:
-                candidate = candidate.replace(year=now.year + 1)
-        except ValueError:
-            return None
-
-        if candidate > now + timedelta(days=self.MAX_FUTURE_DAYS):
-            return None
-        return candidate
-
-    def _parse_day(self, date_text: str, now: datetime) -> datetime | None:
-        """Resolve a date-only card to its listed Berlin day.
-
-        The year rolls over by calendar day, not by an invented start time, so
-        the card stays listed for the whole of its day. The returned 20:00 is
-        a sorting placeholder, published with fallback confidence.
-        """
-        date_match = self._DATE_PATTERN.search(date_text)
-        if not date_match:
-            return None
-        day, month = (int(value) for value in date_match.groups())
-        try:
-            candidate = datetime(now.year, month, day, 20, 0, tzinfo=BERLIN_TZ)
-            if candidate.date() < now.date():
-                candidate = candidate.replace(year=now.year + 1)
-        except ValueError:
-            return None
-        if candidate.date() > (now + timedelta(days=self.MAX_FUTURE_DAYS)).date():
-            return None
-        return candidate
 
     def _canonical_event_url(self, raw_url: str) -> str:
         url = sanitize_url(urljoin(self.BASE_URL, raw_url))

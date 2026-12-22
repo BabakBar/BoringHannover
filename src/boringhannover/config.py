@@ -11,7 +11,9 @@ from typing import Final
 
 __all__ = [
     "ASTOR_API_URL",
+    "ENGLISH_MONTH_MAP",
     "GERMAN_MONTH_MAP",
+    "MAX_REMOTE_PAGES",
     "REQUEST_TIMEOUT_SECONDS",
     "SCRAPE_DELAY_SECONDS",
     "USER_AGENT",
@@ -24,6 +26,9 @@ ASTOR_API_URL: Final[str] = "https://backend.premiumkino.de/v1/de/hannover/progr
 
 REQUEST_TIMEOUT_SECONDS: Final[float] = 30.0
 """HTTP request timeout in seconds."""
+
+MAX_REMOTE_PAGES: Final[int] = 50
+"""Most listing pages one fetch follows; the page count comes from a remote site."""
 
 # Rate limiting configuration
 SCRAPE_DELAY_SECONDS: Final[float] = 1.0
@@ -44,6 +49,7 @@ GERMAN_MONTH_MAP: Final[dict[str, int]] = {
     "februar": 2,
     "mär": 3,
     "märz": 3,
+    "mrz": 3,
     "mar": 3,
     "apr": 4,
     "april": 4,
@@ -56,6 +62,7 @@ GERMAN_MONTH_MAP: Final[dict[str, int]] = {
     "aug": 8,
     "august": 8,
     "sep": 9,
+    "sept": 9,
     "september": 9,
     "okt": 10,
     "oktober": 10,
@@ -67,3 +74,14 @@ GERMAN_MONTH_MAP: Final[dict[str, int]] = {
     "dec": 12,
 }
 """Mapping of German month names/abbreviations to month numbers."""
+
+ENGLISH_MONTH_MAP: Final[dict[str, int]] = {
+    "january": 1,
+    "february": 2,
+    "march": 3,
+    "june": 6,
+    "july": 7,
+    "october": 10,
+    "december": 12,
+}
+"""English month names that German does not share, for bilingual venues."""

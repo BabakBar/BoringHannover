@@ -15,7 +15,8 @@ from bs4 import BeautifulSoup
 
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import Clock, EventStart
+from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME, get_display_time
 from boringhannover.exporters import export_web_json
 from boringhannover.occasions import Admission, Occurrence, Place
 from boringhannover.source_outcomes import (
@@ -23,13 +24,18 @@ from boringhannover.source_outcomes import (
     SourceOutcome,
     publication_refusal,
 )
-from boringhannover.sources.base import create_http_client
+from boringhannover.sources.base import create_http_client, get_all_sources
 from boringhannover.sources.cinema.apollokino import ApollokinoSource
 from boringhannover.sources.cinema.astor import AstorSource
 from boringhannover.sources.concerts.broncos import BroncosSource
 from boringhannover.sources.concerts.erhardt import ErhardtCafeSource
 from boringhannover.sources.concerts.faust import FaustSource
 from boringhannover.sources.concerts.glocke import GlockseeSource
+from boringhannover.sources.concerts.hc_venues import (
+    CapitolSource,
+    HCVenueSource,
+    SwissLifeHallSource,
+)
 from boringhannover.sources.concerts.kulturpalast_linden import (
     KulturpalastLindenSource,
 )
@@ -305,7 +311,7 @@ def test_astor_keeps_original_versions_and_drops_german_dubs(
     class LocalAstor(AstorSource):
         API_URL = f"{local_site.url}/program"
 
-    events = LocalAstor().fetch()
+    events = LocalAstor().fetch(now=NOW)
 
     assert len(events) == 1
     assert events[0].title == "Test Movie"
@@ -507,9 +513,9 @@ def test_broken_items_are_counted_not_hidden(
 
     if titles is None:
         with pytest.raises(ValueError, match="no performances list"):
-            source().fetch()
+            source().fetch(now=NOW)
     else:
-        assert [event.title for event in source().fetch()] == titles
+        assert [event.title for event in source().fetch(now=NOW)] == titles
 
     data = fetch_all_events(sources={"source": source})
 
@@ -526,7 +532,7 @@ class TestApollokino:
         class LocalApollokino(ApollokinoSource):
             PAGE_URL = f"{local_site.url}/?mp=OmU-Nachtstudio"
 
-        return LocalApollokino().fetch()
+        return LocalApollokino().fetch(now=NOW)
 
     def test_parses_captured_omu_page(self, local_site: LocalSite) -> None:
         html = (FIXTURES / "apollokino_omu.html").read_text(encoding="utf-8")
@@ -601,9 +607,7 @@ class TestApollokino:
         ).find("tr")
         now = datetime(2025, 12, 16, 10, 0, tzinfo=BERLIN_TZ)
         with create_http_client() as client:
-            event = LocalApollokino()._parse_row(
-                row, datetime(2025, 12, 30, tzinfo=BERLIN_TZ), client, now
-            )
+            event = LocalApollokino()._parse_row(row, date(2025, 12, 30), client, now)
 
         assert event is not None
         assert event.date == datetime(2025, 12, 30, 22, 30, tzinfo=BERLIN_TZ)
@@ -757,7 +761,7 @@ class TestBroncos:
         class LocalBroncos(BroncosSource):
             URL = f"{local_site.url}/ort/broncos"
 
-        return LocalBroncos().fetch()
+        return LocalBroncos().fetch(now=NOW)
 
     def test_parses_cards_and_skips_incomplete_ones(
         self, local_site: LocalSite
@@ -829,6 +833,117 @@ def _ics(*events: list[str]) -> str:
     return "\n".join([*lines, "END:VCALENDAR"])
 
 
+class TestHCVenues:
+    """Capitol and Swiss Life Hall: one class, two sources (#160)."""
+
+    def test_both_captured_listings_stay_separate_sources(
+        self, local_site: LocalSite
+    ) -> None:
+        capitol = (FIXTURES / "capitol_listing.html").read_text(encoding="utf-8")
+        hall = (FIXTURES / "swiss_life_hall_listing.html").read_text(encoding="utf-8")
+        # One unreadable card counts against its own venue only.
+        broken = '<a class="hc-card-link-wrapper" title="Ohne Datum"></a>'
+        local_site.pages["/capitol/events/"] = (200, capitol)
+        local_site.pages["/hall/events/"] = (200, hall + broken)
+
+        class LocalCapitol(CapitolSource):
+            BASE_URL = f"{local_site.url}/capitol"
+
+        class LocalHall(SwissLifeHallSource):
+            BASE_URL = f"{local_site.url}/hall"
+
+        data = fetch_all_events(
+            sources={"capitol_hannover": LocalCapitol, "swiss_life_hall": LocalHall},
+            now=datetime(2027, 1, 15, 12, 0, tzinfo=BERLIN_TZ),
+        )
+
+        assert [(e.venue, e.title, e.date) for e in data["big_events_radar"]] == [
+            (
+                "Swiss Life Hall",
+                "Özcan Cosar",
+                datetime(2027, 1, 16, 20, 0, tzinfo=BERLIN_TZ),
+            ),
+            (
+                "Capitol Hannover",
+                "LaFee",
+                datetime(2027, 1, 28, 19, 30, tzinfo=BERLIN_TZ),
+            ),
+            (
+                "Swiss Life Hall",
+                "Der Nussknacker",
+                datetime(2027, 1, 28, 19, 30, tzinfo=BERLIN_TZ),
+            ),
+        ]
+        capitol_outcome, hall_outcome = data["source_outcomes"]
+        assert (capitol_outcome.source, capitol_outcome.items) == (
+            "capitol_hannover",
+            ItemCounts(3),
+        )
+        assert hall_outcome.source == "swiss_life_hall"
+        assert hall_outcome.items is not None
+        assert (hall_outcome.items.candidates, hall_outcome.items.malformed) == (4, 1)
+
+    @pytest.mark.parametrize(
+        ("source", "fixture", "address", "expected"),
+        [
+            (
+                CapitolSource,
+                "capitol_listing.html",
+                "Schwarzer Bär 2, 30449 Hannover",
+                [
+                    ("Forever Young \u2013 Das Original", "2026-12-26 21:00", None),
+                    ("The Jetlags", "2027-01-13 20:00", None),
+                    ("LaFee", "2027-01-28 19:30", "sold_out"),
+                ],
+            ),
+            (
+                SwissLifeHallSource,
+                "swiss_life_hall_listing.html",
+                "Ferdinand-Wilhelm-Fricke-Weg 8, 30169 Hannover",
+                [
+                    ("Özcan Cosar", "2027-01-16 20:00", None),
+                    ("Der Nussknacker", "2027-01-28 19:30", None),
+                    ("Riverdance", "2027-02-06 20:00", None),
+                ],
+            ),
+        ],
+    )
+    def test_captured_cards(
+        self,
+        source: type[HCVenueSource],
+        fixture: str,
+        address: str,
+        expected: list[tuple[str, str, str | None]],
+    ) -> None:
+        assert get_all_sources()[source.source_key] is source
+        events = source()._parse_events(_soup(fixture))
+
+        assert [
+            (e.title, f"{e.date:%Y-%m-%d %H:%M}", e.metadata.get("status"))
+            for e in events
+        ] == expected
+        for event in events:
+            assert event.venue == source.source_name
+            assert event.url.startswith(f"{source.BASE_URL}/events/")
+            assert str(event.metadata["image_url"]).startswith(source.BASE_URL)
+            assert event.metadata["address"] == address
+            assert event.metadata["time_confidence"] == CONFIRMED_TIME
+
+    def test_a_card_without_the_time_attribute_keeps_its_visible_day(self) -> None:
+        card = BeautifulSoup(
+            '<a class="hc-card-link-wrapper" title="Show" href="/events/show/">'
+            "<time><text>AB</text><text>13</text><text>MRZ</text><text>2027</text>"
+            "</time></a>",
+            "html.parser",
+        )
+
+        (event,) = CapitolSource()._parse_events(card)
+
+        assert event.date.date() == date(2027, 3, 13)
+        assert get_display_time(event) is None
+        assert event.url == "https://www.capitol-hannover.de/events/show/"
+
+
 class TestKulturpalastLinden:
     @staticmethod
     def _fetch(local_site: LocalSite, ics: str) -> list:
@@ -837,7 +952,7 @@ class TestKulturpalastLinden:
         class LocalKulturpalast(KulturpalastLindenSource):
             ICAL_URL = f"{local_site.url}/events/?ical=1"
 
-        return LocalKulturpalast().fetch()
+        return LocalKulturpalast().fetch(now=NOW)
 
     def test_parses_feed_and_repairs_or_drops_broken_entries(
         self, local_site: LocalSite
@@ -940,14 +1055,12 @@ class TestWeltspiele:
             PROGRAM_URL = f"{local_site.url}/programm/"
             BASE_URL = local_site.url
 
-        events = LocalWeltspiele().fetch()
+        events = LocalWeltspiele().fetch(now=NOW)
 
-        assert [
-            (e.title, e.date.month, e.date.day, e.metadata["time"]) for e in events
-        ] == [
-            ("Page Title", 1, 23, "23:30"),
-            ("No Time", 1, 24, "22:00"),
-            ("Broken Page", 1, 25, "22:00"),
+        assert [(e.title, e.date.date(), get_display_time(e)) for e in events] == [
+            ("Page Title", date(2027, 1, 23), "23:30"),
+            ("No Time", date(2027, 1, 24), None),
+            ("Broken Page", date(2027, 1, 25), None),
         ]
         confirmed, no_time, broken = events
         assert confirmed.metadata["time_confidence"] == CONFIRMED_TIME
@@ -957,23 +1070,6 @@ class TestWeltspiele:
         assert no_time.url == f"{local_site.url}/event/no-time"
         assert broken.url == LocalWeltspiele.PROGRAM_URL
         assert broken.metadata["event_type"] == "club"
-
-    @pytest.mark.parametrize(
-        ("text", "expected"),
-        [
-            ("Sat 27 January 22:00-10:00", (1, 27, 22, 0)),
-            ("Sa 15 Februar 21:00", (2, 15, 21, 0)),
-            ("", None),
-            ("No date here", None),
-            ("27 January", None),
-        ],
-    )
-    def test_show_date(self, text: str, expected: tuple | None) -> None:
-        parsed = WeltspieleSource()._parse_show_date(text)
-
-        assert (
-            (parsed.month, parsed.day, parsed.hour, parsed.minute) if parsed else None
-        ) == expected
 
 
 class TestPunkrockKonzerte:
@@ -1004,7 +1100,7 @@ class TestPunkrockKonzerte:
                     "Faust",
                     "Past Band",
                 ),
-                # Date only: the 20:00 default must not expire it at 20:01.
+                # Date only: its sorting time must not expire it at 20:01.
                 gig(
                     '11.10.2026 <meta itemprop="startDate" content="2026-10-11" />',
                     "Stumpf",
@@ -1015,7 +1111,7 @@ class TestPunkrockKonzerte:
 
         events = PunkrockKonzerteSource()._parse_events(
             BeautifulSoup(html, "html.parser"),
-            now=datetime(2026, 10, 11, 20, 1, tzinfo=BERLIN_TZ),
+            datetime(2026, 10, 11, 20, 1, tzinfo=BERLIN_TZ),
         )
 
         assert [(e.title, e.venue) for e in events] == [
@@ -1023,7 +1119,7 @@ class TestPunkrockKonzerte:
             ("Tonight Band", PunkrockKonzerteSource.STUMPF_VENUE),
         ]
         assert events[0].metadata["address"] == "Hannover"
-        assert events[0].metadata["time"] == "20:00"
+        assert get_display_time(events[0]) is None
 
     @pytest.mark.parametrize(
         ("fixture", "titles", "venue", "address"),
@@ -1045,24 +1141,24 @@ class TestPunkrockKonzerte:
     def test_venue_aliases_get_the_official_name_and_address(
         self, fixture: str, titles: list[str], venue: str, address: str
     ) -> None:
-        events = PunkrockKonzerteSource()._parse_events(_soup(fixture))
+        events = PunkrockKonzerteSource()._parse_events(_soup(fixture), NOW)
 
         assert [e.title for e in events] == titles
         assert {e.venue for e in events} == {venue}
         assert {e.metadata["address"] for e in events} == {address}
 
     def test_kulturpalast_detail_page_start_time(self) -> None:
-        result = PunkrockKonzerteSource()._parse_kulturpalast_datetime(
+        result = PunkrockKonzerteSource()._parse_kulturpalast_start(
             '<script type="application/ld+json">'
             '[{"@type":"Event","startDate":"2026-07-07T20:00:00+02:00"}]'
             "</script>"
         )
 
-        assert result == datetime(2026, 7, 7, 20, 0, tzinfo=BERLIN_TZ)
+        assert result == EventStart(date(2026, 7, 7), Clock(20, 0))
 
 
 def test_lux_captured_programme() -> None:
-    events = LuxSource()._parse_events(_soup("lux_programme.html"), now=NOW)
+    events = LuxSource()._parse_events(_soup("lux_programme.html"), NOW)
 
     # Unresolved, past and malformed entries are dropped. A cancelled card
     # stays, labelled, so a programme that lists it learns of it (#134).
@@ -1118,7 +1214,7 @@ def test_lux_captured_programme() -> None:
     [
         (datetime(2026, 9, 4, 0, 0, tzinfo=BERLIN_TZ), True),
         (datetime(2026, 9, 4, 19, 59, tzinfo=BERLIN_TZ), True),
-        # 20:00 is only a sorting placeholder for a card without a start time.
+        # A card without a start time only sorts at 20:00.
         (datetime(2026, 9, 4, 20, 1, tzinfo=BERLIN_TZ), True),
         (datetime(2026, 9, 4, 23, 59, tzinfo=BERLIN_TZ), True),
         (datetime(2026, 9, 5, 0, 0, tzinfo=BERLIN_TZ), False),
@@ -1126,7 +1222,7 @@ def test_lux_captured_programme() -> None:
 )
 def test_lux_date_only_card_lasts_its_whole_day(now: datetime, listed: bool) -> None:
     """The cancelled TRAUMATIN card (Fr. 04.09.) has no start time (#165 review)."""
-    events = LuxSource()._parse_events(_soup("lux_programme.html"), now=now)
+    events = LuxSource()._parse_events(_soup("lux_programme.html"), now)
     card = [event for event in events if event.title == "TRAUMATIN"]
     in_window = [event for event in card if event.is_within_next_days(14, now=now)]
     assert bool(in_window) is listed
@@ -1172,7 +1268,7 @@ class TestPlatzprojekt:
             "source_name": "PLATZprojekt",
         }
 
-        assert all_day.date == datetime(2026, 7, 30, 12, 0, tzinfo=BERLIN_TZ)
+        assert all_day.date.date() == date(2026, 7, 30)
         assert all_day.metadata["time_confidence"] == FALLBACK_TIME
         assert all_day.metadata["end_time"] == ""
 
@@ -1210,7 +1306,7 @@ def test_hannover_96_captured_calendar() -> None:
     source = Hannover96Source()
     calendar = (FIXTURES / "hannover_96_matches.ics").read_text(encoding="utf-8")
 
-    events = source._parse_calendar(calendar, now=NOW)
+    events = source._parse_calendar(calendar, NOW)
 
     # Only future public home matches with a kickoff.
     assert [event.title for event in events] == [
@@ -1249,14 +1345,15 @@ def test_hannover_96_captured_calendar() -> None:
         (["Einlass / Beginn:", "23 Uhr"], (2, 23, 0), "23:00", CONFIRMED_TIME),
         # "24 Uhr" stays on its own day and sorts after every evening show.
         (["Einlass / Beginn: 24 Uhr"], (2, 23, 59), "24:00", CONFIRMED_TIME),
-        # No start time: keep the placeholder, never display it.
-        (["Eintritt frei"], (2, 20, 0), "20:00", FALLBACK_TIME),
+        # No start time, or only the doors: the day stays, without an hour.
+        (["Eintritt frei"], (2, 20, 0), None, FALLBACK_TIME),
+        (["Einlass: 19 Uhr"], (2, 20, 0), None, FALLBACK_TIME),
     ],
 )
 def test_faust_start_times(
     lines: list[str],
     expected_start: tuple[int, int, int],
-    expected_time: str,
+    expected_time: str | None,
     confidence: str,
 ) -> None:
     spans = "".join(f"<span>{line}</span>" for line in lines)
@@ -1272,7 +1369,7 @@ def test_faust_start_times(
     assert event is not None
     assert event.title == "Puro Barrio"
     assert (event.date.day, event.date.hour, event.date.minute) == expected_start
-    assert event.metadata["time"] == expected_time
+    assert get_display_time(event) == expected_time
     assert event.metadata["time_confidence"] == confidence
 
 
@@ -1285,7 +1382,7 @@ def test_erhardt_date_only_event_lasts_its_whole_day() -> None:
         if formatted:
             scheduling["startTimeFormatted"] = formatted
         return ErhardtCafeSource()._parse_wix_event(
-            {"title": "Lesung", "scheduling": scheduling}, now=now
+            {"title": "Lesung", "scheduling": scheduling}, now
         )
 
     tonight = parse("2026-10-11T08:00:00.000Z", None)
@@ -1320,32 +1417,103 @@ class TestGlocksee:
         assert event is not None
         assert event.metadata["event_type"] == expected
 
-    def test_date_only_show_lasts_its_whole_day(self) -> None:
-        """The API's midnight means "no time"; it must not expire the show."""
+    def test_a_show_without_band_names_is_kept(self) -> None:
+        """Parties list one band whose name is null; it cost the whole show."""
+        data = {
+            "title": [{"text": "NYE"}],
+            "datetime": "2026-12-31T22:00:00+0000",
+            "bands": [
+                {"name": None, "role": "Main"},
+                {"name": "DJ Test", "role": "Support"},
+            ],
+        }
+
+        event = GlockseeSource()._parse_event({"uid": "x", "data": data}, NOW)
+
+        assert event is not None
+        assert event.metadata["support"] == "DJ Test (Support)"
+
+    @pytest.mark.parametrize(
+        ("info", "clock"),
+        [
+            (["Einlass 20.00 Uhr", "Beginn 21.15 Uhr!", "Eintritt frei"], (21, 15)),
+            (["Einlass 19 Uhr", "Beginn 20 Uhr"], (20, 0)),
+            (["Einlass 19.00", "Beginn 20.00", "VVK 30,00 (+ VVK-Gebühren)"], (20, 0)),
+            (["Ab 23 Uhr", "VVK 13,61€", "AK 15€", "ab 18 Jahren"], (23, 0)),
+            (["Eintritt frei für Besucher", "AK 6€", "Ab ca 22:30"], (22, 30)),
+            (["23:59", "VVK 20€ - 25€"], (23, 59)),
+            (["Dieser Termin ist abgesagt."], None),
+            ([None], None),
+        ],
+    )
+    def test_start_comes_from_the_info_lines_not_the_cms_clock(
+        self, info: list[str | None], clock: tuple[int, int] | None
+    ) -> None:
+        """Live rows. The CMS time is when the editor picked the day: it had
+        New Year's Eve starting at 12:42."""
+        start = GlockseeSource()._parse_start(
+            {
+                "datetime": "2026-12-31T11:42:00+0000",
+                "info_list": [{"info": line} for line in info],
+            }
+        )
+
+        assert start == EventStart(date(2026, 12, 31), Clock(*clock) if clock else None)
+
+    def test_a_show_is_listed_until_it_starts_or_its_day_ends(self) -> None:
         now = datetime(2026, 10, 11, 20, 1, tzinfo=BERLIN_TZ)
 
-        def parse(when: str) -> Event | None:
-            data = {"title": [{"text": "Test Show"}], "datetime": when}
+        def parse(when: str, info: str = "") -> Event | None:
+            data = {
+                "title": [{"text": "Test Show"}],
+                "datetime": when,
+                "info_list": [{"info": info}],
+            }
             return GlockseeSource()._parse_event({"uid": "x", "data": data}, now)
 
         tonight = parse("2026-10-11T00:00:00+02:00")
         assert tonight is not None
-        assert (tonight.date, tonight.metadata["time_confidence"]) == (
-            datetime(2026, 10, 11, 20, 0, tzinfo=BERLIN_TZ),
-            FALLBACK_TIME,
-        )
-        assert parse("2026-10-11T19:00:00+02:00") is None
+        assert tonight.date.date() == now.date()
+        assert get_display_time(tonight) is None
+        assert parse("2026-10-11T12:42:00+02:00", "Beginn 21 Uhr") is not None
+        assert parse("2026-10-11T12:42:00+02:00", "Beginn 19 Uhr") is None
         assert parse("2026-10-10T00:00:00+02:00") is None
 
-    def test_start_time_comes_from_beginn_not_einlass(self) -> None:
-        result = GlockseeSource()._extract_confirmed_time(
-            {
-                "info_list": [
-                    {"info": "Einlass 20.00 Uhr"},
-                    {"info": "Beginn 21.15 Uhr"},
-                    {"info": "Eintritt frei"},
-                ]
-            }
-        )
 
-        assert result == (21, 15)
+def test_a_remote_page_count_cannot_make_a_fetch_endless(
+    local_site: LocalSite, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The API's own page count is capped; stopping there reads as partial (#149)."""
+    from boringhannover.sources import base
+
+    monkeypatch.setattr(base, "MAX_REMOTE_PAGES", 3)
+    tomorrow = datetime.now(BERLIN_TZ) + timedelta(days=1)
+    local_site.pages["/events"] = (
+        200,
+        json.dumps(
+            {
+                "total_pages": 1_000_000,
+                "events": [
+                    {
+                        "status": "publish",
+                        "title": "Offenes Krökeln",
+                        "url": "https://platzprojekt.de/programm/kroekeln/",
+                        "start_date": f"{tomorrow:%Y-%m-%d} 20:00:00",
+                    }
+                ],
+            }
+        ),
+    )
+
+    class LocalPlatzprojekt(PlatzprojektSource):
+        API_URL = f"{local_site.url}/events"
+
+    data = fetch_all_events(sources={"platzprojekt": LocalPlatzprojekt})
+
+    reason = "calendar stopped at the 3 page limit"
+    assert len(local_site.requests) == 3
+    assert data["source_outcomes"] == [
+        SourceOutcome.partial(
+            "platzprojekt", "fetch", 3, reason, ItemCounts(3, incomplete=reason)
+        )
+    ]

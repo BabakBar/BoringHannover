@@ -40,4 +40,11 @@ describe('buildSitemap', () => {
     expect(xml).toContain('&amp;');
     expect(xml).not.toMatch(/rock&roll/);
   });
+
+  test('never emits markup, or an nginx SSI directive, from its values', () => {
+    const markup = '</loc><!--#include virtual="/x" -->';
+    const xml = buildSitemap([{ path: `/special/${markup}/`, lastmod: markup }], site);
+    expect(xml).not.toContain('<!--#include');
+    expect(xml.match(/<\/loc>/g)).toHaveLength(1);
+  });
 });

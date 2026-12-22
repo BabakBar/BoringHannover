@@ -6,7 +6,7 @@ import pytest
 
 from boringhannover.genre import normalize_genre
 from boringhannover.radar_categories import classify_radar_category
-from boringhannover.sanitize import sanitize_text, truncate_text
+from boringhannover.sanitize import sanitize_url, to_plain_text, truncate_text
 
 
 # Real LUX description that used to publish as "...das ebenfalls de".
@@ -173,7 +173,7 @@ def test_long_descriptions_end_on_a_whole_word() -> None:
     assert truncated.endswith("ebenfalls…")
     assert LUX_TEXT.startswith(truncated.removesuffix("…"))
 
-    sanitized = sanitize_text(f"<p>{LUX_TEXT}</p>", 200)
+    sanitized = to_plain_text(f"<p>{LUX_TEXT}</p>", 200)
     assert sanitized.endswith("ebenfalls…")
     assert "..." not in sanitized
 
@@ -203,4 +203,29 @@ def test_long_descriptions_end_on_a_whole_word() -> None:
 def test_sanitize_text_removes_soft_hyphens(
     raw: str, limit: int, expected: str
 ) -> None:
-    assert sanitize_text(raw, limit) == expected
+    assert to_plain_text(raw, limit) == expected
+
+
+def test_plain_text_may_contain_literal_markup() -> None:
+    """Decoding is the point; every output escapes it (see the build test)."""
+    assert to_plain_text("<p>Rock <b>&amp;</b> Pop</p>") == "Rock & Pop"
+    assert to_plain_text("<script>alert(1)</script>Hallo") == "Hallo"
+    assert to_plain_text("&lt;img src=x&gt; Hi") == "<img src=x> Hi"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (" HTTPS://example.com/a ", "HTTPS://example.com/a"),
+        ("http://example.com", "http://example.com"),
+        ("https://example.com/".ljust(501, "x"), ""),
+        ("JavaScript:alert(1)", ""),
+        ("data:text/html,x", ""),
+        ("ftp://example.com", ""),
+        ("//example.com", ""),
+        ("/relative", ""),
+        (None, ""),
+    ],
+)
+def test_sanitize_url_passes_only_http(raw: str | None, expected: str) -> None:
+    assert sanitize_url(raw) == expected

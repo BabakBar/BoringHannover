@@ -9,15 +9,17 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from bs4 import BeautifulSoup, Tag
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import parse_event_start
 from boringhannover.models import Event
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
+
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 __all__ = ["PavillonSource"]
@@ -58,7 +60,7 @@ class PavillonSource(BaseSource):
         "Party": "Electronic",  # Pavillon parties are typically electronic
     }
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch concert events from Pavillon Hannover.
 
         Returns:
@@ -186,8 +188,8 @@ class PavillonSource(BaseSource):
 
             # Parse date and time from text
             # Format: "Sa | 22.11.2025 | 18:30 Uhr"
-            event_date, time_str, time_confidence = self._parse_date_time(text)
-            if not event_date:
+            start = parse_event_start(text, source_key="pavillon")
+            if start is None:
                 return None
 
             # Extract title - usually after time, before "Tickets"
@@ -200,8 +202,7 @@ class PavillonSource(BaseSource):
             genre = self.CATEGORY_TO_GENRE.get(category)
 
             metadata: dict[str, str | int | list[str]] = {
-                "time": time_str,
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "event_type": "concert",
                 "event_type_assumed": True,
                 "address": self.ADDRESS,
@@ -212,7 +213,7 @@ class PavillonSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=event_url,
                 category="radar",
@@ -222,43 +223,6 @@ class PavillonSource(BaseSource):
         except Exception as exc:
             logger.debug("Error parsing %s event: %s", self.source_name, exc)
             return None
-
-    def _parse_date_time(self, text: str) -> tuple[datetime | None, str, str]:
-        """Parse date and time from event text.
-
-        Format: "Sa | 22.11.2025 | 18:30 Uhr"
-
-        Args:
-            text: Event text content.
-
-        Returns:
-            Tuple of (datetime, time_string).
-        """
-        event_date = None
-        time_str = "20:00"
-        time_confidence = FALLBACK_TIME
-
-        # Extract date: DD.MM.YYYY
-        date_match = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
-        if date_match:
-            day, month, year = date_match.groups()
-            from contextlib import suppress
-
-            with suppress(ValueError):
-                event_date = datetime(
-                    int(year), int(month), int(day), 20, 0, tzinfo=BERLIN_TZ
-                )
-
-        # Extract time: HH:MM Uhr
-        time_match = re.search(r"(\d{1,2}):(\d{2})\s*Uhr", text)
-        if time_match:
-            hour, minute = time_match.groups()
-            time_str = f"{int(hour)}:{minute}"
-            time_confidence = CONFIRMED_TIME
-            if event_date:
-                event_date = event_date.replace(hour=int(hour), minute=int(minute))
-
-        return event_date, time_str, time_confidence
 
     def _extract_title(self, text: str) -> str:
         """Extract event title from text.

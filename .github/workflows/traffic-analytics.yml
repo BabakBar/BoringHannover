@@ -30,6 +30,7 @@ jobs:
   capture-traffic:
     name: Capture & Archive Traffic
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       # Pushing the archive to the traffic-data branch.
       contents: write

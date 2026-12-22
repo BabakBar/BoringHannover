@@ -17,6 +17,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import NoReturn
 
+from dotenv import load_dotenv
+
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.backup import backup_run
 from boringhannover.constants import BERLIN_TZ
@@ -198,16 +200,6 @@ def _parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _load_environment() -> None:
-    """Load environment variables from .env file if available."""
-    try:
-        from dotenv import load_dotenv
-
-        load_dotenv()
-    except ImportError:
-        logger.debug("python-dotenv not available, using system environment")
-
-
 def main() -> NoReturn:
     """Main entry point for the application.
 
@@ -215,7 +207,7 @@ def main() -> NoReturn:
     """
     _configure_logging()
     args = _parse_args()
-    _load_environment()
+    load_dotenv()
 
     success = run(local=bool(getattr(args, "local", False)))
     sys.exit(0 if success else 1)

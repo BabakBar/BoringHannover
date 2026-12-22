@@ -3,8 +3,6 @@
 import json
 import os
 import subprocess
-import threading
-import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -24,6 +22,16 @@ CHECKS = (
     "Frontend build tests",
     "Workflow audit (zizmor)",
     "Docker Build",
+)
+# Three polls at the script's own 10 second interval.
+TIMEOUT = "30"
+NO_FINISHED_RUN = (
+    "unfinished-run",
+    "missing-run",
+    "wrong-sha",
+    "pull-request",
+    "fork",
+    "wrong-workflow",
 )
 
 
@@ -53,6 +61,17 @@ CHECKS = (
 )
 def test_only_complete_trusted_ci_can_reach_publication(
     local_site: LocalSite, tmp_path: Path, case: str
+) -> None:
+    _check_gate(local_site, tmp_path, case)
+
+
+def test_gate_waits_on_the_real_clock(local_site: LocalSite, tmp_path: Path) -> None:
+    """The cases above fake `sleep`; this one waits for a pending run for real."""
+    _check_gate(local_site, tmp_path, "pending-then-passed", real_clock=True)
+
+
+def _check_gate(
+    local_site: LocalSite, tmp_path: Path, case: str, *, real_clock: bool = False
 ) -> None:
     run = {
         "id": 12,
@@ -112,26 +131,21 @@ def test_only_complete_trusted_ci_can_reach_publication(
         ),
     )
     if case == "pending-then-passed":
-        run.update(status="in_progress", conclusion=None)
-        local_site.pages[f"{base}/actions/workflows/ci.yml/runs"] = (
-            200,
-            json.dumps({"workflow_runs": runs}),
+        pending = {**run, "status": "in_progress", "conclusion": None}
+        local_site.once[f"{base}/actions/workflows/ci.yml/runs"] = [
+            (200, json.dumps({"workflow_runs": []})),
+            (200, json.dumps({"workflow_runs": [pending]})),
+        ]
+    if real_clock:
+        clock = {"CI_POLL_SECONDS": "0.1"}
+    else:
+        # bash reads BASH_ENV before a script: a poll then only moves the
+        # clock the script's deadline is measured on.
+        fake = tmp_path / "clock.sh"
+        fake.write_text(
+            'sleep() { SECONDS=$((SECONDS + $1)); echo "polled after $1s"; }\n'
         )
-
-        def complete_ci() -> None:
-            deadline = time.monotonic() + 10
-            while not any("ci.yml/runs?" in path for path in local_site.requests):
-                if time.monotonic() >= deadline:
-                    return
-                time.sleep(0.01)
-            time.sleep(0.1)
-            run.update(status="completed", conclusion="success")
-            local_site.pages[f"{base}/actions/workflows/ci.yml/runs"] = (
-                200,
-                json.dumps({"workflow_runs": runs}),
-            )
-
-        threading.Thread(target=complete_ci, daemon=True).start()
+        clock = {"BASH_ENV": str(fake)}
     marker = tmp_path / "published"
     result = subprocess.run(
         [
@@ -142,14 +156,14 @@ def test_only_complete_trusted_ci_can_reach_publication(
             str(ROOT / "scripts/wait-for-ci.sh"),
             SHA,
             str(marker),
-            "20" if case == "pending-then-passed" else "0",
+            TIMEOUT,
         ],
         env={
             **os.environ,
             "GITHUB_API_URL": local_site.url,
             "GITHUB_REPOSITORY": "test/events",
             "GH_TOKEN": "local-test-token",
-            "CI_POLL_SECONDS": "0.1",
+            **clock,
         },
         capture_output=True,
         text=True,
@@ -163,5 +177,8 @@ def test_only_complete_trusted_ci_can_reach_publication(
             f"{base}/actions/runs/12/attempts/2/jobs?per_page=100"
             in local_site.requests
         )
-    if case == "pending-then-passed":
-        assert sum("ci.yml/runs?" in path for path in local_site.requests) >= 2
+    if not real_clock:
+        # It waits while no finished run counts, and decides at once otherwise.
+        waits = {"pending-then-passed": 2, **dict.fromkeys(NO_FINISHED_RUN, 3)}
+        assert result.stdout.count("polled after 10s") == waits.get(case, 0)
+        assert ("Timed out" in result.stderr) is (case in NO_FINISHED_RUN)

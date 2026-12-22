@@ -11,24 +11,22 @@ import contextlib
 import logging
 import re
 import time
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
 from boringhannover.config import SCRAPE_DELAY_SECONDS
-from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
+from boringhannover.constants import EVENT_LOOKAHEAD_DAYS
+from boringhannover.date_parsing import Clock, EventStart, parse_day
 from boringhannover.models import Event
-from boringhannover.sources.base import (
-    BaseSource,
-    create_http_client,
-    parse_german_date,
-    register_source,
-)
+from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
 if TYPE_CHECKING:
+    from datetime import date, datetime
+
     import httpx
 
 
@@ -136,11 +134,10 @@ class ApollokinoSource(BaseSource):
         "argentinien": "Spanisch",
     }
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         logger.info("Fetching Apollokino page: %s", self.PAGE_URL)
 
         events: list[Event] = []
-        now = datetime.now(BERLIN_TZ)
 
         with create_http_client() as client:
             resp = client.get(self.PAGE_URL)
@@ -151,10 +148,12 @@ class ApollokinoSource(BaseSource):
                 if not isinstance(date_line, Tag):
                     continue
 
-                base_date = parse_german_date(
-                    date_line.get_text(separator=" ", strip=True)
+                day = parse_day(
+                    date_line.get_text(separator=" ", strip=True),
+                    source_key="apollokino",
+                    now=now,
                 )
-                if base_date is None:
+                if day is None:
                     continue
 
                 film_table = self._find_film_table(date_line)
@@ -162,7 +161,7 @@ class ApollokinoSource(BaseSource):
                     continue
 
                 for row in self._iter_show_rows(film_table):
-                    event = self._parse_row(row, base_date, client, now)
+                    event = self._parse_row(row, day, client, now)
                     if event is not None:
                         events.append(event)
 
@@ -197,7 +196,7 @@ class ApollokinoSource(BaseSource):
     def _parse_row(
         self,
         row: Tag,
-        base_date: datetime,
+        day: date,
         client: httpx.Client,
         now: datetime,
     ) -> Event | None:
@@ -210,14 +209,13 @@ class ApollokinoSource(BaseSource):
         if not match:
             return None
 
-        time_str = match.group("time")
         title = match.group("title").strip()
 
-        try:
-            hour, minute = (int(part) for part in time_str.split(":"))
-            dt = base_date.replace(hour=hour, minute=minute, second=0, microsecond=0)
-        except ValueError:
+        hour, minute = (int(part) for part in match.group("time").split(":"))
+        clock = Clock.of(hour, minute)
+        if clock is None:
             return None
+        dt = EventStart(day, clock).at
 
         note = self._text_of(td.find("div", class_="filmanmerkung"))
         note_lower = note.lower()

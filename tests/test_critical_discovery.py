@@ -36,7 +36,7 @@ class Venue(BaseSource):
     source_name = "Venue"
     source_type = "concert"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         return [
             Event(
                 title="Concert",
@@ -54,10 +54,10 @@ class Calendar(BaseSource):
     source_name = "Calendar"
     source_type = "festival"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         return []
 
-    def discover_occasions(self) -> list[OccasionDefinition]:
+    def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
         return []
 
 
@@ -277,7 +277,7 @@ def test_a_source_s_own_occasion_comes_first_and_only_from_given_sources() -> No
     listed = replace(own.occasion, id="test:listed", slug="listed")
 
     class Listing(Calendar):
-        def discover_occasions(self) -> list[OccasionDefinition]:
+        def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
             return [listed]
 
     result = fetch_all_events(sources={"calendar": Listing, "own": own}, now=NOW)

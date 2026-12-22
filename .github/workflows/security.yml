@@ -14,10 +14,9 @@ permissions:
 
 on:
   schedule:
-    # Mondays 05:00 UTC. Cron has no timezone, so this lands at 06:00 Berlin in
-    # winter and 07:00 in summer — in both cases after the Dependabot run
-    # (05:00 Europe/Berlin), so anything Dependabot already fixed is not
-    # reported here as well.
+    # Mondays 05:00 UTC, the default zone: 06:00 in Berlin in winter and 07:00
+    # in summer. Both are after the Dependabot run (05:00 Europe/Berlin), so
+    # anything Dependabot already fixed is not reported here as well.
     - cron: "0 5 * * 1"
   workflow_dispatch:
 
@@ -32,6 +31,7 @@ jobs:
   dependencies:
     name: Dependency audit
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       # Needed to file the triage issue when the audit finds something.
@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           title="Dependency audit findings"
-          body="$(printf 'The weekly dependency audit reported findings in: %s\n\nRun: %s\n\nAssign a severity, then fix it or record an expiring suppression in .trivyignore.' "${FINDINGS}" "${RUN_URL}")"
+          body="$(printf 'The weekly dependency audit reported findings in: %s\n\nRun: %s\n\nAssign a severity, then fix it. If no fix exists yet, pass --ignore <advisory id> to uv audit or bun audit in security.yml and ci.yml, with a comment naming the reason and an expiry date.' "${FINDINGS}" "${RUN_URL}")"
           gh label create security-audit --color B60205 --description "Findings from the weekly dependency audit" 2>/dev/null || true
           existing="$(gh issue list --state open --label security-audit --search "${title} in:title" --json number --jq '.[0].number // empty')"
           if [ -n "${existing}" ]; then
@@ -143,6 +143,7 @@ jobs:
   images:
     name: Container image scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
@@ -179,6 +180,7 @@ jobs:
   sbom:
     name: SBOM
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout code

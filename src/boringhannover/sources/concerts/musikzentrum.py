@@ -11,16 +11,18 @@ import html
 import json
 import logging
 import re
-from datetime import datetime
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from bs4 import BeautifulSoup
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import parse_iso_start
 from boringhannover.models import Event
 from boringhannover.sanitize import truncate_text
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
+
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 __all__ = ["MusikZentrumSource"]
@@ -51,7 +53,7 @@ class MusikZentrumSource(BaseSource):
     BASE_URL: ClassVar[str] = "https://musikzentrum-hannover.de"
     ADDRESS: ClassVar[str] = "Emil-Meyer-Str. 26, 30165 Hannover"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch concert events from MusikZentrum Hannover.
 
         Uses JSON-LD structured data for clean parsing.
@@ -133,11 +135,9 @@ class MusikZentrumSource(BaseSource):
                 return None
 
             # Parse start date (ISO 8601 format)
-            start_date_str = item.get("startDate", "")
-            event_date = self._parse_iso_date(start_date_str)
-            if not event_date:
+            start = parse_iso_start(item.get("startDate", ""))
+            if start is None:
                 return None
-            time_confidence = CONFIRMED_TIME if "T" in start_date_str else FALLBACK_TIME
 
             # Extract URL
             event_url = item.get("url", self.URL)
@@ -156,13 +156,12 @@ class MusikZentrumSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=event_url,
                 category="radar",
                 metadata={
-                    "time": event_date.strftime("%H:%M"),
-                    "time_confidence": time_confidence,
+                    **start.metadata(),
                     "image_url": image_url,
                     "description": truncate_text(description, 200)
                     if description
@@ -176,37 +175,6 @@ class MusikZentrumSource(BaseSource):
         except Exception as exc:
             logger.debug("Error parsing %s event: %s", self.source_name, exc)
             return None
-
-    def _parse_iso_date(self, date_str: str) -> datetime | None:
-        """Parse ISO 8601 date string.
-
-        Args:
-            date_str: Date string like "2025-11-22T20:00:00+01:00".
-
-        Returns:
-            Parsed datetime or None.
-        """
-        if not date_str:
-            return None
-
-        # Try various ISO formats
-        formats = [
-            "%Y-%m-%dT%H:%M:%S%z",
-            "%Y-%m-%dT%H:%M:%S",
-            "%Y-%m-%d",
-        ]
-
-        for fmt in formats:
-            try:
-                # Remove timezone for simpler parsing
-                clean_str = re.sub(r"[+-]\d{2}:\d{2}$", "", date_str)
-                return datetime.strptime(clean_str, fmt.replace("%z", "")).replace(
-                    tzinfo=BERLIN_TZ
-                )
-            except ValueError:
-                continue
-
-        return None
 
     def _format_address(self, address_obj: dict[str, Any]) -> str:
         """Format address from JSON-LD PostalAddress object.

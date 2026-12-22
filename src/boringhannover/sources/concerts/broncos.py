@@ -8,16 +8,18 @@ is stable and avoids scraping social media.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from bs4 import BeautifulSoup, Tag
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME
+from boringhannover.date_parsing import parse_iso_start
 from boringhannover.genre import normalize_genre
 from boringhannover.models import Event
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
+
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 __all__ = ["BroncosSource"]
@@ -50,7 +52,7 @@ class BroncosSource(BaseSource):
     SELECTOR_TITLE: ClassVar[str] = "h3.event__title"
     SELECTOR_TAGLINE: ClassVar[str] = "span.event__tagline"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch event listings from Stadtkind Kalender.
 
         Returns:
@@ -94,8 +96,8 @@ class BroncosSource(BaseSource):
             if not time_elem:
                 return None
             datetime_str = str(time_elem.get("datetime", "")).strip()
-            event_date = self._parse_datetime(datetime_str)
-            if not event_date:
+            start = parse_iso_start(datetime_str)
+            if start is None:
                 return None
 
             title_elem = item.select_one(self.SELECTOR_TITLE)
@@ -111,8 +113,7 @@ class BroncosSource(BaseSource):
             genre = normalize_genre(raw_genre) if raw_genre else None
 
             metadata = {
-                "time": event_date.strftime("%H:%M"),
-                "time_confidence": CONFIRMED_TIME,
+                **start.metadata(),
                 "genre": genre or "",
                 "genre_source": "stadtkind_tagline" if genre else "",
                 "event_type": "concert",
@@ -124,7 +125,7 @@ class BroncosSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=href,
                 category="radar",
@@ -133,18 +134,3 @@ class BroncosSource(BaseSource):
         except Exception as exc:
             logger.debug("Error parsing %s event: %s", self.source_name, exc)
             return None
-
-    def _parse_datetime(self, datetime_str: str) -> datetime | None:
-        """Parse ISO datetime with timezone.
-
-        Stadtkind uses ISO 8601 strings like '2026-01-23T20:00:00+01:00'.
-        """
-        if not datetime_str:
-            return None
-        try:
-            dt = datetime.fromisoformat(datetime_str)
-        except ValueError:
-            return None
-        if dt.tzinfo is None or dt.tzinfo.utcoffset(dt) is None:
-            return dt.replace(tzinfo=BERLIN_TZ)
-        return dt.astimezone(BERLIN_TZ)

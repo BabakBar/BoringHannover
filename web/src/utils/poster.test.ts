@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { OccasionOccurrence, OccasionSummary } from '../data/types';
-import { posterFacts, posterPath } from './poster';
+import { posterFacts, posterPath, posterSvg } from './poster';
 
 const occasion = (extra: Partial<OccasionSummary> = {}): OccasionSummary => ({
   id: 'hannover-festivals:markt',
@@ -92,4 +92,17 @@ test('a changed fact gets a new poster URL, an unchanged one keeps it', () => {
   expect(posterPath(occasion({ description: 'Other prose' }))).toBe(path);
   expect(posterPath(occasion({ sourceStatus: 'cancelled' }))).not.toBe(path);
   expect(posterPath(occasion({ startDate: '2026-11-29', endDate: '2026-11-29' }))).not.toBe(path);
+});
+
+test('markup in scraped text is drawn as text', () => {
+  const markup = '</text><script>x</script>';
+  const svg = posterSvg(occasion({
+    name: markup,
+    location: markup,
+    area: 'region',
+    place: { venue: markup, street: 'Weg 1', postalCode: '30159', locality: 'Hannover', municipality: markup },
+  }));
+  expect(svg.toLowerCase()).not.toContain('<script');
+  // Name, kicker and info line each carry it.
+  expect(svg.match(/&lt;\/TEXT&gt;/g)?.length).toBeGreaterThanOrEqual(3);
 });

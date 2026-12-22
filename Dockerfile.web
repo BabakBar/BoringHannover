@@ -7,7 +7,6 @@ FROM oven/bun:1.4.5-alpine AS builder
 
 # Set working directory
 WORKDIR /app
-STOPSIGNAL SIGTERM
 
 # Astro needs the canonical production URL at build time for canonical tags,
 # Open Graph URLs, JSON-LD, and sitemap generation.
@@ -48,9 +47,9 @@ COPY nginx/ /etc/nginx/site/
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # Security: Run as non-root user
-# nginx alpine image supports this via nginx user
-RUN chown -R nginx:nginx /usr/share/nginx/html && \
-    chown -R nginx:nginx /var/cache/nginx && \
+# nginx alpine image supports this via nginx user. The web root stays owned by
+# root, so a compromised worker cannot change what the site serves.
+RUN chown -R nginx:nginx /var/cache/nginx && \
     chown -R nginx:nginx /var/log/nginx && \
     touch /var/run/nginx.pid && \
     chown nginx:nginx /var/run/nginx.pid
@@ -65,6 +64,9 @@ EXPOSE 8080
 # Health check
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
+
+# SIGQUIT lets nginx finish open requests; SIGTERM would drop them.
+STOPSIGNAL SIGQUIT
 
 # Start nginx in foreground
 CMD ["nginx", "-g", "daemon off;"]

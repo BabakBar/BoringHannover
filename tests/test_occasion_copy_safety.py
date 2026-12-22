@@ -13,6 +13,7 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
 from boringhannover.constants import BERLIN_TZ
+from boringhannover.date_parsing import Clock, EventStart
 from boringhannover.event_time import CONFIRMED_TIME
 from boringhannover.exporters import export_web_json
 from boringhannover.models import Event
@@ -183,3 +184,43 @@ def test_occasion_exports_carry_no_third_party_images(tmp_path: Path) -> None:
     assert all("imageUrl" not in item for item in programme_data["programme"])
     # Regular radar events keep their existing image behaviour.
     assert manifest["concerts"][0]["imageUrl"] == "https://example.com/regular.jpg"
+
+
+def test_the_preview_keeps_todays_programme_until_it_is_over(tmp_path: Path) -> None:
+    """A row without a time only sorts at 20:00; its day is not over then (#147)."""
+    now = datetime(2026, 10, 3, 21, 0, tzinfo=BERLIN_TZ)
+    definition = _tiergartenfest(
+        start_date=now.date(), end_date=now.date(), occurrences=()
+    )
+
+    def show(title: str, start: EventStart) -> Event:
+        return Event(
+            title=title,
+            date=start.at,
+            venue="Tiergarten",
+            url="https://example.com",
+            category="radar",
+            metadata={**start.metadata(), "occasion_id": definition.id},
+        )
+
+    export_web_json(
+        [],
+        [
+            show("Over", EventStart(now.date(), Clock(18, 0))),
+            show("No time", EventStart(now.date())),
+            show("Still to come", EventStart(now.date(), Clock(22, 0))),
+        ],
+        tmp_path,
+        40,
+        2026,
+        occasion_definitions=[definition],
+        generated_at=now,
+    )
+
+    (summary,) = json.loads((tmp_path / "web_events.json").read_text(encoding="utf-8"))[
+        "occasions"
+    ]
+    assert [item["title"] for item in summary["preview"]] == [
+        "No time",
+        "Still to come",
+    ]
