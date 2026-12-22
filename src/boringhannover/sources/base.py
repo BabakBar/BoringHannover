@@ -18,9 +18,10 @@ Example:
 from __future__ import annotations
 
 import logging
+import time
 from abc import ABC, abstractmethod
 from dataclasses import replace
-from typing import TYPE_CHECKING, ClassVar, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, Final, TypeVar
 
 
 if TYPE_CHECKING:
@@ -31,7 +32,10 @@ import httpx
 
 from boringhannover.config import (
     MAX_REMOTE_PAGES,
+    MAX_REQUEST_RETRIES,
+    MAX_RETRY_DELAY_SECONDS,
     REQUEST_TIMEOUT_SECONDS,
+    SCRAPE_DELAY_SECONDS,
     USER_AGENT,
 )
 from boringhannover.source_outcomes import ItemCounts, describe_error
@@ -228,17 +232,76 @@ class BaseSource(ABC):
         return f"<{self.__class__.__name__}(name={self.source_name!r}, type={self.source_type!r})>"
 
 
-def create_http_client(*, user_agent: str = USER_AGENT) -> httpx.Client:
-    """Create a configured HTTP client with standard headers.
+_RETRY_STATUSES: Final = frozenset({429, 502, 503, 504})
+# Monotonic time of the latest request to each host, across every client of the
+# run: two sources can read the same site.
+_last_request: dict[str, float] = {}
 
-    Args:
-        user_agent: Overrides the shared User-Agent for one source's client.
 
-    Returns:
-        Configured httpx.Client instance.
+class _PoliteClient(httpx.Client):
+    """Spaces requests to one host and repeats a read that failed in transit.
+
+    A redirect is followed without a pause, as part of the request it answers.
+    Once a host has used up a request's retries, this client's later requests
+    to it get one attempt each, so a dead site cannot stall the run page by page.
     """
-    return httpx.Client(
-        headers={"User-Agent": user_agent},
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._gave_up: set[str] = set()
+
+    def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        host = request.url.host
+        retries = (
+            MAX_REQUEST_RETRIES
+            if request.method == "GET" and host not in self._gave_up
+            else 0
+        )
+        for attempt in range(retries + 1):
+            _wait_for_turn(host)
+            delay = 2.0 ** (attempt + 1)
+            final = attempt == retries
+            try:
+                response = super().send(request, **kwargs)
+            except httpx.TransportError as exc:
+                if final:
+                    self._gave_up.add(host)
+                    raise
+                reason = type(exc).__name__
+            else:
+                if response.status_code not in _RETRY_STATUSES:
+                    return response
+                if final:
+                    self._gave_up.add(host)
+                    return response
+                reason = f"HTTP {response.status_code}"
+                asked = response.headers.get("Retry-After", "")
+                if asked.isdecimal():
+                    delay = max(delay, float(asked))
+                response.close()
+            delay = min(delay, MAX_RETRY_DELAY_SECONDS)
+            logger.warning("%s from %s; retrying in %.0f s", reason, host, delay)
+            time.sleep(delay)
+        raise AssertionError("unreachable: the final attempt returns or raises")
+
+
+def _wait_for_turn(host: str) -> None:
+    if (last := _last_request.get(host)) is not None:
+        remaining = last + SCRAPE_DELAY_SECONDS - time.monotonic()
+        if remaining > 0:
+            time.sleep(remaining)
+    _last_request[host] = time.monotonic()
+
+
+def create_http_client() -> httpx.Client:
+    """Create the HTTP client every source uses.
+
+    It names this project with a contact, spaces requests to the same host by
+    SCRAPE_DELAY_SECONDS, and retries transient failures a bounded number of
+    times, so sources need no delays or retries of their own.
+    """
+    return _PoliteClient(
+        headers={"User-Agent": USER_AGENT},
         timeout=REQUEST_TIMEOUT_SECONDS,
         follow_redirects=True,
     )

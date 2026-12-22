@@ -4,18 +4,15 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
 
-import httpx
 import pytest
 from bs4 import BeautifulSoup
 
 from boringhannover.aggregator import fetch_all_events
-from boringhannover.config import REQUEST_TIMEOUT_SECONDS, USER_AGENT
-from boringhannover.constants import BERLIN_TZ
 from boringhannover.occasions import OccasionDefinition
 from boringhannover.source_outcomes import SourceOutcome
 from boringhannover.sources.base import create_http_client
@@ -368,32 +365,6 @@ def test_detail_keeps_a_rescheduling_proven_by_the_listing_teaser() -> None:
     assert occasion.source_status == "rescheduled"
     assert occasion.previous_start_date == date(2026, 6, 30)
     assert occasion.description == ""
-
-
-def test_calendar_identifies_itself_while_other_sources_keep_the_shared_agent(
-    local_site: LocalSite,
-) -> None:
-    local_site.pages[LISTING_PATH] = (200, _region_only_listing())
-
-    class LocalCalendar(SOURCE):
-        CALENDAR_URL = f"{local_site.url}{LISTING_PATH}"
-
-    assert (
-        LocalCalendar().discover_occasions(
-            now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ)
-        )
-        == []
-    )
-    with create_http_client() as client:
-        client.get(f"{local_site.url}{LISTING_PATH}").raise_for_status()
-
-    agent = SOURCE.USER_AGENT
-    assert local_site.user_agents == [agent, USER_AGENT]
-    assert agent.startswith("BoringHannover (+https://boringhannover.de/impressum/;")
-    # Only the header changes: timeout and redirects stay shared.
-    with create_http_client(user_agent=agent) as client:
-        assert client.follow_redirects is True
-        assert client.timeout == httpx.Timeout(REQUEST_TIMEOUT_SECONDS)
 
 
 DETAIL_PAGES = {

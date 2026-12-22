@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import logging
 import re
-import time
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, Final
 
@@ -126,9 +125,6 @@ class FaustSource(BaseSource):
                         event_type,
                         len(events),
                     )
-
-                    # Small delay between category requests
-                    time.sleep(0.3)
 
                 except Exception as exc:
                     logger.warning(

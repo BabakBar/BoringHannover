@@ -10,14 +10,12 @@ from __future__ import annotations
 import contextlib
 import logging
 import re
-import time
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
-from boringhannover.config import SCRAPE_DELAY_SECONDS
 from boringhannover.constants import EVENT_LOOKAHEAD_DAYS
 from boringhannover.date_parsing import Clock, EventStart, parse_day
 from boringhannover.models import Event
@@ -245,7 +243,6 @@ class ApollokinoSource(BaseSource):
             detail_meta = self._fetch_detail_metadata(detail_url, client=client)
             if detail_meta:
                 metadata.update(detail_meta)
-                time.sleep(SCRAPE_DELAY_SECONDS)
 
         metadata["language"] = self._language_from_note(
             f"{note} {title}", str(metadata.get("language", ""))

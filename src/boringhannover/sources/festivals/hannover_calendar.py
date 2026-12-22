@@ -140,12 +140,6 @@ class HannoverFestivalCalendarSource(BaseSource):
     BASE_URL: ClassVar[str] = "https://www.hannover.de"
     CALENDAR_URL: ClassVar[str] = f"{BASE_URL}/Veranstaltungskalender/Feste-Festivals"
     MAX_LOAD_MORE_PAGES: ClassVar[int] = 10
-    # Identify ourselves to the city's calendar with a contact; other sources
-    # keep the shared browser User-Agent.
-    USER_AGENT: ClassVar[str] = (
-        "BoringHannover (+https://boringhannover.de/impressum/; "
-        "https://github.com/BabakBar/BoringHannover)"
-    )
 
     def fetch(self, *, now: datetime) -> list[Event]:
         """Return no timeline events; this source discovers parent occasions."""
@@ -164,7 +158,7 @@ class HannoverFestivalCalendarSource(BaseSource):
                 discovery horizon. It carries every occasion that was read, so
                 a gap is never mistaken for an occasion that has ended.
         """
-        with create_http_client(user_agent=self.USER_AGENT) as client:
+        with create_http_client() as client:
             html, gaps = self._fetch_calendar_html(client, self.CALENDAR_URL)
             listed, unread = self._parse_calendar(html)
             occasions = [

@@ -52,7 +52,7 @@ were committed in `6ffbecd` without a recorded capture time.
 
 ## Recapture
 
-Send the source's own User-Agent (`HannoverFestivalCalendarSource.USER_AGENT`),
+Send the scraper's User-Agent (`boringhannover.config.USER_AGENT`),
 so captures and scrapes identify themselves the same way:
 
 ```sh
