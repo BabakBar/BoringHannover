@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import threading
+import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,13 +27,12 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture(autouse=True)
-def _no_scrape_delay(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The politeness delay protects real sites; against localhost it is dead time."""
-    from boringhannover import aggregator
-    from boringhannover.sources.cinema import apollokino
+def _no_real_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The politeness delays protect real sites; against localhost they are dead time.
 
-    monkeypatch.setattr(aggregator, "SCRAPE_DELAY_SECONDS", 0)
-    monkeypatch.setattr(apollokino, "SCRAPE_DELAY_SECONDS", 0)
+    Patching the clock, not each source's constant, also covers a new source.
+    """
+    monkeypatch.setattr(time, "sleep", lambda _seconds: None)
 
 
 @dataclass
@@ -40,12 +40,14 @@ class LocalSite:
     """A real HTTP server on localhost, so sources exercise their actual httpx code.
 
     Pages match on the full path first, then on the path without its query.
+    `once` holds answers that a path (without its query) gives first, in order.
     Unregistered paths answer 404. Every requested path and User-Agent is
     recorded.
     """
 
     url: str
     pages: dict[str, tuple[int, str]] = field(default_factory=dict)
+    once: dict[str, list[tuple[int, str]]] = field(default_factory=dict)
     requests: list[str] = field(default_factory=list)
     user_agents: list[str] = field(default_factory=list)
     puts: list[tuple[str, dict[str, object]]] = field(default_factory=list)
@@ -84,9 +86,13 @@ def local_site() -> Iterator[LocalSite]:
         def do_GET(self) -> None:
             site.requests.append(self.path)
             site.user_agents.append(self.headers.get("User-Agent", ""))
-            status, body = site.pages.get(
-                self.path, site.pages.get(urlsplit(self.path).path, (404, ""))
-            )
+            path = urlsplit(self.path).path
+            if queued := site.once.get(path):
+                status, body = queued.pop(0)
+            else:
+                status, body = site.pages.get(
+                    self.path, site.pages.get(path, (404, ""))
+                )
             payload = body.encode()
             self.send_response(status)
             self.send_header("Content-Length", str(len(payload)))
