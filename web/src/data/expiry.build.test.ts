@@ -71,6 +71,7 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
       copyFileSync(html, join(dist, 'special', slug, 'index.html'));
     }
     copyFileSync(html, join(dist, 'special/transition.html'));
+    writeFileSync(join(dist, 'release.json'), '{"release":"this-build"}');
     writeFileSync(join(dist, 'special/transition/calendar.ics'), 'BEGIN:VCALENDAR\r\nEND:VCALENDAR');
     // Only the test artifact's deadlines are shortened. The server clock stays real.
     const boundary = Date.now() + 12000;
@@ -97,6 +98,11 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
     }
     expect(ready, command(['logs', container]).stderr).toBe(true);
     const request = (path: string, method = 'GET', headers = {}) => fetch(origin + path, { method, headers, redirect: 'manual' });
+    // Deploy polls this to learn which image answers (#144).
+    const release = await request('/release.json');
+    expect(release.headers.get('cache-control')).toBe('no-store');
+    expect(release.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(await release.json()).toEqual({ release: 'this-build' });
     const discoveryPaths = ['/', '/index.html', '/special/', '/sitemap.xml'];
     const checkDiscovery = async (ending: boolean) => {
       for (const path of discoveryPaths) {

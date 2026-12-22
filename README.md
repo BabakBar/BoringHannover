@@ -134,10 +134,28 @@ server clock enforces them even if a rebuild is missed:
 
 Relaxing a `no-store` needs a lifetime that ends at the next change in its row. Remaining production lifecycle
 acceptance is tracked in [#26](https://github.com/BabakBar/BoringHannover/issues/26)
-and [#31](https://github.com/BabakBar/BoringHannover/issues/31). Deployments require successful
-same-revision CI, including data-only changes and manual runs. Scanned images are promoted
-only after a second CI/current-master check. Exact digest pinning through the Coolify
-rollout remains [#45](https://github.com/BabakBar/BoringHannover/issues/45).
+and [#31](https://github.com/BabakBar/BoringHannover/issues/31).
+
+### Deployment
+
+Deployments require successful same-revision CI, including data-only changes and manual
+runs. Scanned images are promoted only after a second CI/current-master check.
+
+`scripts/rollout.py` keeps a history per component in the GitHub environments
+`rollout-backend` and `rollout-frontend`: built, requested (`in_progress`), confirmed
+(`success`), accepted but unverified (`pending`) or `failure`. A push deploys every
+component that changed since its last confirmed rollout, so a cancelled, superseded or
+failed release is picked up by the next one.
+
+- **Frontend:** confirmed when the public site serves this build's marker
+  (`/release.json`) and this commit's data revision.
+- **Backend:** it has no public address. Confirmed when Coolify reports the deployment
+  finished and `latest` still names the scanned digest, which needs a `COOLIFY_TOKEN`
+  with `read` permission. Without it the rollout stays `pending` until a scraper run
+  reports the same release.
+
+Coolify still pulls the `latest` tag rather than a digest
+([#45](https://github.com/BabakBar/BoringHannover/issues/45)).
 
 ## Philosophy
 

@@ -330,6 +330,8 @@ jobs:
           push: false
           load: true
           tags: boringhannover-backend:test
+          build-args: |
+            RELEASE=ci-test
           # Deploy maintains these caches; CI only reads them.
           cache-from: type=gha,scope=backend
           # Never cache the stage that applies OS security updates.
@@ -345,6 +347,7 @@ jobs:
           tags: boringhannover-frontend:test
           build-args: |
             SITE=${{ env.SITE }}
+            RELEASE=ci-test
           cache-from: type=gha,scope=frontend
           # Never cache the stage that applies OS security updates.
           no-cache-filters: runtime
@@ -354,6 +357,14 @@ jobs:
           writable="$(docker run --rm --entrypoint find boringhannover-frontend:test \
             /usr/share/nginx/html '(' '!' -user root -o -perm /022 ')')"
           [ -z "${writable}" ] || { echo "::error::Not root-owned and read-only: ${writable}"; exit 1; }
+
+      # Deploy confirms a rollout by these markers.
+      - name: Assert both images name their release
+        run: |
+          docker run --rm --entrypoint cat boringhannover-frontend:test \
+            /usr/share/nginx/html/release.json | jq -e '.release == "ci-test"'
+          docker run --rm --entrypoint printenv boringhannover-backend:test \
+            BORINGHANNOVER_RELEASE | grep -Fx ci-test
 
       - name: Scan images for vulnerabilities
         run: ./scripts/trivy-scan.sh backend=boringhannover-backend:test frontend=boringhannover-frontend:test

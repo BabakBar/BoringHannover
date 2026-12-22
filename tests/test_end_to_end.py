@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -47,6 +48,10 @@ if TYPE_CHECKING:
 
 
 WEB = Path(__file__).parents[1] / "web"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from public_data import data_revision  # noqa: E402
+
+
 ASTRO = WEB / "node_modules" / "astro" / "bin" / "astro.mjs"
 BUN = shutil.which("bun")
 
@@ -706,6 +711,9 @@ def test_scraped_events_reach_the_built_site(
     assert "Pipeline Movie" in homepage
     assert "Pipeline Concert" in homepage
     assert "Pipeline Fest" in homepage
+    # Deploy and the freshness check compare the site with this value (#144).
+    revision = data_revision(data_root)
+    assert f'name="data-revision" content="{revision}"' in homepage
     occasion_page = dist / "special" / "pipeline-fest" / "index.html"
     html = occasion_page.read_text(encoding="utf-8")
     assert "Pipeline Fest" in html
