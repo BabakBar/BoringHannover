@@ -1,7 +1,6 @@
 """Data models for BoringHannover events.
 
 This module defines the core Event dataclass used across all scrapers.
-Uses modern Python 3.13+ features for type safety and performance.
 """
 
 from __future__ import annotations
@@ -12,6 +11,7 @@ from typing import Literal
 
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import FALLBACK_TIME, has_started
+from boringhannover.sanitize import MAX_TITLE_LENGTH, MAX_URL_LENGTH, MAX_VENUE_LENGTH
 
 
 __all__ = ["Event", "EventCategory", "EventMetadata"]
@@ -57,11 +57,6 @@ class Event:
     category: EventCategory
     metadata: EventMetadata = field(default_factory=dict)
 
-    # Validation limits (BS-2: Circuit breaker for bad scraper data)
-    _MAX_TITLE_LENGTH: int = field(default=200, init=False, repr=False)
-    _MAX_VENUE_LENGTH: int = field(default=100, init=False, repr=False)
-    _MAX_URL_LENGTH: int = field(default=500, init=False, repr=False)
-
     def __post_init__(self) -> None:
         """Validate event data to prevent garbage from corrupted sources.
 
@@ -82,19 +77,19 @@ class Event:
         if not self.title or not self.title.strip():
             msg = "Event title cannot be empty"
             raise ValueError(msg)
-        if len(self.title) > self._MAX_TITLE_LENGTH:
-            msg = f"Title too long ({len(self.title)} chars > {self._MAX_TITLE_LENGTH}) - possible scraper error"
+        if len(self.title) > MAX_TITLE_LENGTH:
+            msg = f"Title too long ({len(self.title)} chars > {MAX_TITLE_LENGTH}) - possible scraper error"
             raise ValueError(msg)
 
         # Venue validation
-        if len(self.venue) > self._MAX_VENUE_LENGTH:
-            msg = f"Venue name too long ({len(self.venue)} chars > {self._MAX_VENUE_LENGTH})"
+        if len(self.venue) > MAX_VENUE_LENGTH:
+            msg = f"Venue name too long ({len(self.venue)} chars > {MAX_VENUE_LENGTH})"
             raise ValueError(msg)
 
         # URL validation
         if self.url:
-            if len(self.url) > self._MAX_URL_LENGTH:
-                msg = f"URL too long ({len(self.url)} chars > {self._MAX_URL_LENGTH})"
+            if len(self.url) > MAX_URL_LENGTH:
+                msg = f"URL too long ({len(self.url)} chars > {MAX_URL_LENGTH})"
                 raise ValueError(msg)
             if not self.url.startswith(("http://", "https://")):
                 msg = f"Invalid URL scheme: {self.url[:50]}"

@@ -34,7 +34,8 @@ __all__ = [
 # where it breaks copy-paste and search (#60).
 _SOFT_HYPHEN: Final[str] = "\u00ad"
 
-# Maximum lengths to prevent data corruption attacks
+# The one definition of each length limit. Event refuses anything longer, as a
+# sign of a scraper reading the wrong element; the export shortens to fit.
 MAX_TITLE_LENGTH: Final[int] = 200
 MAX_VENUE_LENGTH: Final[int] = 100
 MAX_URL_LENGTH: Final[int] = 500

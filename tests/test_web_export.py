@@ -10,7 +10,7 @@ import pytest
 
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME, get_display_time
-from boringhannover.exporters import export_web_json
+from boringhannover.exporters import archive_weekly_data, export_web_json
 from boringhannover.languages import LANGUAGE_CODES
 from boringhannover.models import Event
 from boringhannover.output import export_run
@@ -193,6 +193,48 @@ def test_every_language_apollokino_derives_has_a_code() -> None:
     assert {name for name in names if name.casefold() not in LANGUAGE_CODES} == set()
 
 
+def test_archive_keeps_the_astor_facts_the_website_does_not_show(
+    tmp_path: Path,
+) -> None:
+    """Synopsis, trailer, cast and poster look unused, but the archive has them."""
+    events = AstorSource()._parse_response(
+        {
+            "movies": [
+                {
+                    "id": 1,
+                    "name": "Jaws",
+                    "minutes": 124,
+                    "poster": {"src": "https://example.com/jaws.jpg"},
+                    "translations": [
+                        {"language": "en", "descShort": "A shark."},
+                        {"language": "de", "descShort": "Ein Hai."},
+                    ],
+                    "trailers": [{"url720": "https://example.com/jaws-trailer"}],
+                    "casts": [{"function": "Regie", "name": "Steven Spielberg"}],
+                }
+            ],
+            "performances": [
+                {
+                    "movieId": 1,
+                    "begin": "2026-07-28T20:00:00+02:00",
+                    "language": "Sprache: Englisch",
+                }
+            ],
+        }
+    )
+
+    archive_weekly_data(events, [], tmp_path, 31, 2026)
+
+    (movie,) = json.loads((tmp_path / "archive/2026-W31.json").read_text())["movies"]
+    facts = ("synopsis", "trailer_url", "cast", "poster_url")
+    assert {key: movie["metadata"][key] for key in facts} == {
+        "synopsis": "Ein Hai.",
+        "trailer_url": "https://example.com/jaws-trailer",
+        "cast": [{"role": "Regie", "name": "Steven Spielberg"}],
+        "poster_url": "https://example.com/jaws.jpg",
+    }
+
+
 @pytest.mark.parametrize(
     ("rating", "exported"),
     [({"rating": 0}, "FSK0"), ({"rating": None}, None), ({}, None)],
@@ -213,3 +255,22 @@ def test_fsk_0_is_a_rating_and_a_missing_one_is_not(
 
     (day,) = _export(tmp_path, events, [])["movies"]
     assert day["movies"][0]["rating"] == exported
+
+
+@pytest.mark.parametrize(
+    ("field", "at_limit", "error"),
+    [
+        ("title", "x" * 200, "Title too long"),
+        ("venue", "x" * 100, "Venue name too long"),
+        ("url", "https://example.com/".ljust(500, "x"), "URL too long"),
+    ],
+)
+def test_event_refuses_text_past_its_limit(
+    field: str, at_limit: str, error: str
+) -> None:
+    values = {"title": "Show", "venue": "LUX", "url": "https://example.com/"}
+    when = datetime(2026, 7, 4, 20, 0, tzinfo=BERLIN_TZ)
+
+    Event(**{**values, field: at_limit}, date=when, category="radar")
+    with pytest.raises(ValueError, match=error):
+        Event(**{**values, field: at_limit + "x"}, date=when, category="radar")
