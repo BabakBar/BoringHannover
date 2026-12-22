@@ -123,7 +123,6 @@ def serve_github_publication(
     *,
     revision: str = "a" * 40,
     tree_sha: str = "b" * 40,
-    parents: tuple[str, ...] = (),
 ) -> None:
     site.pages["/repos/test/events"] = (200, json.dumps({"default_branch": "master"}))
     commit = (
@@ -132,7 +131,6 @@ def serve_github_publication(
             {
                 "sha": revision,
                 "commit": {"tree": {"sha": tree_sha}},
-                "parents": [{"sha": parent} for parent in parents],
             }
         ),
     )

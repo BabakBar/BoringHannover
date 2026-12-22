@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
-import tempfile
 from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
@@ -36,6 +34,7 @@ from boringhannover.sanitize import (
     sanitize_url,
     to_plain_text,
 )
+from boringhannover.snapshot import write_json_atomic
 
 
 if TYPE_CHECKING:
@@ -44,7 +43,13 @@ if TYPE_CHECKING:
     from boringhannover.models import Event
     from boringhannover.source_outcomes import SourceOutcome
 
-__all__ = ["archive_weekly_data", "export_web_json", "log_occasion_inventory"]
+__all__ = [
+    "archive_weekly_data",
+    "export_web_json",
+    "format_web_event",
+    "log_occasion_inventory",
+    "occasion_programme_item",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -78,29 +83,7 @@ _GERMAN_MONTHS = [
 ]
 
 
-def _write_json_atomic(path: Path, data: object) -> None:
-    """Write JSON atomically after rejecting suspiciously small output."""
-    json_content = json.dumps(data, indent=2, ensure_ascii=False)
-
-    with tempfile.NamedTemporaryFile(
-        mode="w",
-        suffix=".json",
-        dir=path.parent,
-        delete=False,
-        encoding="utf-8",
-    ) as tmp:
-        tmp.write(json_content)
-        tmp_path = Path(tmp.name)
-
-    if tmp_path.stat().st_size < 50:
-        tmp_path.unlink()
-        msg = f"Generated JSON too small: {path.name}"
-        raise ValueError(msg)
-
-    shutil.move(str(tmp_path), str(path))
-
-
-def _format_web_event(
+def format_web_event(
     event: Event,
     year: int,
     *,
@@ -168,9 +151,9 @@ def _format_web_event(
     return formatted_event
 
 
-def _occasion_programme_item(event: Event, year: int) -> dict[str, object]:
+def occasion_programme_item(event: Event, year: int) -> dict[str, object]:
     """Format a programme item; occasion pages publish no third-party photos."""
-    item = _format_web_event(event, year, include_radar_facets=False)
+    item = format_web_event(event, year, include_radar_facets=False)
     del item["imageUrl"]
     return item
 
@@ -301,7 +284,7 @@ def _export_occasions(
     expected_files: set[str] = set()
 
     for bundle in bundles:
-        programme = [_occasion_programme_item(event, year) for event in bundle.events]
+        programme = [occasion_programme_item(event, year) for event in bundle.events]
         summary = _occasion_summary(
             bundle,
             programme,
@@ -309,7 +292,7 @@ def _export_occasions(
         )
         file_name = f"{bundle.definition.slug}.json"
         expected_files.add(file_name)
-        _write_json_atomic(
+        write_json_atomic(
             occasions_path / file_name,
             {
                 "meta": {
@@ -420,7 +403,7 @@ def export_web_json(
         now=generated_at,
     )
     concerts_list = [
-        _format_web_event(event, calendar_year)
+        format_web_event(event, calendar_year)
         for event in sorted(regular_concerts, key=lambda event: event.date)
     ]
     occasions = _export_occasions(
@@ -445,7 +428,7 @@ def export_web_json(
         "occasions": occasions,
     }
 
-    _write_json_atomic(json_path, data)
+    write_json_atomic(json_path, data)
 
     logger.info("Exported web frontend JSON to %s (atomic write)", json_path)
     log_occasion_inventory(len(occasions), "exported")
