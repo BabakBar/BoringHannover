@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -13,7 +14,12 @@ import pytest
 from bs4 import BeautifulSoup
 
 from boringhannover.aggregator import fetch_all_events
-from boringhannover.occasions import OccasionDefinition
+from boringhannover.occasions import (
+    REGION_HANNOVER_MUNICIPALITIES,
+    OccasionDefinition,
+    Place,
+    occasion_area,
+)
 from boringhannover.source_outcomes import SourceOutcome
 from boringhannover.sources.base import create_http_client
 from boringhannover.sources.festivals.hannover_calendar import (
@@ -48,15 +54,15 @@ def _fixture(name: str) -> str:
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
-def _region_only_listing() -> str:
-    """The captured listing with only its Langenhagen card: read, then filtered."""
+def _region_wide_listing() -> str:
+    """The captured listing with one region-wide card: read, then filtered."""
     soup = BeautifulSoup(
         (FIXTURES / "hannover_festivals.html").read_text("utf-8"), "html.parser"
     )
     for card in soup.select("article"):
         if "Langenhagen" not in card.get_text():
             card.decompose()
-    return str(soup)
+    return str(soup).replace("Marktplatz Langenhagen", "Region Hannover")
 
 
 def _page2_items() -> list[str]:
@@ -93,16 +99,17 @@ def _summary(location: str, source_summary: str = "") -> OccasionDefinition:
     )
 
 
-def test_captured_listing_discovers_city_occasions_and_excludes_region() -> None:
+def test_captured_listing_discovers_city_and_region_occasions() -> None:
     occasions, unread = SOURCE()._parse_calendar(_fixture("hannover_festivals.html"))
 
-    # The Langenhagen card is filtered out, which leaves nothing unread.
     assert unread == []
     assert [occasion.slug for occasion in occasions] == [
         "maschseefest-hannover-2026",
         "faehrmannsfest-2026",
+        "regional",
     ]
-    maschseefest, faehrmannsfest = occasions
+    maschseefest, faehrmannsfest, langenhagen = occasions
+    assert langenhagen.location == "Marktplatz Langenhagen"
 
     assert maschseefest.start_date == date(2026, 7, 23)
     assert maschseefest.end_date == date(2026, 8, 9)
@@ -332,17 +339,35 @@ def test_detail_fills_only_a_missing_location(
     [
         ("Zur Bettfedernfabrik 3, 30451 Hannover", True),
         ("", False),
-        ("Hauptstraße 1, 30974 Wennigsen", False),
+        # A municipality of the Region is a day trip.
+        ("Hauptstraße 1, 30974 Wennigsen", True),
+        ("Verschiedene Orte in der Region Hannover", False),
     ],
 )
-def test_publishing_requires_a_city_location(location: str, publishable: bool) -> None:
+def test_publishing_requires_one_location(location: str, publishable: bool) -> None:
     assert SOURCE._is_publishable(_summary(location)) is publishable
 
 
-def test_listing_teaser_still_excludes_the_region() -> None:
-    occasion = _summary("Hof Müller", "Das Hoffest in Springe lädt ein.")
+@pytest.mark.parametrize(
+    "locality",
+    ["Hannover", *sorted(REGION_HANNOVER_MUNICIPALITIES)],
+)
+def test_every_labelled_locality_passes_discovery(locality: str) -> None:
+    """One policy: discovery drops no place the site would label."""
+    place = Place("Marktplatz 1", "30000", locality)
+    occasion = replace(
+        _summary(f"Marktplatz {locality}", f"Das größte Hoffest in {locality}."),
+        place=place,
+    )
 
-    assert SOURCE._is_publishable(occasion) is False
+    assert occasion_area(place) is not None
+    assert SOURCE._is_publishable(occasion)
+
+
+def test_a_teaser_mentioning_the_region_hides_no_single_place() -> None:
+    occasion = _summary("Hof Müller", "Das älteste Hoffest der Region Hannover.")
+
+    assert SOURCE._is_publishable(occasion)
 
 
 def test_detail_keeps_a_rescheduling_proven_by_the_listing_teaser() -> None:
@@ -446,7 +471,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         ),
         pytest.param(
             lambda site: site.pages.update(
-                {LISTING_PATH: (200, _region_only_listing())}
+                {LISTING_PATH: (200, _region_wide_listing())}
             ),
             "empty",
             [],
@@ -625,7 +650,7 @@ def test_slug_spells_german_letters_out_and_identity_never_changes(
 
 def test_renamed_slug_keeps_the_id_and_names_the_former_url() -> None:
     occasions, _ = SOURCE()._parse_calendar(_fixture("hannover_festivals.html"))
-    unchanged, renamed = occasions
+    unchanged, renamed, _ = occasions
 
     assert renamed.id == "hannover-festivals:fahrmannsfest-2026"
     assert (renamed.slug, renamed.former_slug) == (

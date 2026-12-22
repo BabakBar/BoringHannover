@@ -195,7 +195,7 @@ def test_fetch_and_discovery_outcomes_stay_distinct() -> None:
     class OwnOccasion(BaseSource):
         source_name = "Own"
         source_type = "festival"
-        occasion = fest
+        occasions = (fest,)
 
         def fetch(self, *, now: datetime) -> list[Event]:
             return []

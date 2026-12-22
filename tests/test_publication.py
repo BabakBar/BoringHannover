@@ -177,7 +177,7 @@ def test_run_reports_publication_and_backup_failures(
 
 
 def _serve_empty_listing(site: LocalSite) -> None:
-    site.pages[LISTING_PATH] = (200, _region_only_listing())
+    site.pages[LISTING_PATH] = (200, _region_wide_listing())
 
 
 def _serve_failed_listing(site: LocalSite) -> None:
@@ -190,15 +190,15 @@ def _serve_listing_with_failed_page(site: LocalSite) -> None:
     site.pages[LOAD_MORE_PATH] = (502, "")
 
 
-def _region_only_listing() -> str:
-    """The captured listing with only its Langenhagen card: read, then filtered."""
+def _region_wide_listing() -> str:
+    """The captured listing with one region-wide card: read, then filtered."""
     soup = BeautifulSoup(
         (FIXTURES / "hannover_festivals.html").read_text("utf-8"), "html.parser"
     )
     for card in soup.select("article"):
         if "Langenhagen" not in card.get_text():
             card.decompose()
-    return str(soup)
+    return str(soup).replace("Marktplatz Langenhagen", "Region Hannover")
 
 
 @pytest.mark.parametrize(

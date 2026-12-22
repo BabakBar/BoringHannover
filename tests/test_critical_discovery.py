@@ -268,12 +268,12 @@ def _with_occasion(cls: type[BaseSource], *, enabled: bool = True) -> type[BaseS
         source_url="https://example.com/own",
         description="",
     )
-    return type("Own", (cls,), {"occasion": definition, "enabled": enabled})
+    return type("Own", (cls,), {"occasions": (definition,), "enabled": enabled})
 
 
 def test_a_source_s_own_occasion_comes_first_and_only_from_given_sources() -> None:
     own = _with_occasion(Venue)
-    listed = replace(own.occasion, id="test:listed", slug="listed")
+    listed = replace(own.occasions[0], id="test:listed", slug="listed")
 
     class Listing(Calendar):
         def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
@@ -281,7 +281,7 @@ def test_a_source_s_own_occasion_comes_first_and_only_from_given_sources() -> No
 
     result = fetch_all_events(sources={"calendar": Listing, "own": own}, now=NOW)
     # First wins when both describe one occasion, whatever the source order.
-    assert result["city_occasions"] == [own.occasion, listed]
+    assert result["city_occasions"] == [own.occasions[0], listed]
     assert list(collect_occasion_definitions(result["city_occasions"])) == ["test:own"]
 
     off = _with_occasion(Venue, enabled=False)

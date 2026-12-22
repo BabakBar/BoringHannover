@@ -62,8 +62,7 @@ CONCERT_METADATA = {
 }
 # Owned by a registered source rather than discovered this run, e.g. when
 # discovery failed: the archive must still carry its definition.
-SOURCE_OWNED = MaschseefestSource.occasion
-assert SOURCE_OWNED is not None
+SOURCE_OWNED = MaschseefestSource.occasions[0]
 
 
 def _occasion(slug: str, name: str, **overrides: object) -> OccasionDefinition:

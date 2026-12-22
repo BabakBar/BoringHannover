@@ -1,4 +1,7 @@
-"""Seasonal source for the official Maschseefest 2026 programme."""
+"""Seasonal source for the official Maschseefest programme.
+
+Each edition's dates and identity are data: see ``data/seasons.toml``.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ from boringhannover.date_parsing import (
 )
 from boringhannover.models import Event
 from boringhannover.occasions import OccasionDefinition, classify_programme_item
+from boringhannover.seasons import load_seasons
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
@@ -51,7 +55,7 @@ class _ProgrammeEntry:
 
 @register_source("maschseefest")
 class MaschseefestSource(BaseSource):
-    """Fetch the official Maschseefest 2026 programme.
+    """Fetch the official programme of the current Maschseefest edition.
 
     WordPress REST provides the canonical event inventory, while the rendered
     programme contains the public Jet Engine fields. Individual detail pages
@@ -67,28 +71,36 @@ class MaschseefestSource(BaseSource):
     BASE_URL: ClassVar[str] = "https://www.maschseefest.de"
     PROGRAMME_URL: ClassVar[str] = f"{BASE_URL}/veranstaltungen/"
     REST_URL: ClassVar[str] = f"{BASE_URL}/wp-json/wp/v2/cpt_veranstaltungen"
-    SEASON_START: ClassVar[date_type] = date_type(2026, 7, 22)
-    SEASON_END: ClassVar[date_type] = date_type(2026, 8, 9)
-    occasion: ClassVar[OccasionDefinition | None] = OccasionDefinition(
-        id="maschseefest-2026",
-        slug="maschseefest-2026",
-        name="Maschseefest",
-        kind="festival",
-        start_date=SEASON_START,
-        end_date=SEASON_END,
-        location="Around the Maschsee",
-        source_url=PROGRAMME_URL,
-        # Open every day of the season (hannover.de: 22 Jul to 9 Aug 2026, daily).
-        schedule_confidence="continuous",
-        description=(
-            "Music, food, family moments and late nights around Hannover's lake."
-        ),
+    occasions: ClassVar[tuple[OccasionDefinition, ...]] = tuple(
+        OccasionDefinition(
+            id=season.id,
+            slug=season.id,
+            name="Maschseefest",
+            kind="festival",
+            start_date=season.start,
+            end_date=season.end,
+            location="Around the Maschsee",
+            source_url="https://www.maschseefest.de/veranstaltungen/",
+            schedule_confidence="continuous" if season.daily else None,
+            description=(
+                "Music, food, family moments and late nights around Hannover's lake."
+            ),
+        )
+        for season in load_seasons("maschseefest")
     )
 
     def fetch(self, *, now: datetime) -> list[Event]:
-        """Fetch events in the aggregation horizon during the 2026 season."""
-        if not self._is_active(now.date()):
-            logger.info("%s is outside its active 2026 season", self.source_name)
+        """Fetch events in the aggregation horizon while an edition is near."""
+        today = now.date()
+        if not self._is_active(today):
+            if any(today <= edition.end_date for edition in self.occasions):
+                logger.info("%s is between seasons", self.source_name)
+            else:
+                logger.warning(
+                    "%s has no edition ahead. Add the next one to "
+                    "data/seasons.toml once its dates are published",
+                    self.source_name,
+                )
             return []
 
         with create_http_client() as client:
@@ -105,8 +117,22 @@ class MaschseefestSource(BaseSource):
 
     def _is_active(self, today: date_type) -> bool:
         """Return whether the source can contribute to the current horizon."""
-        active_from = self.SEASON_START - timedelta(days=EVENT_LOOKAHEAD_DAYS)
-        return active_from <= today <= self.SEASON_END
+        lead = timedelta(days=EVENT_LOOKAHEAD_DAYS)
+        return any(
+            edition.start_date - lead <= today <= edition.end_date
+            for edition in self.occasions
+        )
+
+    def _occasion_id(self, day: date_type) -> str:
+        """Return the edition a programme day belongs to, or nothing."""
+        return next(
+            (
+                edition.id
+                for edition in self.occasions
+                if edition.start_date <= day <= edition.end_date
+            ),
+            "",
+        )
 
     def _fetch_inventory(self, client: httpx.Client) -> dict[str, str]:
         """Fetch every canonical event URL from the paginated REST endpoint."""
@@ -398,7 +424,7 @@ class MaschseefestSource(BaseSource):
                 **start.metadata(),
                 "end_time": str(entry.end_time or ""),
                 "event_type": "festival",
-                "occasion_id": "maschseefest-2026",
+                "occasion_id": self._occasion_id(entry.date),
                 "programme_category": programme_category or "",
                 "subtitle": description,
                 "description": description,

@@ -202,13 +202,13 @@ def _own_occasions(
     """
     own: dict[str, OccasionDefinition] = {}
     for source_cls in sources.values():
-        definition = source_cls.occasion
-        if definition is None or not source_cls.enabled:
+        if not source_cls.enabled:
             continue
-        if definition.id in own:
-            msg = f"Duplicate City Occasion id: {definition.id}"
-            raise ValueError(msg)
-        own[definition.id] = definition
+        for definition in source_cls.occasions:
+            if definition.id in own:
+                msg = f"Duplicate City Occasion id: {definition.id}"
+                raise ValueError(msg)
+            own[definition.id] = definition
     return list(own.values())
 
 
@@ -224,8 +224,8 @@ def _discover_occasions(
 ) -> tuple[list[OccasionDefinition], SourceOutcome | None]:
     """Run one source's occasion discovery and record what it observed.
 
-    The base implementation only returns the source's own definition, which
-    is configuration rather than an observation: _own_occasions has it
+    The base implementation only returns the source's own definitions, which
+    are configuration rather than an observation: _own_occasions has them
     already, and it records no outcome.
     A discovering source returns its complete inventory or raises; a partial
     one keeps every occasion it read.

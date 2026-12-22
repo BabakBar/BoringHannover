@@ -625,16 +625,18 @@ def test_scraped_events_reach_the_built_site(
     class LocalKulturpalast(KulturpalastLindenSource):
         ICAL_URL = f"{local_site.url}/kulturpalast.ics"
         # A source-owned occasion goes through the real discover_occasions().
-        occasion = OccasionDefinition(
-            id="e2e:pipeline-fest",
-            slug="pipeline-fest",
-            name="Pipeline Fest",
-            kind="festival",
-            start_date=now.date(),
-            end_date=in_three_days.date(),
-            location="Kulturpalast Linden",
-            source_url="https://www.hannover.de/Veranstaltungskalender/Pipeline-Fest",
-            description="Ein Fest, das nur in diesem Test stattfindet.",
+        occasions = (
+            OccasionDefinition(
+                id="e2e:pipeline-fest",
+                slug="pipeline-fest",
+                name="Pipeline Fest",
+                kind="festival",
+                start_date=now.date(),
+                end_date=in_three_days.date(),
+                location="Kulturpalast Linden",
+                source_url="https://www.hannover.de/Veranstaltungskalender/Pipeline-Fest",
+                description="Ein Fest, das nur in diesem Test stattfindet.",
+            ),
         )
 
     events = fetch_all_events(

@@ -39,6 +39,7 @@ __all__ = [
     "build_occasion_bundles",
     "classify_programme_item",
     "collect_occasion_definitions",
+    "is_region_wide",
     "names_occasion",
     "occasion_area",
     "occasion_lifecycle",
@@ -55,6 +56,10 @@ ScheduleConfidence = Literal["continuous", "discrete", "unknown"]
 SourceStatus = Literal["scheduled", "cancelled", "postponed", "rescheduled"]
 
 OccasionArea = Literal["city", "region"]
+# Region policy: an occasion in the city or in any municipality of Region
+# Hannover is published, the latter as a day trip. One that spreads over the
+# whole Region has no single place to go to, so discovery leaves it out.
+#
 # The 20 towns and municipalities of Region Hannover besides the city, as
 # listed at https://www.hannover.de/Leben-in-der-Region-Hannover/
 # Verwaltungen-Kommunen/Kommunen-in-der-Region-Hannover (read 2026-10-09).
@@ -221,6 +226,12 @@ def occasion_area(place: Place) -> tuple[OccasionArea, str] | None:
     if place.locality in REGION_HANNOVER_MUNICIPALITIES:
         return "region", place.locality
     return None
+
+
+def is_region_wide(name: str, location: str) -> bool:
+    """Whether a listing spans Region Hannover instead of naming one place."""
+    text = f"{name} {location}".replace("\N{SOFT HYPHEN}", "").casefold()
+    return "region hannover" in text
 
 
 def occasion_lifecycle(
