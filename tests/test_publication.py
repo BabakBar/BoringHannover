@@ -30,6 +30,11 @@ from boringhannover.github_sync import (
 from boringhannover.models import Event
 from boringhannover.occasions import OccasionDefinition, Occurrence
 from boringhannover.output import export_run
+from boringhannover.publication import (
+    _MAX_FILE_BYTES,
+    _MAX_PUBLICATION_BYTES,
+    reconcile_occasions,
+)
 from boringhannover.source_outcomes import SourceOutcome
 from boringhannover.sources.base import BaseSource
 from boringhannover.sources.festivals.hannover_calendar import (
@@ -1599,3 +1604,93 @@ def test_carried_programme_follows_a_renamed_performance(
     assert retained["occasion"]["programmeCount"] == len(expected)
     manifest = json.loads((tmp_path / "output/web_events.json").read_text())
     assert [row["title"] for row in manifest["concerts"]] == ["Unrelated concert"]
+
+
+def _advent(count: int, start: int = 0) -> list[OccasionDefinition]:
+    """Markets as full as a real listing makes them: daily hours and prose."""
+    first = date(2026, 11, 23)
+    days = [first + timedelta(days=offset) for offset in range(30)]
+    return [
+        OccasionDefinition(
+            id=f"test:market-{number}",
+            slug=f"market-{number}",
+            name=f"Weihnachtsmarkt {number}",
+            kind="market",
+            start_date=days[0],
+            end_date=days[-1],
+            location="Hannover",
+            source_url=f"https://example.com/market-{number}",
+            description="Glühwein, Kunsthandwerk und Musik. " * 7,
+            schedule_confidence="continuous",
+            occurrences=tuple(
+                Occurrence(day, start_time="11:00", end_time="21:00") for day in days
+            ),
+        )
+        for number in range(start, start + count)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("fresh", "carried", "accepted", "warned"),
+    [
+        (79, 0, True, False),
+        (79, 1, True, True),
+        (100, 0, True, True),
+        (99, 1, True, True),
+        (101, 0, False, True),
+        (100, 1, False, True),
+    ],
+)
+def test_occasion_limit_counts_fresh_and_carried_and_warns_at_80_percent(
+    fresh: int,
+    carried: int,
+    accepted: bool,
+    warned: bool,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The boundary behind MAX_OCCASIONS, and the notice before it (#153)."""
+    now = datetime(2026, 11, 24, 10, 0, tzinfo=BERLIN_TZ)
+
+    def export(definitions: list[OccasionDefinition], root: Path) -> None:
+        export_run(
+            {
+                "movies_this_week": [],
+                "big_events_radar": [],
+                "city_occasions": definitions,
+                "source_outcomes": [],
+            },
+            root,
+            now=now,
+        )
+
+    export(_advent(carried, start=fresh), tmp_path / "prior")
+    prior = {
+        f"test:{path.stem}": json.loads(path.read_text(encoding="utf-8"))
+        for path in (tmp_path / "prior").glob("occasions/*.json")
+    }
+    definitions = _advent(fresh)
+    root = tmp_path / "output"
+    caplog.clear()
+    caplog.set_level("INFO", logger="boringhannover")
+    export(definitions, root)
+
+    if accepted:
+        assert reconcile_occasions(root, prior, definitions=definitions, now=now) == []
+        manifest = (root / "web_events.json").read_bytes()
+        assert len(json.loads(manifest)["occasions"]) == fresh + carried
+        # The count binds long before the reader's size budgets do.
+        files = [manifest, *(p.read_bytes() for p in root.glob("occasions/*.json"))]
+        assert len(manifest) < _MAX_FILE_BYTES / 2
+        assert sum(map(len, files)) < _MAX_PUBLICATION_BYTES / 4
+    else:
+        with pytest.raises(ValueError, match="exceeds read budget"):
+            reconcile_occasions(root, prior, definitions=definitions, now=now)
+
+    notices = [
+        record
+        for record in caplog.records
+        if record.message.startswith("Occasion inventory")
+    ]
+    assert notices[0].args == ("exported", fresh, 100)
+    assert any(record.levelname == "WARNING" for record in notices) is warned

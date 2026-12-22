@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from boringhannover.availability import listing_status
-from boringhannover.constants import BERLIN_TZ
+from boringhannover.constants import BERLIN_TZ, MAX_OCCASIONS
 from boringhannover.event_time import (
     get_display_time,
     get_time_confidence,
@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from boringhannover.models import Event
     from boringhannover.source_outcomes import SourceOutcome
 
-__all__ = ["archive_weekly_data", "export_web_json"]
+__all__ = ["archive_weekly_data", "export_web_json", "log_occasion_inventory"]
 
 logger = logging.getLogger(__name__)
 
@@ -442,6 +442,24 @@ def export_web_json(
     _write_json_atomic(json_path, data)
 
     logger.info("Exported web frontend JSON to %s (atomic write)", json_path)
+    log_occasion_inventory(len(occasions), "exported")
+
+
+def log_occasion_inventory(count: int, stage: str) -> None:
+    """Report the occasion count against the limit, early enough to act on it.
+
+    Beyond the limit every publication is refused, so the site would go stale
+    in the busiest season. Each run logs its fresh export, and a production
+    run also logs the total once known occasions are carried forward.
+    """
+    level = logging.WARNING if count >= 0.8 * MAX_OCCASIONS else logging.INFO
+    logger.log(
+        level,
+        "Occasion inventory (%s): %d of at most %d",
+        stage,
+        count,
+        MAX_OCCASIONS,
+    )
 
 
 def archive_weekly_data(
