@@ -5,11 +5,14 @@ export interface DataConfig {
   mode: DataMode;
   dataRoot: string;
   maxAgeDays: number;
+  /** Build older data anyway, with a visible label (README, Deployment). */
+  allowStale: boolean;
 }
 interface DataEnv {
   WEB_DATA_MODE?: string;
   WEB_DATA_ROOT?: string;
   WEB_DATA_MAX_AGE_DAYS?: string;
+  WEB_DATA_ALLOW_STALE?: string;
   DEV?: boolean;
 }
 
@@ -37,5 +40,10 @@ export function resolveDataConfig(
   if (!Number.isFinite(maxAgeDays) || maxAgeDays <= 0) {
     fail('WEB_DATA_MAX_AGE_DAYS must be a finite positive number');
   }
-  return { mode: mode as DataMode, dataRoot, maxAgeDays };
+  // Exactly these words, so a mistyped value cannot switch the gate off.
+  const allowStale = env.WEB_DATA_ALLOW_STALE || 'false';
+  if (!['true', 'false'].includes(allowStale)) {
+    fail('WEB_DATA_ALLOW_STALE must be true or false');
+  }
+  return { mode: mode as DataMode, dataRoot, maxAgeDays, allowStale: allowStale === 'true' };
 }

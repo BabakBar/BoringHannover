@@ -157,6 +157,27 @@ failed release is picked up by the next one.
 Coolify still pulls the `latest` tag rather than a digest
 ([#45](https://github.com/BabakBar/BoringHannover/issues/45)).
 
+**Urgent fix while the data is stale.** Deploy refuses data older than ten days, which
+also holds back a code fix. After its CI passed on master, run the Deploy workflow by
+hand with `allow_stale_data`. It lifts only the age limit for that one build, and every
+page then states when the listings were last updated. If only the backend needs the fix,
+clear `deploy_frontend` instead; that build never reads the data. The next release with
+fresh data removes the notice.
+
+### Freshness
+
+Every production run writes a receipt to the ref `refs/scraper/last-run`, when it starts
+and when it ends: status, when the sources were read, when the content last changed, the
+published revision and the image that ran. A run that finds nothing new makes no commit,
+so only the receipt shows that it happened.
+
+The Freshness workflow runs on GitHub, daily and after the Sunday run. It fails, and so
+notifies its owner, when a scheduled run is missing, hung or failed, when the homepage is
+unreachable, or when it does not serve master's data. It fails again every day until the
+cause is gone. Data older than seven days is a warning before Deploy refuses it at ten.
+A change to the scraper's schedule in Coolify also belongs in
+`scripts/check_freshness.py`.
+
 ## Philosophy
 
 > "A side project that ships is worth more than a perfect system that never launches."

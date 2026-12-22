@@ -12,13 +12,15 @@ export interface Provenance {
   concertCount: number;
   occasionCount: number;
   orphanCount: number;
+  /** Past the age budget but explicitly allowed: every page says so. */
+  stale: boolean;
 }
 
 export function createProvenance(
   data: EventData,
   input: Pick<
     Provenance,
-    'mode' | 'dataRoot' | 'revision' | 'orphanCount'
+    'mode' | 'dataRoot' | 'revision' | 'orphanCount' | 'stale'
   >,
 ): Provenance {
   return {

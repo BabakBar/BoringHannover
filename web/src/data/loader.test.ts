@@ -146,6 +146,29 @@ test('freshness requires timestamp and respects exact budget', () => {
     readSnapshot({ ...config, maxAgeDays: 11 }, now + 1).data.meta.week,
   ).toBe(36);
 });
+test('stale data builds only when allowed, and is marked', () => {
+  const { config, write } = setup();
+  const allowed = { ...config, allowStale: true };
+  const dated = (days: number) =>
+    write({
+      ...feed(),
+      meta: { ...feed().meta, updatedAtISO: new Date(now - days * 86400000).toISOString() },
+    });
+  dated(11);
+  expect(() => readSnapshot(config, now)).toThrow('stale');
+  expect(readSnapshot(allowed, now).provenance.stale).toBe(true);
+  dated(10);
+  expect(readSnapshot(allowed, now).provenance.stale).toBe(false);
+  // It lifts the age limit alone; everything else is still refused.
+  write({ ...feed(), meta: { ...feed().meta, updatedAtISO: undefined } });
+  expect(() => readSnapshot(allowed, now)).toThrow('required');
+});
+test('the stale-data switch is off unless it says exactly true', () => {
+  const resolve = (value?: string) =>
+    resolveDataConfig({ WEB_DATA_ALLOW_STALE: value }, '/project/web').allowStale;
+  expect([undefined, '', 'false', 'true'].map(resolve)).toEqual([false, false, false, true]);
+  expect(() => resolve('yes')).toThrow('WEB_DATA_ALLOW_STALE');
+});
 test('programme validation is eager; nonproduction skips broken occasions', () => {
   for (const mode of ['production', 'fixture']) {
     const { config, write } = setup(mode);

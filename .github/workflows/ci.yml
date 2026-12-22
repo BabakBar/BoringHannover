@@ -201,8 +201,12 @@ jobs:
         working-directory: web
         run: bun run test:unit
 
+      # CI judges the code. Deploy enforces the age of the data, and its manual
+      # allow_stale_data path needs this check to pass meanwhile.
       - name: Build Astro site
         working-directory: web
+        env:
+          WEB_DATA_ALLOW_STALE: "true"
         run: bun run build
 
       - name: Check the site against its size budget
@@ -348,6 +352,7 @@ jobs:
           build-args: |
             SITE=${{ env.SITE }}
             RELEASE=ci-test
+            WEB_DATA_ALLOW_STALE=true
           cache-from: type=gha,scope=frontend
           # Never cache the stage that applies OS security updates.
           no-cache-filters: runtime

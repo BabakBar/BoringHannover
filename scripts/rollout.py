@@ -17,7 +17,8 @@ so a push that was cancelled, superseded or failed stays visible to the next one
     rollout.py request <component>        ask Coolify to deploy it
     rollout.py confirm <component>        wait until it runs, or fail
 
-Standard library only: the deploy job installs nothing.
+Standard library only, and no syntax newer than Python 3.12: the deploy job runs it
+with the runner's own interpreter.
 """
 
 from __future__ import annotations
@@ -43,6 +44,8 @@ COMPONENTS: dict[str, tuple[str, ...]] = {
     "backend": ("src", "Dockerfile", "pyproject.toml", "uv.lock", ".dockerignore"),
     "frontend": ("web", "Dockerfile.web", "nginx.conf", "nginx", ".dockerignore"),
 }
+# A constant, because the runner's Python needs the parentheses that ruff removes.
+UNREADABLE_ANSWER = (ValueError, LookupError, TypeError)
 CONFIRM_SECONDS = 600
 POLL_SECONDS = 10
 
@@ -57,8 +60,9 @@ def request_json(
     token: str = "",
     method: str = "GET",
     payload: dict[str, object] | None = None,
+    accept: str = "application/json",
 ) -> Any:
-    headers = {"Accept": "application/json", "User-Agent": "boringhannover-deploy"}
+    headers = {"Accept": accept, "User-Agent": "boringhannover-deploy"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     data = None
@@ -200,32 +204,24 @@ def select(component: str, head: str, rollouts: list[Rollout]) -> tuple[bool, st
     return False, f"unchanged since {confirmed.sha[:7]}"
 
 
-def scraper_release(history: History) -> str:
-    """Return the release that the last scraper run reported, if any."""
+def scraper_receipt() -> dict[str, Any] | None:
+    """Return the scraper's latest run receipt (src/boringhannover/run_receipt.py)."""
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    url, token = (
+        f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}",
+        os.environ["GH_TOKEN"],
+    )
     try:
-        ref = request_json(
-            f"{history.url}/git/ref/scraper/last-run", token=history.token
-        )
-        receipt = git_json(history, ref["object"]["sha"], "receipt.json")
+        ref = request_json(f"{url}/git/ref/scraper/last-run", token=token)
     except HTTPError as error:
         if error.code == 404:
-            return ""
+            return None
         raise
-    return str(receipt.get("release") or "")
-
-
-def git_json(history: History, commit: str, name: str) -> dict[str, Any]:
-    """Read one JSON file at a commit no branch points at."""
-    request = Request(
-        f"{history.url}/contents/{name}?ref={commit}",
-        headers={
-            "Authorization": f"Bearer {history.token}",
-            "Accept": "application/vnd.github.raw+json",
-            "User-Agent": "boringhannover-deploy",
-        },
+    return request_json(
+        f"{url}/contents/receipt.json?ref={ref['object']['sha']}",
+        token=token,
+        accept="application/vnd.github.raw+json",
     )
-    with urlopen(request, timeout=30) as response:
-        return json.loads(response.read())
 
 
 def output(**values: str) -> None:
@@ -259,7 +255,7 @@ def plan() -> None:
             and latest is not None
             and latest.unverified
             and latest.marker
-            and latest.marker == scraper_release(history)
+            and latest.marker == (scraper_receipt() or {}).get("release")
         ):
             history.set_state(
                 latest.id, "success", "A scraper run reported this release"
@@ -303,7 +299,7 @@ def request(component: str) -> None:
         # The webhook address is a secret; an HTTP error carries only its status.
         reason = getattr(error, "code", type(error).__name__)
         raise RolloutError(f"Coolify webhook failed: {reason}") from None
-    except ValueError, LookupError, TypeError:
+    except UNREADABLE_ANSWER:
         deployment = ""
     if not re.fullmatch(r"[A-Za-z0-9-]+", str(deployment)):
         deployment = ""

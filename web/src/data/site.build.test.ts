@@ -165,6 +165,51 @@ test('homepage always links to the occasion index, including small and empty inv
   }
 }, 120000);
 
+test('an urgent release with stale data is explicit and labelled on every page (#135)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'stale-build-'));
+  const data = join(root, 'data');
+  const outDir = join(root, 'dist');
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) if (key.startsWith('WEB_DATA_')) delete env[key];
+  const build = (overrides: Record<string, string> = {}) => spawnSync(process.execPath, [
+    join(projectRoot, 'node_modules/astro/bin/astro.mjs'), 'build', '--root', projectRoot, '--outDir', outDir,
+  ], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+    env: { ...env, WEB_DATA_ROOT: data, WEB_DATA_MODE: 'production', ...overrides },
+  });
+  try {
+    mkdirSync(join(data, 'occasions'), { recursive: true });
+    const updated = new Date(Date.now() - 12 * 86400000);
+    writeFileSync(join(data, 'web_events.json'), JSON.stringify({
+      meta: { week: 45, year: 2026, updatedAt: 'Old scrape', updatedAtISO: updated.toISOString() },
+      movies: [], concerts: [], occasions: [],
+    }));
+    const refused = build();
+    expect(refused.status).not.toBe(0);
+    expect(refused.stdout + refused.stderr).toContain('exceeds 10 days');
+
+    const allowed = build({ WEB_DATA_ALLOW_STALE: 'true' });
+    expect(allowed.status, allowed.stdout + allowed.stderr).toBe(0);
+    const date = new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin',
+    }).format(updated);
+    for (const page of ['index', 'special/index', 'how-it-works/index', 'kontakt/index', '404']) {
+      expect(readFileSync(join(outDir, `${page}.html`), 'utf8'), page)
+        .toContain(`Listings were last updated on ${date}.`);
+    }
+
+    writeFileSync(join(data, 'web_events.json'), JSON.stringify({
+      meta: { week: 45, year: 2026, updatedAt: 'New scrape', updatedAtISO: new Date().toISOString() },
+      movies: [], concerts: [], occasions: [],
+    }));
+    const fresh = build({ WEB_DATA_ALLOW_STALE: 'true' });
+    expect(fresh.status, fresh.stdout + fresh.stderr).toBe(0);
+    expect(readFileSync(join(outDir, 'index.html'), 'utf8')).not.toContain('data-stale-notice');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}, 100000);
+
 test('Astro build selects the anchored root and rejects missing production data', () => {
   const root = mkdtempSync(join(tmpdir(), 'handoff-build-'));
   const env = { ...process.env };

@@ -15,7 +15,7 @@ import logging
 import os
 from contextlib import nullcontext
 from pathlib import Path
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, NamedTuple
 from urllib.parse import quote
 
 import httpx
@@ -43,8 +43,12 @@ if TYPE_CHECKING:
 
 
 __all__ = [
+    "COMMIT_IDENTITY",
     "BranchMovedError",
+    "Publication",
     "carry_forward_occasions",
+    "created_sha",
+    "github_client",
     "publish_web_data",
     "should_sync",
 ]
@@ -70,7 +74,20 @@ class BranchMovedError(Exception):
     """Another commit landed on the branch after this run pinned its head."""
 
 
-def _github_client() -> httpx.Client:
+class Publication(NamedTuple):
+    """What a run left on the branch.
+
+    `published` is also true when nothing changed. `revision` is the commit that
+    holds the data, `quarantined` the occasions held at their published record.
+    """
+
+    published: bool
+    quarantined: list[str]
+    changed: bool = False
+    revision: str | None = None
+
+
+def github_client() -> httpx.Client:
     return httpx.Client(
         base_url=GITHUB_API_BASE,
         headers={
@@ -118,7 +135,7 @@ def carry_forward_occasions(
 ) -> list[str]:
     """Reconcile the candidate with the validated publication, without writing it."""
     repository = repo or os.environ["GITHUB_REPO"]
-    with nullcontext(client) if client is not None else _github_client() as github:
+    with nullcontext(client) if client is not None else github_client() as github:
         _, quarantined = _reconcile(
             github,
             repository,
@@ -139,19 +156,18 @@ def publish_web_data(
     events: Sequence[Event] = (),
     client: httpx.Client | None = None,
     repo: str | None = None,
-) -> tuple[bool, list[str]]:
+) -> Publication:
     """Reconcile against the branch head and publish the result as one commit.
 
     `refresh` rewrites the run's unreconciled export, so a retry after another
     writer moved the branch reconciles the fresh candidate against its commit.
     Unreadable prior state or an incoherent candidate raises before anything
-    is written. Returns whether the snapshot is published (or already was) and
-    the occasions held at their published record.
+    is written.
     """
     repository = repo or os.environ["GITHUB_REPO"]
     output = Path(output_dir)
     quarantined: list[str] = []
-    with nullcontext(client) if client is not None else _github_client() as github:
+    with nullcontext(client) if client is not None else github_client() as github:
         for attempt in range(1, PUBLISH_ATTEMPTS + 1):
             if attempt > 1:
                 refresh()
@@ -164,7 +180,7 @@ def publish_web_data(
                 events=events,
             )
             try:
-                _commit_snapshot(github, repository, output, state)
+                commit = _commit_snapshot(github, repository, output, state)
             except BranchMovedError as moved:
                 logger.warning(
                     "%s (attempt %d of %d)", moved, attempt, PUBLISH_ATTEMPTS
@@ -176,13 +192,15 @@ def publish_web_data(
                     exc.response.status_code,
                     exc.response.text[:200] or "no details",
                 )
-                return False, quarantined
+                return Publication(False, quarantined)
             except httpx.RequestError as exc:
                 logger.error("GitHub publication failed: %s", type(exc).__name__)
-                return False, quarantined
-            return True, quarantined
+                return Publication(False, quarantined)
+            return Publication(
+                True, quarantined, commit is not None, commit or state.revision
+            )
     logger.error("The branch kept moving; this run published nothing")
-    return False, quarantined
+    return Publication(False, quarantined)
 
 
 def _commit_snapshot(
@@ -233,8 +251,10 @@ def _commit_snapshot(
         {"path": path, "mode": "100644", "type": "blob", "sha": None}
         for path in removed
     ]
-    tree = _created(github, f"{prefix}/git/trees", base_tree=state.tree, tree=entries)
-    commit = _created(
+    tree = created_sha(
+        github, f"{prefix}/git/trees", base_tree=state.tree, tree=entries
+    )
+    commit = created_sha(
         github,
         f"{prefix}/git/commits",
         message=COMMIT_MESSAGE,
@@ -276,7 +296,7 @@ def _unchanged(
 
 
 def _create_blob(github: httpx.Client, prefix: str, raw: bytes) -> str:
-    sha = _created(
+    sha = created_sha(
         github,
         f"{prefix}/git/blobs",
         content=base64.b64encode(raw).decode("ascii"),
@@ -287,7 +307,7 @@ def _create_blob(github: httpx.Client, prefix: str, raw: bytes) -> str:
     return sha
 
 
-def _created(github: httpx.Client, path: str, **payload: object) -> str:
+def created_sha(github: httpx.Client, path: str, **payload: object) -> str:
     response = github.post(path, json=payload)
     response.raise_for_status()
     return as_sha(as_object(response.json()).get("sha"))

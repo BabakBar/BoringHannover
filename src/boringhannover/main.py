@@ -25,6 +25,7 @@ from boringhannover.backup import backup_run
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.github_sync import publish_web_data, should_sync
 from boringhannover.output import export_run, record_source_outcomes
+from boringhannover.run_receipt import RunReceipt
 from boringhannover.source_outcomes import publication_refusal
 
 
@@ -84,13 +85,17 @@ def run(*, local: bool = False) -> bool:
                     raise
                 logger.error("Another run is using output; refusing overlapping scrape")
                 return False
-            return _run(local=local)
+            receipt = RunReceipt(local=local)
+            receipt.start()
+            succeeded = _run(receipt, local=local)
+            receipt.finish(succeeded=succeeded)
+            return succeeded
     except OSError:
         logger.exception("Cannot acquire scraper run lock")
         return False
 
 
-def _run(*, local: bool) -> bool:
+def _run(receipt: RunReceipt, *, local: bool) -> bool:
     try:
         logger.info("Starting BoringHannover scraper")
         if local:
@@ -126,7 +131,9 @@ def _run(*, local: bool) -> bool:
                 logger.error(
                     "Not publishing: %s. The site keeps its current data", refusal
                 )
-                return False
+                return receipt.failed_because("sources were not read completely")
+        else:
+            receipt.observed()
 
         # Step 4: Validate and reconcile against the branch head, then commit.
         # A production run that scrapes but does not publish is a failed run:
@@ -143,33 +150,37 @@ def _run(*, local: bool) -> bool:
                 return False
 
             logger.info("Publishing data to GitHub...")
-            published, quarantined = publish_web_data(
+            publication = publish_web_data(
                 "output",
                 refresh=lambda: export_run(events_data, now=now),
                 definitions=events_data.get("city_occasions", []),
                 now=now,
                 events=events_data["big_events_radar"],
             )
+            if publication.published:
+                receipt.published(publication.revision, changed=publication.changed)
             backed_up = backup_run("output")
 
-            if not published:
+            if not publication.published:
                 logger.error(
                     "GitHub publication failed - frontend will show stale data"
                 )
-                return False
+                return receipt.failed_because("the data was not published")
             logger.info("GitHub publication completed - frontend rebuild triggered")
 
             if not backed_up:
                 logger.error("Backup failed - this run's output is not preserved")
-                return False
+                return receipt.failed_because("published, but the backup failed")
 
-            if quarantined:
+            if publication.quarantined:
                 logger.error(
                     "Published with %d occasion(s) held at their previous record: %s",
-                    len(quarantined),
-                    ", ".join(quarantined),
+                    len(publication.quarantined),
+                    ", ".join(publication.quarantined),
                 )
-                return False
+                return receipt.failed_because(
+                    "published, but occasions were held at their previous record"
+                )
 
         logger.info("Workflow completed successfully")
 

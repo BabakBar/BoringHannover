@@ -6,6 +6,7 @@ server that plays GitHub's deployments API, Coolify and the public site.
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
@@ -334,6 +335,13 @@ def test_an_unrelated_history_means_a_full_build(released: World) -> None:
     released.push("src/app.py", "one")
 
     assert released.plan() == {"backend", "frontend"}
+
+
+@pytest.mark.parametrize("name", ["check_freshness", "public_data", "rollout"])
+def test_the_runner_can_parse_what_it_runs(name: str) -> None:
+    """Workflows start these with ubuntu-latest's Python 3.12, not the project's."""
+    source = Path(rollout.__file__).with_name(f"{name}.py").read_text(encoding="utf-8")
+    ast.parse(source, feature_version=(3, 12))
 
 
 def test_a_manual_release_deploys_exactly_what_was_chosen(

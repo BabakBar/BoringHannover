@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { getDataProvenance } from '../data/loader';
 import { publicProvenance } from '../data/provenance';
 import { themeInitScript } from '../utils/theme';
+import StaleNotice from '../components/StaleNotice.astro';
 
 const provenance = publicProvenance(getDataProvenance());
 
@@ -251,6 +252,7 @@ const structuredData = siteUrl ? toJsonLd({
     </a>
     <div class:list={[wide ? 'max-w-6xl' : 'max-w-mobile', 'mx-auto px-4 py-6']}>
       <main id="main-content">
+        <StaleNotice />
         <slot />
       </main>
     </div>

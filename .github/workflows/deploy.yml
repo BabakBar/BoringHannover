@@ -26,6 +26,11 @@ on:
         required: false
         default: true
         type: boolean
+      allow_stale_data:
+        description: "Urgent fix while the data is over 10 days old: build it anyway, with a notice on every page"
+        required: false
+        default: false
+        type: boolean
 
 env:
   REGISTRY: ghcr.io
@@ -188,6 +193,7 @@ jobs:
           build-args: |
             SITE=${{ env.SITE }}
             RELEASE=${{ env.RELEASE }}
+            WEB_DATA_ALLOW_STALE=${{ inputs.allow_stale_data || 'false' }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
           # Never cache the stage that applies OS security updates.
