@@ -669,6 +669,68 @@ class TestApollokino:
     def test_language_from_country(self, country: str, expected: str) -> None:
         assert ApollokinoSource._derive_language_from_country(country) == expected
 
+    @pytest.mark.parametrize(
+        ("note", "derived", "expected"),
+        [
+            # Notes from the live programme, 22 Dec 2026 (#156).
+            (
+                "OmU-Nachtstudio \N{EN DASH} dtOmeU",
+                "Untertitel: Deutsch",
+                "Sprache: Deutsch, Untertitel: Englisch",
+            ),
+            (
+                "OmU-Nachtstudio \N{EN DASH} engl. OmU",
+                "Untertitel: Deutsch",
+                "Sprache: Englisch, Untertitel: Deutsch",
+            ),
+            (
+                "OmU-Nachtstudio-jap. OmU",
+                "Sprache: Englisch, Untertitel: Deutsch",
+                "Sprache: Japanisch, Untertitel: Deutsch",
+            ),
+            (
+                "OmU-Nachtstudio - kor. OmU",
+                "",
+                "Sprache: Koreanisch, Untertitel: Deutsch",
+            ),
+            # The title names it instead, or names two languages.
+            (
+                "OmU-Nachtstudio Oldboy-kor. OmU",
+                "",
+                "Sprache: Koreanisch, Untertitel: Deutsch",
+            ),
+            (
+                "OmU-Nachtstudio HARD BOILED -chin./engl. OmU",
+                "",
+                "Untertitel: Deutsch",
+            ),
+            # A note without a version leaves the country's language alone.
+            *[
+                (
+                    note,
+                    "Sprache: Englisch, Untertitel: Deutsch",
+                    "Sprache: Englisch, Untertitel: Deutsch",
+                )
+                for note in (
+                    "OmU-Nachtstudio",
+                    "OmU-nachtstudio",
+                    "OmU-Nachtstudio-",
+                    "OmU-Nachtstudio \N{EN DASH}",
+                )
+            ],
+            # No spoken language named, or one we do not know: only subtitles.
+            (
+                "OmU-Nachtstudio - OmeU",
+                "Sprache: Dänisch, Untertitel: Deutsch",
+                "Sprache: Dänisch, Untertitel: Englisch",
+            ),
+            ("OmU-Nachtstudio - klingon. OmeU", "", "Untertitel: Englisch"),
+            ("OmU-Nachtstudio", "", "Untertitel: Deutsch"),
+        ],
+    )
+    def test_language_from_note(self, note: str, derived: str, expected: str) -> None:
+        assert ApollokinoSource._language_from_note(note, derived) == expected
+
 
 def _broncos_card(
     *, href: str | None, start: str | None, title: str | None, tagline: str = ""
