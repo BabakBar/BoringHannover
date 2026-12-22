@@ -205,6 +205,10 @@ jobs:
         working-directory: web
         run: bun run build
 
+      - name: Check the site against its size budget
+        working-directory: web
+        run: bun run check:size
+
       - name: Verify nginx routing contract
         run: ./scripts/smoke-routing.sh --no-build
 

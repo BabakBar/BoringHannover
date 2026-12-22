@@ -33,7 +33,8 @@ function activeSlugs() {
 function guard(r) {
     noStore(r);
     if (r.uri === '/special/') return;
-    const query = r.variables.is_args + r.variables.args;
+    // Without a query string, njs reads $args as undefined.
+    const query = r.variables.args ? '?' + r.variables.args : '';
     if (r.uri === '/special/index.html') {
         r.return(301, '/special/' + query);
         return;
@@ -41,11 +42,18 @@ function guard(r) {
     const calendar = /^\/special\/([a-z0-9-]+)\/calendar\/(\d{4}-\d{2}-\d{2})\.ics$/.exec(r.uri);
     const detail = /^\/special\/([a-z0-9-]+)(?:\/|\/index\.html|\.html)?$/i.exec(r.uri);
     const match = calendar || detail;
-    const deadline = match && deadlines[match[1]];
+    // An occasion published under an earlier slug redirects for as long as its page lives.
+    const movedTo = match && deadlines[match[1]] && deadlines[match[1]].movedTo;
+    const slug = movedTo || (match && match[1]);
+    const deadline = match && deadlines[slug];
     const now = Date.now();
     if (!validDeadline(deadline) || now >= deadline.expiresAt || (detail && r.uri !== r.uri.toLowerCase())) {
         if (detail) r.internalRedirect('@missing_occasion');
         else notFound(r);
+        return;
+    }
+    if (movedTo) {
+        r.return(301, '/special/' + slug + '/' + (calendar ? 'calendar/' + calendar[2] + '.ics' : '') + query);
         return;
     }
     if (calendar) {

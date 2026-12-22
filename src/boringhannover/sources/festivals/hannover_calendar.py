@@ -8,7 +8,7 @@ import unicodedata
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, ClassVar
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
@@ -114,6 +114,20 @@ class _DetailSchedule:
     hours_text: str
 
 
+_GERMAN_LETTERS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue"})
+
+
+def _last_segment(url: str) -> str:
+    return urlparse(url).path.rstrip("/").rsplit("/", maxsplit=1)[-1]
+
+
+def _ascii_slug(name: str) -> str:
+    ascii_name = (
+        unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    )
+    return re.sub(r"[^a-z0-9]+", "-", ascii_name.casefold()).strip("-")
+
+
 @register_source("hannover_festival_calendar")
 class HannoverFestivalCalendarSource(BaseSource):
     """Discover summary-only occasions from Hannover's official calendar."""
@@ -126,12 +140,6 @@ class HannoverFestivalCalendarSource(BaseSource):
     BASE_URL: ClassVar[str] = "https://www.hannover.de"
     CALENDAR_URL: ClassVar[str] = f"{BASE_URL}/Veranstaltungskalender/Feste-Festivals"
     MAX_LOAD_MORE_PAGES: ClassVar[int] = 10
-    # Identify ourselves to the city's calendar with a contact; other sources
-    # keep the shared browser User-Agent.
-    USER_AGENT: ClassVar[str] = (
-        "BoringHannover (+https://boringhannover.de/impressum/; "
-        "https://github.com/BabakBar/BoringHannover)"
-    )
 
     def fetch(self, *, now: datetime) -> list[Event]:
         """Return no timeline events; this source discovers parent occasions."""
@@ -150,7 +158,7 @@ class HannoverFestivalCalendarSource(BaseSource):
                 discovery horizon. It carries every occasion that was read, so
                 a gap is never mistaken for an occasion that has ended.
         """
-        with create_http_client(user_agent=self.USER_AGENT) as client:
+        with create_http_client() as client:
             html, gaps = self._fetch_calendar_html(client, self.CALENDAR_URL)
             listed, unread = self._parse_calendar(html)
             occasions = [
@@ -386,7 +394,8 @@ class HannoverFestivalCalendarSource(BaseSource):
                 continue
 
             slug = self._slug_from_url(source_url)
-            if not slug:
+            identity = self._identity_from_url(source_url)
+            if not slug or not identity:
                 unread.append(f"card {title!r}: no slug in {raw_href!r}")
                 continue
 
@@ -395,10 +404,11 @@ class HannoverFestivalCalendarSource(BaseSource):
                 marker, description, start_date
             )
             occasions.setdefault(
-                f"hannover-festivals:{slug}",
+                identity,
                 OccasionDefinition(
-                    id=f"hannover-festivals:{slug}",
+                    id=f"hannover-festivals:{identity}",
                     slug=slug,
+                    former_slug=identity if identity != slug else "",
                     name=title,
                     kind="festival",
                     start_date=start_date,
@@ -887,10 +897,14 @@ class HannoverFestivalCalendarSource(BaseSource):
 
     @staticmethod
     def _slug_from_url(url: str) -> str:
-        path_name = urlparse(url).path.rstrip("/").rsplit("/", maxsplit=1)[-1]
-        ascii_name = (
-            unicodedata.normalize("NFKD", path_name)
-            .encode("ascii", "ignore")
-            .decode("ascii")
-        )
-        return re.sub(r"[^a-z0-9]+", "-", ascii_name.casefold()).strip("-")
+        """The public slug: German letters spelled out, "Weißekreuz" → "weissekreuz"."""
+        name = unicodedata.normalize("NFC", unquote(_last_segment(url))).casefold()
+        return _ascii_slug(name.translate(_GERMAN_LETTERS))
+
+    @staticmethod
+    def _identity_from_url(url: str) -> str:
+        """The slug as first published, which dropped ß and the umlaut dots.
+
+        Occasion ids are built from it, so it must never change.
+        """
+        return _ascii_slug(_last_segment(url))

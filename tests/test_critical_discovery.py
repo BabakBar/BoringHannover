@@ -67,7 +67,6 @@ class SwitchedOff(Calendar):
 
 @pytest.fixture(autouse=True)
 def _isolated(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(aggregator, "SCRAPE_DELAY_SECONDS", 0)
     # Discovery mutates the process-wide registry; give each test a copy.
     monkeypatch.setattr(base, "_REGISTRY", dict(base._REGISTRY))
     monkeypatch.setattr(sources, "IMPORT_FAILURES", {})

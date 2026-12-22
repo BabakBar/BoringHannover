@@ -1,7 +1,7 @@
 # BoringHannover
 
 <p align="center">
-  <img src="./web/public/BoringHannover.png" alt="Boring Hannover weekly events illustration" width="800" />
+  <img src="./.github/assets/BoringHannover.png" alt="Boring Hannover weekly events illustration" width="800" />
 </p>
 
 **Proving Hannover isn't THAT boring!**

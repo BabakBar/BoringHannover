@@ -123,7 +123,6 @@ def serve_github_publication(
     *,
     revision: str = "a" * 40,
     tree_sha: str = "b" * 40,
-    parents: tuple[str, ...] = (),
 ) -> None:
     site.pages["/repos/test/events"] = (200, json.dumps({"default_branch": "master"}))
     commit = (
@@ -132,7 +131,6 @@ def serve_github_publication(
             {
                 "sha": revision,
                 "commit": {"tree": {"sha": tree_sha}},
-                "parents": [{"sha": parent} for parent in parents],
             }
         ),
     )
@@ -188,8 +186,14 @@ class LocalGitHub:
     )
     lose: dict[tuple[str, str], int] = field(default_factory=dict)
 
-    def git(self, *args: str, stdin: bytes = b"", index: Path | None = None) -> str:
-        env = {**os.environ, **GIT_IDENTITY, "GIT_DIR": str(self.git_dir)}
+    def git(
+        self,
+        *args: str,
+        stdin: bytes = b"",
+        index: Path | None = None,
+        identity: dict[str, str] = GIT_IDENTITY,
+    ) -> str:
+        env = {**os.environ, **identity, "GIT_DIR": str(self.git_dir)}
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
         return subprocess.run(
@@ -362,8 +366,19 @@ def local_github(
             return 201, {"sha": github.git("write-tree", index=index).strip()}
         if method == "POST" and rest == "/git/commits":
             parents = [arg for parent in payload["parents"] for arg in ("-p", parent)]
+            identity = {
+                f"GIT_{role.upper()}_{key.upper()}": payload[role][key]
+                for role in ("author", "committer")
+                if role in payload
+                for key in ("name", "email")
+            }
             sha = github.git(
-                "commit-tree", payload["tree"], *parents, "-m", payload["message"]
+                "commit-tree",
+                payload["tree"],
+                *parents,
+                "-m",
+                payload["message"],
+                identity=GIT_IDENTITY | identity,
             ).strip()
             return 201, {"sha": sha}
         if method == "PATCH" and rest == "/git/refs/heads/master":
@@ -445,7 +460,7 @@ def serve_christmas_calendar(
         # httpx sends Unicode paths percent-encoded, just as a real browser does.
         local_site.pages[httpx.URL(path).raw_path.decode()] = (
             200,
-            fixtures.joinpath(f"{source._slug_from_url(path)}.html").read_text(),
+            fixtures.joinpath(f"{source._identity_from_url(path)}.html").read_text(),
         )
 
     class LocalChristmas(source):

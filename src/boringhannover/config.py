@@ -14,6 +14,8 @@ __all__ = [
     "ENGLISH_MONTH_MAP",
     "GERMAN_MONTH_MAP",
     "MAX_REMOTE_PAGES",
+    "MAX_REQUEST_RETRIES",
+    "MAX_RETRY_DELAY_SECONDS",
     "REQUEST_TIMEOUT_SECONDS",
     "SCRAPE_DELAY_SECONDS",
     "USER_AGENT",
@@ -32,12 +34,17 @@ MAX_REMOTE_PAGES: Final[int] = 50
 
 # Rate limiting configuration
 SCRAPE_DELAY_SECONDS: Final[float] = 1.0
-"""Delay between scraping different sources to avoid IP blocks."""
+"""Least time between two requests to the same host."""
+
+MAX_REQUEST_RETRIES: Final[int] = 2
+"""How often a request is repeated after a transient failure."""
+
+MAX_RETRY_DELAY_SECONDS: Final[float] = 30.0
+"""Longest wait before a retry, whatever Retry-After asks for."""
 
 USER_AGENT: Final[str] = (
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/123.0.0.0 Safari/537.36"
+    "BoringHannover (+https://boringhannover.de/impressum/; "
+    "https://github.com/BabakBar/BoringHannover)"
 )
 """User-Agent header for HTTP requests."""
 

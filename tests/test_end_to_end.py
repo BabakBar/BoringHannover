@@ -453,7 +453,7 @@ def test_christmas_facts_survive_carry_forward_and_reach_the_detail_sheet(
     for slug, street, postal in [
         ("weihnachtsmarkt-hannover", "Am Markte", "30159"),
         ("weihnachtsmarkt-lister-meile", "Lister Meile", "30161"),
-        ("adventsmarkt-in-dohren", "Fiedelerplatz", "30519"),
+        ("adventsmarkt-in-doehren", "Fiedelerplatz", "30519"),
         ("weihnachtsdorf-am-hauptbahnhof", "Ernst-August-Platz", "30159"),
     ]:
         page = BeautifulSoup(

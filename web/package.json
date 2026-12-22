@@ -9,6 +9,7 @@
     "test:build": "bun test .build.test.ts",
     "typecheck": "bun ./node_modules/astro/bin/astro.mjs sync && bun check",
     "build": "bun scripts/generate-icons.mjs && bun ./node_modules/astro/bin/astro.mjs build",
+    "check:size": "bun scripts/check-dist-size.ts",
     "preview": "bun ./node_modules/astro/bin/astro.mjs preview",
     "astro": "bun ./node_modules/astro/bin/astro.mjs"
   },

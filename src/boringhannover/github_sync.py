@@ -10,7 +10,6 @@ ever sees a manifest without its programmes.
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 import logging
 import os
@@ -21,16 +20,17 @@ from urllib.parse import quote
 
 import httpx
 
-from boringhannover.publication import (
+from boringhannover.publication import reconcile_occasions
+from boringhannover.snapshot import (
     PublishedState,
-    _decode,
-    _get_json,
-    _object,
-    _programmes,
-    _sha,
-    _text,
+    as_object,
+    as_sha,
+    decode_json,
+    get_json,
+    git_blob_sha,
     read_publication,
-    reconcile_occasions,
+    text_field,
+    validate_programmes,
 )
 
 
@@ -54,6 +54,12 @@ logger = logging.getLogger(__name__)
 GITHUB_API_BASE: Final[str] = "https://api.github.com"
 WEB_EVENTS_REPO_PATH: Final[str] = "web/output/web_events.json"
 WEB_OCCASIONS_REPO_DIR: Final[str] = "web/output/occasions"
+# Names the scraper, not the owner of the token. The address belongs to no GitHub
+# account, so the commits are not attributed to a person either.
+COMMIT_IDENTITY: Final[dict[str, str]] = {
+    "name": "BoringHannover scraper",
+    "email": "scraper@boringhannover.de",
+}
 COMMIT_MESSAGE: Final[str] = "chore: update weekly event data [automated]"
 # Each attempt re-reads and re-reconciles; a branch that keeps moving means
 # another writer is active, which is an incident rather than something to outwait.
@@ -190,10 +196,10 @@ def _commit_snapshot(
     def read_local(path: str) -> dict[str, object]:
         raw = (output / path).read_bytes()
         snapshot[f"web/output/{path}"] = raw
-        return _decode(raw)
+        return decode_json(raw)
 
     # The writer applies the reader's coherence rule to exactly what it commits.
-    _programmes(_decode(manifest_raw), read_local)
+    validate_programmes(decode_json(manifest_raw), read_local)
     snapshot[WEB_EVENTS_REPO_PATH] = manifest_raw
 
     changed = {
@@ -234,6 +240,8 @@ def _commit_snapshot(
         message=COMMIT_MESSAGE,
         tree=tree,
         parents=[state.revision],
+        author=COMMIT_IDENTITY,
+        committer=COMMIT_IDENTITY,
     )
     _advance(github, prefix, state, commit)
     logger.info(
@@ -253,15 +261,15 @@ def _unchanged(
     sha = state.files.get(path)
     if sha is None:
         return False
-    if sha == _git_blob_sha(raw):
+    if sha == git_blob_sha(raw):
         return True
     published = state.blobs.get(sha)
     if published is None:
-        blob = _get_json(github, f"{prefix}/git/blobs/{sha}")
+        blob = get_json(github, f"{prefix}/git/blobs/{sha}")
         if blob.get("encoding") != "base64":
             raise ValueError("Invalid published blob response")
-        published = base64.b64decode("".join(_text(blob, "content").split()))
-        if _git_blob_sha(published) != sha:
+        published = base64.b64decode("".join(text_field(blob, "content").split()))
+        if git_blob_sha(published) != sha:
             raise ValueError("Published blob does not match its Git SHA")
     current = _normalize_events_json(raw)
     return current is not None and current == _normalize_events_json(published)
@@ -274,7 +282,7 @@ def _create_blob(github: httpx.Client, prefix: str, raw: bytes) -> str:
         content=base64.b64encode(raw).decode("ascii"),
         encoding="base64",
     )
-    if sha != _git_blob_sha(raw):
+    if sha != git_blob_sha(raw):
         raise ValueError("GitHub stored a blob that differs from the snapshot")
     return sha
 
@@ -282,15 +290,15 @@ def _create_blob(github: httpx.Client, prefix: str, raw: bytes) -> str:
 def _created(github: httpx.Client, path: str, **payload: object) -> str:
     response = github.post(path, json=payload)
     response.raise_for_status()
-    return _sha(_object(response.json()).get("sha"))
+    return as_sha(as_object(response.json()).get("sha"))
 
 
 def _check_head(
     github: httpx.Client, prefix: str, state: PublishedState, commit: str | None = None
 ) -> bool:
     branch = quote(state.branch)
-    ref = _get_json(github, f"{prefix}/git/ref/heads/{branch}")
-    current = _sha(_object(ref.get("object")).get("sha"))
+    ref = get_json(github, f"{prefix}/git/ref/heads/{branch}")
+    current = as_sha(as_object(ref.get("object")).get("sha"))
     if current == commit:
         return True
     if current != state.revision:
@@ -332,7 +340,3 @@ def _normalize_events_json(raw: bytes) -> str | None:
             meta.pop("updatedAtISO", None)
 
     return json.dumps(data, sort_keys=True, separators=(",", ":"))
-
-
-def _git_blob_sha(raw: bytes) -> str:
-    return hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()

@@ -4,18 +4,15 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
 
-import httpx
 import pytest
 from bs4 import BeautifulSoup
 
 from boringhannover.aggregator import fetch_all_events
-from boringhannover.config import REQUEST_TIMEOUT_SECONDS, USER_AGENT
-from boringhannover.constants import BERLIN_TZ
 from boringhannover.occasions import OccasionDefinition
 from boringhannover.source_outcomes import SourceOutcome
 from boringhannover.sources.base import create_http_client
@@ -103,7 +100,7 @@ def test_captured_listing_discovers_city_occasions_and_excludes_region() -> None
     assert unread == []
     assert [occasion.slug for occasion in occasions] == [
         "maschseefest-hannover-2026",
-        "fahrmannsfest-2026",
+        "faehrmannsfest-2026",
     ]
     maschseefest, faehrmannsfest = occasions
 
@@ -176,10 +173,10 @@ def test_follows_three_pages_and_dedupes_cards(local_site: LocalSite) -> None:
     assert _card_titles(html).count("Schützenfest Hannover 2027") == 2
     assert [occasion.slug for occasion in SOURCE()._parse_calendar(html)[0]] == [
         "oktoberfest-2026",
-        "hannover-wies-27n",
+        "hannover-wies-n",
         "kiezkultur-festival",
         "nacht-der-museen-2027",
-        "schutzenfest-hannover-2027",
+        "schuetzenfest-hannover-2027",
         "klassik-open-air-operngala-im-maschpark",
     ]
 
@@ -370,32 +367,6 @@ def test_detail_keeps_a_rescheduling_proven_by_the_listing_teaser() -> None:
     assert occasion.description == ""
 
 
-def test_calendar_identifies_itself_while_other_sources_keep_the_shared_agent(
-    local_site: LocalSite,
-) -> None:
-    local_site.pages[LISTING_PATH] = (200, _region_only_listing())
-
-    class LocalCalendar(SOURCE):
-        CALENDAR_URL = f"{local_site.url}{LISTING_PATH}"
-
-    assert (
-        LocalCalendar().discover_occasions(
-            now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ)
-        )
-        == []
-    )
-    with create_http_client() as client:
-        client.get(f"{local_site.url}{LISTING_PATH}").raise_for_status()
-
-    agent = SOURCE.USER_AGENT
-    assert local_site.user_agents == [agent, USER_AGENT]
-    assert agent.startswith("BoringHannover (+https://boringhannover.de/impressum/;")
-    # Only the header changes: timeout and redirects stay shared.
-    with create_http_client(user_agent=agent) as client:
-        assert client.follow_redirects is True
-        assert client.timeout == httpx.Timeout(REQUEST_TIMEOUT_SECONDS)
-
-
 DETAIL_PAGES = {
     "/Veranstaltungskalender/Feste-Festivals/Oktoberfest-2026": (
         "hannover_festival_detail_oktoberfest.html"
@@ -408,7 +379,7 @@ DETAIL_PAGES = {
     ),
 }
 LAST_PAGE = json.dumps({"success": True, "items": [], "isLast": True})
-LISTING_SLUGS = ["oktoberfest-2026", "hannover-wies-27n", "kiezkultur-festival"]
+LISTING_SLUGS = ["oktoberfest-2026", "hannover-wies-n", "kiezkultur-festival"]
 
 
 def _serve_listing(
@@ -538,7 +509,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         pytest.param(
             _unreadable_card,
             "partial",
-            ["oktoberfest-2026", "hannover-wies-27n"],
+            ["oktoberfest-2026", "hannover-wies-n"],
             "incomplete",
             "1 listing entries unreadable",
             id="unreadable-card",
@@ -546,7 +517,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         pytest.param(
             _undetailed_unlocated_card,
             "partial",
-            ["oktoberfest-2026", "hannover-wies-27n"],
+            ["oktoberfest-2026", "hannover-wies-n"],
             "incomplete",
             "1 occasions without a location",
             id="unlocated-without-details",
@@ -555,7 +526,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         pytest.param(
             _maintenance_detail_for_unlocated_card,
             "partial",
-            ["oktoberfest-2026", "hannover-wies-27n"],
+            ["oktoberfest-2026", "hannover-wies-n"],
             "incomplete",
             "1 occasions without a location",
             id="unlocated-with-unreadable-details",
@@ -592,7 +563,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
                 ),
             ),
             "partial",
-            [*LISTING_SLUGS, "schutzenfest-hannover-2027"],
+            [*LISTING_SLUGS, "schuetzenfest-hannover-2027"],
             "incomplete",
             "pagination stopped after 2 pages: ValueError: Malformed load-more next URL",
             id="malformed-continuation-keeps-its-page",
@@ -629,3 +600,36 @@ def test_discovery_outcome_tells_empty_from_failed_and_partial(
         occasion.source_url.startswith("https://www.hannover.de/")
         for occasion in result.get("city_occasions", [])
     )
+
+
+@pytest.mark.parametrize(
+    ("segment", "slug", "identity"),
+    [
+        ("Winterwald-am-Weißekreuzplatz", "weissekreuzplatz", "weiekreuzplatz"),
+        ("Großes-Kürbisfest", "grosses-kuerbisfest", "groes-kurbisfest"),
+        # The same name percent-encoded, and with a combining diaeresis.
+        ("K%C3%BCrbisfest", "kuerbisfest", "k-c3-bcrbisfest"),
+        ("Ku\u0308rbisfest", "kuerbisfest", "kurbisfest"),
+        ("ÖKO-Markt", "oeko-markt", "oko-markt"),
+        ("Haupt\xadbahnhof", "hauptbahnhof", "hauptbahnhof"),
+    ],
+)
+def test_slug_spells_german_letters_out_and_identity_never_changes(
+    segment: str, slug: str, identity: str
+) -> None:
+    url = f"https://www.hannover.de/Veranstaltungskalender/{segment}/"
+
+    assert SOURCE._slug_from_url(url).endswith(slug)
+    assert SOURCE._identity_from_url(url).endswith(identity)
+
+
+def test_renamed_slug_keeps_the_id_and_names_the_former_url() -> None:
+    occasions, _ = SOURCE()._parse_calendar(_fixture("hannover_festivals.html"))
+    unchanged, renamed = occasions
+
+    assert renamed.id == "hannover-festivals:fahrmannsfest-2026"
+    assert (renamed.slug, renamed.former_slug) == (
+        "faehrmannsfest-2026",
+        "fahrmannsfest-2026",
+    )
+    assert unchanged.former_slug == ""

@@ -122,6 +122,8 @@ class OccasionDefinition:
     German, third-party prose): evidence for parsing, never published.
     ``hours_text`` retains normalized schedule evidence after parsing as well;
     only unknown schedules expose that wording in the web snapshot.
+    ``former_slug`` is the slug an earlier release published this occasion
+    under; the site redirects it, and reconciliation accepts the rename.
     """
 
     id: str
@@ -142,6 +144,7 @@ class OccasionDefinition:
     previous_start_date: date | None = None
     place: Place | None = None
     admission: tuple[Admission, ...] = ()
+    former_slug: str = ""
 
     def __post_init__(self) -> None:
         """Reject definitions that cannot produce stable public routes."""
@@ -409,10 +412,12 @@ def _date_ranges_overlap(
 def collect_occasion_definitions(
     definitions: Sequence[OccasionDefinition],
 ) -> dict[str, OccasionDefinition]:
-    """Merge one run's definitions by id, dropping cross-source duplicates.
+    """Merge one run's definitions by id, dropping duplicates and slug clashes.
 
     The first definition of an occasion wins; fetch_all_events puts its
-    sources' own definitions ahead of the discovered ones.
+    sources' own definitions ahead of the discovered ones. The slug names the
+    public page and its file, so a second occasion with the same slug is left
+    out rather than overwriting the first or failing the run.
     """
     merged: dict[str, OccasionDefinition] = {}
     for definition in definitions:
@@ -434,6 +439,16 @@ def collect_occasion_definitions(
                 "Occasion %r is already covered by %r",
                 definition.name,
                 duplicate.name,
+            )
+            continue
+
+        clash = next((x for x in merged.values() if x.slug == definition.slug), None)
+        if clash is not None:
+            logger.error(
+                "Left out occasion %s: its slug %r already belongs to %s",
+                definition.id,
+                definition.slug,
+                clash.id,
             )
             continue
         merged[definition.id] = definition

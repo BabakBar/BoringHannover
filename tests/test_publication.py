@@ -30,11 +30,8 @@ from boringhannover.github_sync import (
 from boringhannover.models import Event
 from boringhannover.occasions import OccasionDefinition, Occurrence
 from boringhannover.output import export_run
-from boringhannover.publication import (
-    _MAX_FILE_BYTES,
-    _MAX_PUBLICATION_BYTES,
-    reconcile_occasions,
-)
+from boringhannover.publication import reconcile_occasions
+from boringhannover.snapshot import MAX_FILE_BYTES, MAX_PUBLICATION_BYTES
 from boringhannover.source_outcomes import SourceOutcome
 from boringhannover.sources.base import BaseSource
 from boringhannover.sources.festivals.hannover_calendar import (
@@ -648,6 +645,11 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     (commit, parents, subject), *_ = history
     assert subject == github_sync.COMMIT_MESSAGE
     assert parents == [history[1][0]]
+    scraper = "BoringHannover scraper <scraper@boringhannover.de>"
+    assert (
+        local_github.git("log", "-1", "--format=%an <%ae>|%cn <%ce>", commit).strip()
+        == f"{scraper}|{scraper}"
+    )
     output = tmp_path / "output"
     published = {
         path: raw
@@ -738,25 +740,21 @@ def test_carried_programmes_use_the_export_year_at_an_iso_year_boundary(
     assert programme["programme"][0]["dateISO"] == "2027-01-02"
 
 
-def test_run_commits_over_a_legacy_upload_that_outlived_its_manifest(
+def test_run_refuses_a_torn_head_even_when_its_parent_is_coherent(
     known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
     monkeypatch: pytest.MonkeyPatch,
     local_github: LocalGitHub,
     tmp_path: Path,
 ) -> None:
-    """The per-file writer could stop between a programme and its manifest.
-    The first one-commit run reconciles the last coherent snapshot and
-    replaces the torn head with a coherent one on top of it."""
+    """A run commits all its files at once, so a programme that disagrees with
+    its manifest was changed by someone else. Nothing is overwritten."""
     prior, event, files = known_publication
-    coherent = local_github.commit(files, "legacy coherent publication")
+    local_github.commit(files, "coherent publication")
     torn = json.loads(files["web/output/occasions/known.json"])
-    torn["occasion"]["description"] = "Uploaded before its manifest."
-    local_github.commit(
-        {"web/output/occasions/known.json": json.dumps(torn).encode()},
-        "legacy programme upload",
+    torn["occasion"]["description"] = "Edited without its manifest."
+    torn_head = local_github.commit(
+        {"web/output/occasions/known.json": json.dumps(torn).encode()}, "manual edit"
     )
-    torn_head = local_github.head()
-    definition = replace(prior, description="Fresh source facts.")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         main,
@@ -764,23 +762,102 @@ def test_run_commits_over_a_legacy_upload_that_outlived_its_manifest(
         lambda **_: {
             "movies_this_week": [],
             "big_events_radar": [event],
-            "city_occasions": [definition],
+            "city_occasions": [prior],
+            "source_outcomes": [FETCHED, DISCOVERED_ONE],
+        },
+    )
+    monkeypatch.setattr(main, "should_sync", lambda: True)
+    monkeypatch.setattr(main, "backup_run", lambda _: pytest.fail("backed up"))
+
+    assert main.run() is False
+    assert local_github.head() == torn_head
+
+
+def _run_with(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    occasions: list[OccasionDefinition],
+    event: Event,
+) -> bool:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        main,
+        "fetch_all_events",
+        lambda **_: {
+            "movies_this_week": [],
+            "big_events_radar": [event],
+            "city_occasions": occasions,
             "source_outcomes": [FETCHED, DISCOVERED_ONE],
         },
     )
     monkeypatch.setattr(main, "should_sync", lambda: True)
     monkeypatch.setattr(main, "backup_run", lambda _: True)
+    return main.run()
 
-    assert main.run() is True
 
-    (_, parents, _), *_ = local_github.history()
-    assert parents == [torn_head]
-    assert ("GET", f"/repos/test/events/commits/{coherent}") in local_github.requests
+def test_run_moves_an_occasion_to_its_new_slug_and_keeps_the_old_one_for_redirects(
+    known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
+    monkeypatch: pytest.MonkeyPatch,
+    local_github: LocalGitHub,
+    tmp_path: Path,
+) -> None:
+    prior, event, files = known_publication
+    local_github.commit(files, "prior publication")
+    renamed = replace(prior, slug="well-known", former_slug="known")
+
+    # The second run reconciles against the already renamed record.
+    for _ in range(2):
+        assert _run_with(monkeypatch, tmp_path, [renamed], event) is True
+
     published = local_github.files()
-    manifest = json.loads(published[WEB_EVENTS_REPO_PATH])
-    programme = json.loads(published["web/output/occasions/known.json"])
-    assert manifest["occasions"][0]["description"] == definition.description
-    assert programme["occasion"] == manifest["occasions"][0]
+    (summary,) = json.loads(published[WEB_EVENTS_REPO_PATH])["occasions"]
+    assert (summary["id"], summary["slug"], summary["formerSlug"]) == (
+        prior.id,
+        "well-known",
+        "known",
+    )
+    assert f"{WEB_OCCASIONS_REPO_DIR}/well-known.json" in published
+    assert f"{WEB_OCCASIONS_REPO_DIR}/known.json" not in published
+
+
+@pytest.mark.parametrize("known_is_listed", ["first", "last", "not-at-all"])
+def test_slug_clash_holds_back_only_the_newcomer(
+    known_is_listed: str,
+    known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
+    monkeypatch: pytest.MonkeyPatch,
+    local_github: LocalGitHub,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    prior, event, files = known_publication
+    local_github.commit(files, "prior publication")
+    newcomer = replace(
+        prior,
+        id="test:newcomer",
+        name="Another festival",
+        source_url="https://www.hannover.de/Veranstaltungskalender/another",
+    )
+    other = replace(
+        newcomer,
+        id="test:other",
+        slug="other",
+        name="Third festival",
+        source_url="https://www.hannover.de/Veranstaltungskalender/third",
+    )
+    occasions = {
+        "first": [prior, newcomer, other],
+        "last": [newcomer, other, prior],
+        "not-at-all": [newcomer, other],
+    }[known_is_listed]
+
+    _run_with(monkeypatch, tmp_path, occasions, event)
+
+    published = json.loads(local_github.files()[WEB_EVENTS_REPO_PATH])["occasions"]
+    assert {row["id"]: row["slug"] for row in published} == {
+        prior.id: "known",
+        "test:other": "other",
+    }
+    assert "test:newcomer" in caplog.text
 
 
 def test_run_publishes_everything_else_when_one_occasion_changes_identity(
@@ -812,91 +889,6 @@ def test_run_publishes_everything_else_when_one_occasion_changes_identity(
     assert local_github.history()[0][2] == github_sync.COMMIT_MESSAGE
     assert [row["slug"] for row in published["occasions"]] == ["known"]
     assert [row["title"] for row in published["concerts"]] == [fresh_event.title]
-
-
-@pytest.mark.parametrize(
-    "history",
-    ["coherent-head", "nearest-coherent", "changed-manifest", "unavailable-parent"],
-)
-def test_recovery_preserves_programme_only_updates_without_rewinding_new_manifests(
-    history: str,
-    known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
-    local_site: LocalSite,
-    tmp_path: Path,
-) -> None:
-    from boringhannover.publication import read_publication
-
-    definition, event, _ = known_publication
-    root = tmp_path / "versions"
-    export_run(
-        {
-            "movies_this_week": [],
-            "big_events_radar": [
-                replace(
-                    event,
-                    title=f"Known festival show {index}",
-                    date=event.date + timedelta(minutes=index),
-                    metadata={"occasion_id": definition.id},
-                )
-                for index in range(4)
-            ],
-            "city_occasions": [definition],
-            "source_outcomes": [FETCHED],
-        },
-        root,
-    )
-    manifest = (root / "web_events.json").read_bytes()
-    programme = json.loads((root / "occasions/known.json").read_bytes())
-    files = {
-        "web/output/web_events.json": manifest,
-        "web/output/occasions/known.json": json.dumps(programme).encode(),
-    }
-    programme["programme"][-1]["status"] = "cancelled"
-    updated = {
-        **files,
-        "web/output/occasions/known.json": json.dumps(programme).encode(),
-    }
-    mixed = json.loads(updated["web/output/occasions/known.json"])
-    mixed["occasion"]["description"] = "Upload not yet referenced by the manifest."
-    head = {**updated, "web/output/occasions/known.json": json.dumps(mixed).encode()}
-    if history == "coherent-head":
-        head = updated
-    if history == "changed-manifest":
-        old_manifest = json.loads(manifest)
-        old_manifest["occasions"][0]["name"] = "An older publication"
-        updated["web/output/web_events.json"] = json.dumps(old_manifest).encode()
-    for revision, tree_sha, snapshot, parents in [
-        ("e" * 40, "f" * 40, files, ()),
-        ("c" * 40, "d" * 40, updated, ("e" * 40,)),
-        ("a" * 40, "b" * 40, head, ("c" * 40,)),
-    ]:
-        serve_github_publication(
-            local_site, snapshot, revision=revision, tree_sha=tree_sha, parents=parents
-        )
-        for path, value in list(local_site.pages.items()):
-            if "/contents/" in path and "?" not in path:
-                local_site.pages[f"{path}?ref={revision}"] = value
-    if history == "unavailable-parent":
-        local_site.pages[f"/repos/test/events/commits/{'c' * 40}"] = (503, "{}")
-    with httpx.Client(base_url=local_site.url) as client:
-        if history == "changed-manifest":
-            with pytest.raises(ValueError, match="rewinding a changed"):
-                read_publication(client, "test/events")
-        elif history == "unavailable-parent":
-            with pytest.raises(httpx.HTTPStatusError):
-                read_publication(client, "test/events")
-        else:
-            restored = read_publication(client, "test/events")
-            # Occasions come from the coherent commit; writes go on the head.
-            assert restored.revision == "a" * 40
-            assert restored.tree == "b" * 40
-            occasions = restored.occasions
-            assert occasions[definition.id]["programme"][-1]["status"] == "cancelled"
-            assert f"/repos/test/events/commits/{'e' * 40}" not in local_site.requests
-            if history == "coherent-head":
-                assert (
-                    f"/repos/test/events/commits/{'c' * 40}" not in local_site.requests
-                )
 
 
 @pytest.mark.parametrize(
@@ -1681,8 +1673,8 @@ def test_occasion_limit_counts_fresh_and_carried_and_warns_at_80_percent(
         assert len(json.loads(manifest)["occasions"]) == fresh + carried
         # The count binds long before the reader's size budgets do.
         files = [manifest, *(p.read_bytes() for p in root.glob("occasions/*.json"))]
-        assert len(manifest) < _MAX_FILE_BYTES / 2
-        assert sum(map(len, files)) < _MAX_PUBLICATION_BYTES / 4
+        assert len(manifest) < MAX_FILE_BYTES / 2
+        assert sum(map(len, files)) < MAX_PUBLICATION_BYTES / 4
     else:
         with pytest.raises(ValueError, match="exceeds read budget"):
             reconcile_occasions(root, prior, definitions=definitions, now=now)

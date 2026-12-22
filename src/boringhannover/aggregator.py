@@ -13,12 +13,10 @@ Usage:
 from __future__ import annotations
 
 import logging
-import time
 from collections import Counter
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from boringhannover.config import SCRAPE_DELAY_SECONDS
 from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
 from boringhannover.source_outcomes import IncompleteDiscoveryError, SourceOutcome
 from boringhannover.sources import get_all_sources, get_import_failures
@@ -90,7 +88,6 @@ def fetch_all_events(
     city_occasions = _own_occasions(sources)
 
     # Fetch from each enabled source with rate limiting
-    source_count = 0
     for name, source_cls in sources.items():
         try:
             source = source_cls()
@@ -108,15 +105,6 @@ def fetch_all_events(
                 logger.warning("Occasion discovery for source %s is disabled", name)
                 outcomes.append(SourceOutcome.disabled(name, "discover_occasions"))
             continue
-
-        # Delay between sources to avoid IP blocks
-        if source_count > 0:
-            logger.debug(
-                "Rate limiting: waiting %.1fs before next source",
-                SCRAPE_DELAY_SECONDS,
-            )
-            time.sleep(SCRAPE_DELAY_SECONDS)
-        source_count += 1
 
         events, outcome = _fetch(name, source, now)
         outcomes.append(outcome)

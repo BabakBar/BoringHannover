@@ -12,12 +12,16 @@ function berlinMidnight(date: string): number {
   return utc.getTime() - berlinClock(utc).minutes * 60000;
 }
 
-export const GET: APIRoute = () => new Response(`export default ${JSON.stringify(Object.fromEntries(
-  loadEventData().occasions.map(occasion => [occasion.slug, {
+const { occasions } = loadEventData();
+
+// Former slugs come first, so a current occasion always wins its own slug.
+export const GET: APIRoute = () => new Response(`export default ${JSON.stringify(Object.fromEntries([
+  ...occasions.flatMap(({ formerSlug, slug }) => formerSlug ? [[formerSlug, { movedTo: slug }]] : []),
+  ...occasions.map(occasion => [occasion.slug, {
     endedAt: berlinMidnight(addDays(occasion.endDate, 1)),
     expiresAt: berlinMidnight(addDays(occasion.endDate, 8)),
     calendar: Object.fromEntries(calendarAppointments(
       loadOccasionProgramme(occasion.programmePath)!.occasion, new Date(),
     ).map(appointment => [appointment.occurrence.date, appointment.expiresAt])),
   }]),
-))};`, { headers: { 'Content-Type': 'application/javascript' } });
+]))};`, { headers: { 'Content-Type': 'application/javascript' } });

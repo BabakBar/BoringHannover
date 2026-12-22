@@ -86,6 +86,8 @@ export const occasionAdmissionSchema = z.object({
 export const occasionSummarySchema = z.object({
   id: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9-]+$/),
+  // The URL an earlier release published; nginx redirects it to the slug.
+  formerSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
   name: z.string(),
   kind: z.string(),
   startDate: z.iso.date(),
