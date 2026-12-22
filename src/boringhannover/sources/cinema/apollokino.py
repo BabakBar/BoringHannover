@@ -52,6 +52,30 @@ class ApollokinoSource(BaseSource):
 
     BLACKLIST: ClassVar[tuple[str, ...]] = ("desimo", "spezial club")
 
+    # A note or title may name the version: "dtOmeU" is German with English
+    # subtitles, "engl. OmU" English with German ones. "chin./engl. OmU" names
+    # two languages, so it states no single spoken one.
+    VERSION_RE: ClassVar[re.Pattern[str]] = re.compile(
+        r"(?<![\w/])(?P<spoken>[a-zäöü]*?)\.?\s*om(?P<english>e?)u\b(?!-nachtstudio)"
+    )
+    _LANGUAGE_BY_ABBREVIATION: ClassVar[dict[str, str]] = {
+        "dt": "Deutsch",
+        "dän": "Dänisch",
+        "engl": "Englisch",
+        "franz": "Französisch",
+        "frz": "Französisch",
+        "ital": "Italienisch",
+        "jap": "Japanisch",
+        "kor": "Koreanisch",
+        "norw": "Norwegisch",
+        "poln": "Polnisch",
+        "port": "Portugiesisch",
+        "russ": "Russisch",
+        "schwed": "Schwedisch",
+        "span": "Spanisch",
+        "türk": "Türkisch",
+    }
+
     # Short country codes — exact match only. Substring matching against
     # these would mis-tag long names (e.g. "Australien" contains "at").
     _LANGUAGE_BY_CODE: ClassVar[dict[str, str]] = {
@@ -225,6 +249,10 @@ class ApollokinoSource(BaseSource):
                 metadata.update(detail_meta)
                 time.sleep(SCRAPE_DELAY_SECONDS)
 
+        metadata["language"] = self._language_from_note(
+            f"{note} {title}", str(metadata.get("language", ""))
+        )
+
         ticket_url = self._absolute_url(self._attr(td.find("form"), "action"))
 
         try:
@@ -383,10 +411,26 @@ class ApollokinoSource(BaseSource):
         return name.strip(" \t:,.;")
 
     @classmethod
+    def _language_from_note(cls, note: str, derived: str) -> str:
+        """Prefer the version the note states over what the country suggests."""
+        match = cls.VERSION_RE.search(note.casefold())
+        if match is None:
+            return derived or "Untertitel: Deutsch"
+
+        subtitles = f"Untertitel: {'Englisch' if match['english'] else 'Deutsch'}"
+        spoken = cls._LANGUAGE_BY_ABBREVIATION.get(match["spoken"])
+        if spoken:
+            return f"Sprache: {spoken}, {subtitles}"
+        if match["spoken"]:
+            logger.warning("Apollokino: unknown language in note %r", note)
+        return re.sub(r"Untertitel: \w+", subtitles, derived) or subtitles
+
+    @classmethod
     def _derive_language_from_country(cls, country: str) -> str:
         """Format the language string the way exporters expect.
 
-        Apollokino OmU shows always have German subtitles. We only add the
+        OmU means German subtitles unless the note says otherwise; see
+        _language_from_note. We only add the
         spoken-language token when the country uniquely identifies one.
         """
         if not country or "," in country or "/" in country:
