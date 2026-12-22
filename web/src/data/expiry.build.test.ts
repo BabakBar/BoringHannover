@@ -35,6 +35,8 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
       startDate: endDate, endDate, location: 'Hannover', description: 'Expiry fixture.',
       sourceUrl: 'https://example.com/festival', status: 'happening_now',
       programmeCount: 0, locationCount: 0, preview: [], programmePath: `occasions/${slug}.json`,
+      // `ending` is also a current slug, so it must not redirect.
+      ...({ active: { formerSlug: 'aktive' }, transition: { formerSlug: 'ueber' }, expired: { formerSlug: 'ending' } }[slug!]),
     }));
     for (const occasion of occasions) {
       writeFileSync(join(data, occasion.programmePath), JSON.stringify({ meta, occasion, programme: [] }));
@@ -136,6 +138,11 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
     expect(retained.status).toBe(200);
     expect(retained.headers.get('x-robots-tag')).toBe('noindex, follow');
     for (const [path, target] of [
+      ['/special/aktive/', '/special/active/'],
+      ['/special/aktive', '/special/active/'],
+      ['/special/aktive/index.html?utm_source=x', '/special/active/?utm_source=x'],
+      [`/special/aktive/calendar/${today}.ics`, `/special/active/calendar/${today}.ics`],
+      ['/special/ueber/', '/special/transition/'],
       // Canonical redirects without a query string.
       ['/special/active', '/special/active/'],
       ['/special/index.html', '/special/'],
@@ -196,6 +203,8 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
         else expect(await reply.text()).toContain('Wrong stop.');
       }
     }
+    // A former slug lives exactly as long as the page it points at.
+    expect((await request('/special/ueber/')).status).toBe(404);
     expect((await request('/')).status).toBe(200);
     expect((await request('/special/')).status).toBe(200);
     for (const path of ['/unknown-page/', '/special/unknown-page/', '/404.html']) {

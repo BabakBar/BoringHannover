@@ -94,9 +94,9 @@ def test_christmas_city_calendar_reaches_export_with_supported_schedules(
         "weihnachtsmarkt-lister-meile",
         "weihnachtsmarkt-in-kirchrode",
         "designachten",
-        "weihnachtsmarkt-in-gro-buchholz",
+        "weihnachtsmarkt-in-gross-buchholz",
         "weihnachtsmarkt-in-vinnhorst",
-        "adventsmarkt-in-dohren",
+        "adventsmarkt-in-doehren",
         "weihnachtsmarkt-rund-um-die-bethlehemkirche",
         "weihnachtsmarkt-der-sportfreunde-anderten",
     }

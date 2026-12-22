@@ -103,7 +103,7 @@ def test_captured_listing_discovers_city_occasions_and_excludes_region() -> None
     assert unread == []
     assert [occasion.slug for occasion in occasions] == [
         "maschseefest-hannover-2026",
-        "fahrmannsfest-2026",
+        "faehrmannsfest-2026",
     ]
     maschseefest, faehrmannsfest = occasions
 
@@ -176,10 +176,10 @@ def test_follows_three_pages_and_dedupes_cards(local_site: LocalSite) -> None:
     assert _card_titles(html).count("Schützenfest Hannover 2027") == 2
     assert [occasion.slug for occasion in SOURCE()._parse_calendar(html)[0]] == [
         "oktoberfest-2026",
-        "hannover-wies-27n",
+        "hannover-wies-n",
         "kiezkultur-festival",
         "nacht-der-museen-2027",
-        "schutzenfest-hannover-2027",
+        "schuetzenfest-hannover-2027",
         "klassik-open-air-operngala-im-maschpark",
     ]
 
@@ -408,7 +408,7 @@ DETAIL_PAGES = {
     ),
 }
 LAST_PAGE = json.dumps({"success": True, "items": [], "isLast": True})
-LISTING_SLUGS = ["oktoberfest-2026", "hannover-wies-27n", "kiezkultur-festival"]
+LISTING_SLUGS = ["oktoberfest-2026", "hannover-wies-n", "kiezkultur-festival"]
 
 
 def _serve_listing(
@@ -538,7 +538,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         pytest.param(
             _unreadable_card,
             "partial",
-            ["oktoberfest-2026", "hannover-wies-27n"],
+            ["oktoberfest-2026", "hannover-wies-n"],
             "incomplete",
             "1 listing entries unreadable",
             id="unreadable-card",
@@ -546,7 +546,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         pytest.param(
             _undetailed_unlocated_card,
             "partial",
-            ["oktoberfest-2026", "hannover-wies-27n"],
+            ["oktoberfest-2026", "hannover-wies-n"],
             "incomplete",
             "1 occasions without a location",
             id="unlocated-without-details",
@@ -555,7 +555,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
         pytest.param(
             _maintenance_detail_for_unlocated_card,
             "partial",
-            ["oktoberfest-2026", "hannover-wies-27n"],
+            ["oktoberfest-2026", "hannover-wies-n"],
             "incomplete",
             "1 occasions without a location",
             id="unlocated-with-unreadable-details",
@@ -592,7 +592,7 @@ def _undetailed_located_card(local_site: LocalSite) -> None:
                 ),
             ),
             "partial",
-            [*LISTING_SLUGS, "schutzenfest-hannover-2027"],
+            [*LISTING_SLUGS, "schuetzenfest-hannover-2027"],
             "incomplete",
             "pagination stopped after 2 pages: ValueError: Malformed load-more next URL",
             id="malformed-continuation-keeps-its-page",
@@ -629,3 +629,36 @@ def test_discovery_outcome_tells_empty_from_failed_and_partial(
         occasion.source_url.startswith("https://www.hannover.de/")
         for occasion in result.get("city_occasions", [])
     )
+
+
+@pytest.mark.parametrize(
+    ("segment", "slug", "identity"),
+    [
+        ("Winterwald-am-Weißekreuzplatz", "weissekreuzplatz", "weiekreuzplatz"),
+        ("Großes-Kürbisfest", "grosses-kuerbisfest", "groes-kurbisfest"),
+        # The same name percent-encoded, and with a combining diaeresis.
+        ("K%C3%BCrbisfest", "kuerbisfest", "k-c3-bcrbisfest"),
+        ("Ku\u0308rbisfest", "kuerbisfest", "kurbisfest"),
+        ("ÖKO-Markt", "oeko-markt", "oko-markt"),
+        ("Haupt\xadbahnhof", "hauptbahnhof", "hauptbahnhof"),
+    ],
+)
+def test_slug_spells_german_letters_out_and_identity_never_changes(
+    segment: str, slug: str, identity: str
+) -> None:
+    url = f"https://www.hannover.de/Veranstaltungskalender/{segment}/"
+
+    assert SOURCE._slug_from_url(url).endswith(slug)
+    assert SOURCE._identity_from_url(url).endswith(identity)
+
+
+def test_renamed_slug_keeps_the_id_and_names_the_former_url() -> None:
+    occasions, _ = SOURCE()._parse_calendar(_fixture("hannover_festivals.html"))
+    unchanged, renamed = occasions
+
+    assert renamed.id == "hannover-festivals:fahrmannsfest-2026"
+    assert (renamed.slug, renamed.former_slug) == (
+        "faehrmannsfest-2026",
+        "fahrmannsfest-2026",
+    )
+    assert unchanged.former_slug == ""

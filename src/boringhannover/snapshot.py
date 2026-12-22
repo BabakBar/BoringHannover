@@ -161,6 +161,10 @@ def validate_summary(value: object) -> Record:
         text_field(row, key)
     if not row["id"] or not re.fullmatch(r"[a-z0-9-]+", text_field(row, "slug")):
         raise ValueError("Invalid occasion identity")
+    if "formerSlug" in row and not re.fullmatch(
+        r"[a-z0-9-]+", text_field(row, "formerSlug")
+    ):
+        raise ValueError("Invalid former occasion slug")
     if row.get("programmePath") != f"occasions/{row['slug']}.json":
         raise ValueError("Occasion programme path does not match its slug")
     start, end = as_date(row.get("startDate")), as_date(row.get("endDate"))

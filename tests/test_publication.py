@@ -768,6 +768,93 @@ def test_run_refuses_a_torn_head_even_when_its_parent_is_coherent(
     assert local_github.head() == torn_head
 
 
+def _run_with(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    occasions: list[OccasionDefinition],
+    event: Event,
+) -> bool:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        main,
+        "fetch_all_events",
+        lambda **_: {
+            "movies_this_week": [],
+            "big_events_radar": [event],
+            "city_occasions": occasions,
+            "source_outcomes": [FETCHED, DISCOVERED_ONE],
+        },
+    )
+    monkeypatch.setattr(main, "should_sync", lambda: True)
+    monkeypatch.setattr(main, "backup_run", lambda _: True)
+    return main.run()
+
+
+def test_run_moves_an_occasion_to_its_new_slug_and_keeps_the_old_one_for_redirects(
+    known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
+    monkeypatch: pytest.MonkeyPatch,
+    local_github: LocalGitHub,
+    tmp_path: Path,
+) -> None:
+    prior, event, files = known_publication
+    local_github.commit(files, "prior publication")
+    renamed = replace(prior, slug="well-known", former_slug="known")
+
+    # The second run reconciles against the already renamed record.
+    for _ in range(2):
+        assert _run_with(monkeypatch, tmp_path, [renamed], event) is True
+
+    published = local_github.files()
+    (summary,) = json.loads(published[WEB_EVENTS_REPO_PATH])["occasions"]
+    assert (summary["id"], summary["slug"], summary["formerSlug"]) == (
+        prior.id,
+        "well-known",
+        "known",
+    )
+    assert f"{WEB_OCCASIONS_REPO_DIR}/well-known.json" in published
+    assert f"{WEB_OCCASIONS_REPO_DIR}/known.json" not in published
+
+
+@pytest.mark.parametrize("known_is_listed", ["first", "last", "not-at-all"])
+def test_slug_clash_holds_back_only_the_newcomer(
+    known_is_listed: str,
+    known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
+    monkeypatch: pytest.MonkeyPatch,
+    local_github: LocalGitHub,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    prior, event, files = known_publication
+    local_github.commit(files, "prior publication")
+    newcomer = replace(
+        prior,
+        id="test:newcomer",
+        name="Another festival",
+        source_url="https://www.hannover.de/Veranstaltungskalender/another",
+    )
+    other = replace(
+        newcomer,
+        id="test:other",
+        slug="other",
+        name="Third festival",
+        source_url="https://www.hannover.de/Veranstaltungskalender/third",
+    )
+    occasions = {
+        "first": [prior, newcomer, other],
+        "last": [newcomer, other, prior],
+        "not-at-all": [newcomer, other],
+    }[known_is_listed]
+
+    _run_with(monkeypatch, tmp_path, occasions, event)
+
+    published = json.loads(local_github.files()[WEB_EVENTS_REPO_PATH])["occasions"]
+    assert {row["id"]: row["slug"] for row in published} == {
+        prior.id: "known",
+        "test:other": "other",
+    }
+    assert "test:newcomer" in caplog.text
+
+
 def test_run_publishes_everything_else_when_one_occasion_changes_identity(
     known_publication: tuple[OccasionDefinition, Event, dict[str, bytes]],
     monkeypatch: pytest.MonkeyPatch,

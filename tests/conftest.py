@@ -443,7 +443,7 @@ def serve_christmas_calendar(
         # httpx sends Unicode paths percent-encoded, just as a real browser does.
         local_site.pages[httpx.URL(path).raw_path.decode()] = (
             200,
-            fixtures.joinpath(f"{source._slug_from_url(path)}.html").read_text(),
+            fixtures.joinpath(f"{source._identity_from_url(path)}.html").read_text(),
         )
 
     class LocalChristmas(source):

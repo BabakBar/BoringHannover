@@ -288,16 +288,25 @@ def reconcile_occasions(
     quarantined: list[str] = []
     for identity, old in prior.items():
         previous = as_object(old["occasion"])
-        for other_id, other in current.items():
+        for other_id, other in list(current.items()):
+            if identity == other_id:
+                continue
             candidate = as_object(other["occasion"])
-            if identity != other_id and (
-                candidate["slug"] == previous["slug"]
-                or candidate["sourceUrl"] == previous["sourceUrl"]
-            ):
+            if candidate["sourceUrl"] == previous["sourceUrl"]:
                 raise ValueError("Current and prior occasion identities conflict")
+            if candidate["slug"] == previous["slug"]:
+                # The published page keeps its URL; only the newcomer waits.
+                logger.error(
+                    "Quarantined occasion %s: its slug %r is published by %s",
+                    other_id,
+                    candidate["slug"],
+                    identity,
+                )
+                quarantined.append(other_id)
+                current.pop(other_id)
         definition = current_definitions.get(identity)
         if definition is not None and (
-            definition.slug != previous["slug"]
+            previous["slug"] not in (definition.slug, definition.former_slug)
             or definition.source_url != previous["sourceUrl"]
         ):
             # One occasion's identity change must not hold back the whole site:

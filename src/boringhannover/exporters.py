@@ -197,6 +197,7 @@ def _occasion_summary(
     summary: dict[str, object] = {
         "id": definition.id,
         "slug": definition.slug,
+        **({"formerSlug": definition.former_slug} if definition.former_slug else {}),
         "name": to_plain_text(definition.name, MAX_TITLE_LENGTH),
         "kind": to_plain_text(definition.kind, 50),
         "startDate": definition.start_date.isoformat(),
