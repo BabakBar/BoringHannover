@@ -9,17 +9,16 @@ Website: https://cafe-glocksee.de
 from __future__ import annotations
 
 import logging
-import re
-from datetime import datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME, has_started
+from boringhannover.date_parsing import EventStart, parse_iso_start, parse_start_time
 from boringhannover.models import Event
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     import httpx
 
 
@@ -51,7 +50,7 @@ class GlockseeSource(BaseSource):
     BASE_URL: ClassVar[str] = "https://cafe-glocksee.de"
     ADDRESS: ClassVar[str] = "Glockseestraße 35, 30169 Hannover"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch concert events from Cafe Glocksee.
 
         Returns:
@@ -70,7 +69,7 @@ class GlockseeSource(BaseSource):
                 return []
 
             # Fetch events from Prismic
-            events = self._fetch_events(client, ref)
+            events = self._fetch_events(client, ref, now)
 
         logger.info("Found %d events from %s", len(events), self.source_name)
         return events
@@ -98,12 +97,15 @@ class GlockseeSource(BaseSource):
             logger.exception("Failed to get Prismic API ref")
             return None
 
-    def _fetch_events(self, client: httpx.Client, ref: str) -> list[Event]:
+    def _fetch_events(
+        self, client: httpx.Client, ref: str, now: datetime
+    ) -> list[Event]:
         """Fetch all events from Prismic API.
 
         Args:
             client: HTTP client instance.
             ref: Prismic API reference.
+            now: The run's clock.
 
         Returns:
             List of parsed Event objects.
@@ -111,7 +113,6 @@ class GlockseeSource(BaseSource):
         events: list[Event] = []
         page = 1
         page_size = 20
-        now = datetime.now(BERLIN_TZ)
 
         search_url = f"{self.PRISMIC_API_URL}/documents/search"
 
@@ -167,7 +168,7 @@ class GlockseeSource(BaseSource):
 
         Args:
             result: Event data from Prismic API.
-            now: Current datetime for filtering past events.
+            now: The run's clock, for filtering past events.
 
         Returns:
             Parsed Event, or None without a title or date or once it has started.
@@ -182,20 +183,8 @@ class GlockseeSource(BaseSource):
         if not title:
             return None
 
-        # Extract and parse datetime
-        datetime_str = data.get("datetime")
-        if not datetime_str:
-            return None
-
-        event_date = datetime.fromisoformat(datetime_str)
-        event_date = event_date.astimezone(BERLIN_TZ)
-        time_confidence = (
-            FALLBACK_TIME
-            if event_date.hour == 0 and event_date.minute == 0
-            else CONFIRMED_TIME
-        )
-
-        if has_started(event_date, now, fallback_time=time_confidence == FALLBACK_TIME):
+        start = self._parse_start(data)
+        if start is None or start.has_passed(now):
             return None
 
         # Build event URL
@@ -226,14 +215,6 @@ class GlockseeSource(BaseSource):
         if isinstance(teaser_image, dict):
             image_url = teaser_image.get("url", "")
 
-        confirmed_time = self._extract_confirmed_time(data)
-        if confirmed_time:
-            hour, minute = confirmed_time
-            event_date = event_date.replace(hour=hour, minute=minute)
-            time_confidence = CONFIRMED_TIME
-        elif time_confidence == FALLBACK_TIME:
-            event_date = event_date.replace(hour=20, minute=0)
-
         # Extract support bands
         support_bands = []
         bands = data.get("bands", [])
@@ -247,13 +228,12 @@ class GlockseeSource(BaseSource):
 
         return Event(
             title=title,
-            date=event_date,
+            date=start.at,
             venue=self.source_name,
             url=event_url,
             category="radar",
             metadata={
-                "time": event_date.strftime("%H:%M"),
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "event_type": event_type,
                 "event_type_assumed": not raw_type,
                 "description": description[:300] if description else "",
@@ -263,24 +243,28 @@ class GlockseeSource(BaseSource):
             },
         )
 
-    def _extract_confirmed_time(self, data: dict[str, Any]) -> tuple[int, int] | None:
-        """Extract a start time from Prismic info_list entries."""
-        info_list = data.get("info_list", [])
-        if not isinstance(info_list, list):
+    def _parse_start(self, data: dict[str, Any]) -> EventStart | None:
+        """Read the day from the CMS date and the time from the info lines.
+
+        The CMS date also carries a time, but it is whatever the clock showed
+        when the editor picked the day (12:42 for a party announced for
+        23:59). Visitors read the info lines: "Beginn 21.15 Uhr!", "Ab 23 Uhr".
+
+        Raises:
+            ValueError: If the CMS date is unreadable.
+        """
+        raw_date = data.get("datetime")
+        if not raw_date:
             return None
+        listed = parse_iso_start(str(raw_date))
+        if listed is None:
+            msg = f"unreadable datetime {raw_date!r}"
+            raise ValueError(msg)
 
-        for item in info_list:
-            if not isinstance(item, dict):
-                continue
-            info = str(item.get("info", ""))
-            if "beginn" not in info.lower():
-                continue
-            match = re.search(r"(\d{1,2})[.:](\d{2})", info)
-            if not match:
-                match = re.search(r"(\d{1,2})\s*Uhr", info, re.IGNORECASE)
-            if match:
-                hour = int(match.group(1))
-                minute = int(match.group(2)) if len(match.groups()) > 1 else 0
-                return hour, minute
-
-        return None
+        info_list = data.get("info_list")
+        info = "\n".join(
+            str(item.get("info") or "")
+            for item in (info_list if isinstance(info_list, list) else [])
+            if isinstance(item, dict)
+        )
+        return EventStart(listed.day, parse_start_time(info))

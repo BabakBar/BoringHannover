@@ -72,18 +72,26 @@ Add a new source in 3 steps:
 Example:
 
 ```python
-from boringhannover.sources import BaseSource, register_source
+from datetime import datetime
+
+from boringhannover.date_parsing import parse_event_start
 from boringhannover.models import Event
+from boringhannover.sources import BaseSource, register_source
 
 @register_source("my_venue")
 class MyVenueSource(BaseSource):
     source_name = "My Venue"
     source_type = "concert"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         # Scrape, parse API, whatever works
-        return [Event(...)]
+        start = parse_event_start("Fr 13.02. | Beginn 20 Uhr", source_key="my_venue", now=now)
+        return [Event(date=start.at, metadata={**start.metadata()}, ...)]
 ```
+
+`date_parsing.py` reads the dates and start times. It returns `None` for an unreadable date
+and no time when the venue states none, so don't add a fallback hour. `now` is the run's
+clock; sources don't read their own.
 
 That's it. No central registry, no config changes. See existing sources in `src/boringhannover/sources/` for inspiration.
 

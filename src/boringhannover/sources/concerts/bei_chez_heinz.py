@@ -9,18 +9,17 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime
 from typing import TYPE_CHECKING, ClassVar
 
 from bs4 import BeautifulSoup
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from bs4 import Tag
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.date_parsing import log_unknown_month, lookup_german_month
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import EventStart, parse_day, parse_start_time
 from boringhannover.genre import normalize_genre
 from boringhannover.models import Event
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
@@ -57,7 +56,7 @@ class BeiChezHeinzSource(BaseSource):
     # Categories: Konzert, Party & Disco, Spiel & Spaß, Kleinkunst
     CONCERT_CATEGORY: ClassVar[str] = "Konzert"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch concert events from Béi Chéz Heinz.
 
         Returns:
@@ -148,24 +147,13 @@ class BeiChezHeinzSource(BaseSource):
             else:
                 event_url = href or self.URL
 
-            # Extract date from URL first (most reliable)
-            event_date = self._parse_date_from_url(href)
-
             # Get info section for time and price
             info_elem = pane.find("div", class_="bch-event-info")
             info_text = (
                 info_elem.get_text(separator=" | ", strip=True) if info_elem else ""
             )
-
-            # Parse time from info text
-            time_str = "20:00"
-            time_confidence = FALLBACK_TIME
-            if info_text:
-                event_date, time_str, time_confidence = self._parse_date_time(
-                    info_text, event_date
-                )
-
-            if not event_date:
+            start = self._parse_start(href, info_text)
+            if start is None:
                 return None
 
             # Extract price info
@@ -176,8 +164,7 @@ class BeiChezHeinzSource(BaseSource):
             genre = normalize_genre(raw_genre) if raw_genre else None
 
             metadata: dict[str, str | int | list[str]] = {
-                "time": time_str,
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "price": price,
                 "event_type": "concert",
                 "address": self.ADDRESS,
@@ -190,7 +177,7 @@ class BeiChezHeinzSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=event_url,
                 category="radar",
@@ -201,90 +188,18 @@ class BeiChezHeinzSource(BaseSource):
             logger.debug("Error parsing %s event: %s", self.source_name, exc)
             return None
 
-    def _parse_date_time(
-        self, text: str, existing_date: datetime | None = None
-    ) -> tuple[datetime | None, str, str]:
-        """Parse date and time from event text.
+    def _parse_start(self, href: str, info_text: str) -> EventStart | None:
+        """Read the day from the URL ("programm/2025-11-22/…"), else the text.
 
-        Handles formats like:
-        - "Samstag 22. November 2025"
-        - "Einlass: 19.00 Uhr" / "Beginn: 20.00 Uhr"
-
-        Args:
-            text: Full text content of the event item.
-            existing_date: Optional date already parsed from URL.
-
-        Returns:
-            Tuple of (datetime, time_string).
+        Only a labelled start counts: the box office line may say
+        "bis 23:30 Uhr mit Gutschein".
         """
-        event_date = existing_date
-        time_str = "20:00"
-        time_confidence = FALLBACK_TIME
-
-        # Parse date if not provided: "Samstag 22. November 2025" or "22. November 2025"
-        if not event_date:
-            date_pattern = r"(\d{1,2})\.\s*(\w+)\s*(\d{4})"
-            date_match = re.search(date_pattern, text)
-            if date_match:
-                day = int(date_match.group(1))
-                month_str = date_match.group(2).lower()
-                year = int(date_match.group(3))
-
-                month = lookup_german_month(month_str)
-                if month is None:
-                    log_unknown_month(
-                        month_str,
-                        source_key="bei_chez_heinz",
-                        raw_value=date_match.group(0),
-                    )
-                else:
-                    from contextlib import suppress
-
-                    with suppress(ValueError):
-                        event_date = datetime(year, month, day, 20, 0, tzinfo=BERLIN_TZ)
-
-        # Parse time: prefer "Beginn:" over "Einlass:"
-        beginn_match = re.search(r"Beginn[:\s]*(\d{1,2})[.\:](\d{2})", text)
-        if beginn_match:
-            hour, minute = beginn_match.groups()
-            time_str = f"{int(hour)}:{minute}"
-            time_confidence = CONFIRMED_TIME
-            if event_date:
-                event_date = event_date.replace(hour=int(hour), minute=int(minute))
-        else:
-            # Fallback to Einlass time
-            einlass_match = re.search(r"Einlass[:\s]*(\d{1,2})[.\:](\d{2})", text)
-            if einlass_match:
-                hour, minute = einlass_match.groups()
-                # Concerts typically start 1 hour after doors
-                start_hour = min(int(hour) + 1, 23)
-                time_str = f"{start_hour}:{minute}"
-                time_confidence = CONFIRMED_TIME
-                if event_date:
-                    event_date = event_date.replace(hour=start_hour, minute=int(minute))
-
-        return event_date, time_str, time_confidence
-
-    def _parse_date_from_url(self, href: str) -> datetime | None:
-        """Extract date from URL pattern.
-
-        URL format: /programm/2025-11-22/...
-
-        Args:
-            href: Event URL path.
-
-        Returns:
-            Parsed datetime or None.
-        """
-        match = re.search(r"/(\d{4})-(\d{2})-(\d{2})", href)
-        if not match:
+        day = parse_day(href, source_key="bei_chez_heinz") or parse_day(
+            info_text, source_key="bei_chez_heinz"
+        )
+        if day is None:
             return None
-
-        try:
-            year, month, day = match.groups()
-            return datetime(int(year), int(month), int(day), 20, 0, tzinfo=BERLIN_TZ)
-        except ValueError, TypeError:
-            return None
+        return EventStart(day, parse_start_time(info_text, labelled=True))
 
     def _extract_price(self, text: str) -> str:
         """Extract price information from event text.

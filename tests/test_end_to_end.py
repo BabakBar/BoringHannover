@@ -720,7 +720,7 @@ def test_cancelled_postponed_and_sold_out_rows_render_as_such(tmp_path: Path) ->
         lambda match: f"{now + timedelta(days=next(days)):%d.%m.%Y}{match.group(1)}",
         html,
     )
-    zag = ZAGArenaSource()._parse_events(BeautifulSoup(html, "html.parser"))
+    zag = ZAGArenaSource()._parse_events(BeautifulSoup(html, "html.parser"), now)
     sold_out = Event(
         title="Sold Out Pipeline Show",
         date=now + timedelta(days=2),
@@ -796,7 +796,7 @@ def test_occasion_programme_shows_cancelled_and_postponed_rows(tmp_path: Path) -
     lux = {
         event.title: event
         for event in LuxSource()._parse_events(
-            captured, now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ)
+            captured, datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ)
         )
     }
     # The captured cards, moved onto the occasion's dates.

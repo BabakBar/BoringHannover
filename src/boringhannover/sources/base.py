@@ -11,22 +11,21 @@ Example:
         source_name = "My Venue"
         source_type = "concert"
 
-        def fetch(self) -> list[Event]:
+        def fetch(self, *, now: datetime) -> list[Event]:
             ...
 """
 
 from __future__ import annotations
 
 import logging
-import re
 from abc import ABC, abstractmethod
 from dataclasses import replace
-from datetime import datetime
 from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
+    from datetime import datetime
 
 import httpx
 
@@ -35,8 +34,6 @@ from boringhannover.config import (
     REQUEST_TIMEOUT_SECONDS,
     USER_AGENT,
 )
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.date_parsing import log_unknown_month, lookup_german_month
 from boringhannover.source_outcomes import ItemCounts, describe_error
 
 
@@ -49,8 +46,6 @@ __all__ = [
     "create_http_client",
     "get_all_sources",
     "is_original_version",
-    "parse_german_date",
-    "parse_venue_date",
     "register_source",
     "unregister_module",
 ]
@@ -151,8 +146,12 @@ class BaseSource(ABC):
     items: ItemCounts | None = None
 
     @abstractmethod
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch events from this source.
+
+        Args:
+            now: The run's clock. Sources never read their own, so every
+                "today" and every inferred year agrees within a run.
 
         Returns:
             List of Event objects from this source.
@@ -213,8 +212,11 @@ class BaseSource(ABC):
         self.note_incomplete(f"{listing} stopped at the {MAX_REMOTE_PAGES} page limit")
         return False
 
-    def discover_occasions(self) -> list[OccasionDefinition]:
+    def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
         """Return source-owned occasion summaries, if this source has one.
+
+        Args:
+            now: The run's clock, as for fetch.
 
         An override observes a source instead, so its result is recorded as
         an outcome: it must return the complete inventory, or raise
@@ -267,87 +269,3 @@ def is_original_version(language: str) -> bool:
 
     # All other languages are original versions
     return True
-
-
-def parse_german_date(date_str: str) -> datetime | None:
-    """Parse various German date formats into datetime.
-
-    Handles formats like:
-    - "20.11.2025"
-    - "Fr, 22.11.2025 19:30"
-    - "20.11.2025 | 20:00 Uhr"
-
-    Args:
-        date_str: Date string in German format.
-
-    Returns:
-        Parsed datetime or None if parsing fails.
-    """
-    # Try ISO format first
-    for fmt in (
-        "%Y-%m-%dT%H:%M:%S",
-        "%Y-%m-%d",
-        "%d.%m.%Y",
-        "%d.%m.%Y %H:%M",
-    ):
-        try:
-            return datetime.strptime(date_str.strip(), fmt).replace(tzinfo=BERLIN_TZ)
-        except ValueError:
-            continue
-
-    # Try German date with time (e.g., "Fr, 22.11.2025 19:30" or "20.11.2025 | 20:00")
-    match = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", date_str)
-    if match:
-        day, month, year = match.groups()
-        # Try to find time
-        time_match = re.search(r"(\d{1,2}):(\d{2})", date_str)
-        if time_match:
-            hour, minute = time_match.groups()
-            return datetime(
-                int(year),
-                int(month),
-                int(day),
-                int(hour),
-                int(minute),
-                tzinfo=BERLIN_TZ,
-            )
-        return datetime(int(year), int(month), int(day), 20, 0, tzinfo=BERLIN_TZ)
-
-    return None
-
-
-def parse_venue_date(date_str: str, *, source_key: str) -> datetime | None:
-    """Parse venue-specific date formats.
-
-    Handles formats like:
-    - "AB22NOV2025" (concert venues)
-    - "22 Nov" with separate year
-
-    An unrecognised month token (e.g. an unexpected abbreviation or a typo
-    upstream) is rejected explicitly rather than defaulting to January: see
-    issue #28. Callers must treat ``None`` as a parse failure and drop the
-    event, not substitute a plausible date.
-
-    Args:
-        date_str: Date string from venue page.
-        source_key: Registered source identifier, used only to make a
-            rejected date diagnosable (e.g. "zag_arena").
-
-    Returns:
-        Parsed datetime or None if parsing fails.
-    """
-    # Pattern: day + month name + year (e.g., "22NOV2025")
-    match = re.search(r"(\d{1,2})([A-ZÄÖÜa-zäöü]+)(\d{4})", date_str)
-    if match:
-        day, month_str, year = match.groups()
-        month = lookup_german_month(month_str)
-        if month is None:
-            log_unknown_month(
-                month_str,
-                source_key=source_key,
-                raw_value=date_str,
-            )
-            return None
-        return datetime(int(year), month, int(day), 20, 0, tzinfo=BERLIN_TZ)
-
-    return None

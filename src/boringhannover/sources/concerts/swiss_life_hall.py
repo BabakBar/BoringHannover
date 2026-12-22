@@ -13,13 +13,14 @@ from bs4 import BeautifulSoup
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from bs4 import Tag
-from boringhannover.event_time import FALLBACK_TIME
+from boringhannover.date_parsing import EventStart, parse_day
 from boringhannover.models import Event
 from boringhannover.sources.base import (
     BaseSource,
     create_http_client,
-    parse_venue_date,
     register_source,
 )
 
@@ -58,7 +59,7 @@ class SwissLifeHallSource(BaseSource):
     SELECTOR_DATE: ClassVar[str] = "time"
     SELECTOR_SUBTITLE: ClassVar[str] = ".hc-card-subtitle, .subtitle, p"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch concert events from Swiss Life Hall.
 
         Returns:
@@ -123,9 +124,11 @@ class SwissLifeHallSource(BaseSource):
                 return None
 
             date_str = date_elem.get_text(strip=True)
-            event_date = parse_venue_date(date_str, source_key="swiss_life_hall")
-            if not event_date:
+            day = parse_day(date_str, source_key="swiss_life_hall")
+            if day is None:
                 return None
+            # The listing states no start time.
+            start = EventStart(day)
 
             # Extract URL
             href = item.get("href")
@@ -140,13 +143,12 @@ class SwissLifeHallSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=event_url,
                 category="radar",
                 metadata={
-                    "time": event_date.strftime("%H:%M"),
-                    "time_confidence": FALLBACK_TIME,
+                    **start.metadata(),
                     "subtitle": subtitle,
                     "image_url": image_url,
                     # Only a sold-out notice is evidence; omitted means unknown.

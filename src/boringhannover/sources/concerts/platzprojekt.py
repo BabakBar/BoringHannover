@@ -3,18 +3,20 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import TYPE_CHECKING, ClassVar, cast
 from urllib.parse import urlparse
 
-from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.constants import EVENT_LOOKAHEAD_DAYS
+from boringhannover.date_parsing import EventStart, parse_iso_start
 from boringhannover.models import Event
 from boringhannover.sanitize import sanitize_url, to_plain_text
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     import httpx
 
 __all__ = ["PlatzprojektSource"]
@@ -32,7 +34,6 @@ class PlatzprojektSource(BaseSource):
 
     API_URL: ClassVar[str] = "https://platzprojekt.de/wp-json/tribe/events/v1/events"
     ADDRESS: ClassVar[str] = "Fössestraße 103, 30453 Hannover"
-    FALLBACK_HOUR: ClassVar[int] = 12
 
     _CANCELLATION_MARKERS: ClassVar[tuple[str, ...]] = (
         "fällt aus",
@@ -42,9 +43,8 @@ class PlatzprojektSource(BaseSource):
         "canceled",
     )
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch events inside the shared aggregation horizon."""
-        now = datetime.now(BERLIN_TZ)
         cutoff = now + timedelta(days=EVENT_LOOKAHEAD_DAYS)
 
         with create_http_client() as client:
@@ -126,20 +126,15 @@ class PlatzprojektSource(BaseSource):
         if not title or not self._is_canonical_event_url(url):
             return None
 
-        event_date = self._parse_datetime(cast("str", raw_start))
-        if event_date is None:
+        start = parse_iso_start(cast("str", raw_start))
+        if start is None:
             return None
 
         all_day = data.get("all_day") is True
         if all_day:
-            if event_date.date() < now.date():
-                return None
-            event_date = event_date.replace(hour=self.FALLBACK_HOUR)
-            time_confidence = FALLBACK_TIME
-        else:
-            if event_date < now:
-                return None
-            time_confidence = CONFIRMED_TIME
+            start = EventStart(start.day)
+        if start.has_passed(now):
+            return None
 
         venue, address = self._parse_venue(data.get("venue"))
         raw_description = data.get("description")
@@ -157,13 +152,12 @@ class PlatzprojektSource(BaseSource):
 
         event = Event(
             title=title,
-            date=event_date,
+            date=start.at,
             venue=venue,
             url=url,
             category="radar",
             metadata={
-                "time": event_date.strftime("%H:%M"),
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "end_time": end_time,
                 "event_type": "event",
                 "subtitle": description,
@@ -219,16 +213,8 @@ class PlatzprojektSource(BaseSource):
     def _parse_end_time(self, raw_end: object) -> str:
         if not isinstance(raw_end, str):
             return ""
-        end = self._parse_datetime(raw_end)
-        return end.strftime("%H:%M") if end is not None else ""
-
-    def _parse_datetime(self, raw_date: str) -> datetime | None:
-        try:
-            return datetime.strptime(raw_date, "%Y-%m-%d %H:%M:%S").replace(
-                tzinfo=BERLIN_TZ
-            )
-        except ValueError:
-            return None
+        end = parse_iso_start(raw_end)
+        return str(end.clock) if end is not None and end.clock is not None else ""
 
     def _is_cancelled(self, title: str) -> bool:
         normalized = title.casefold()

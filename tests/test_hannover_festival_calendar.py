@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.config import REQUEST_TIMEOUT_SECONDS, USER_AGENT
+from boringhannover.constants import BERLIN_TZ
 from boringhannover.occasions import OccasionDefinition
 from boringhannover.source_outcomes import SourceOutcome
 from boringhannover.sources.base import create_http_client
@@ -377,7 +378,12 @@ def test_calendar_identifies_itself_while_other_sources_keep_the_shared_agent(
     class LocalCalendar(SOURCE):
         CALENDAR_URL = f"{local_site.url}{LISTING_PATH}"
 
-    assert LocalCalendar().discover_occasions() == []
+    assert (
+        LocalCalendar().discover_occasions(
+            now=datetime(2026, 7, 26, 12, 0, tzinfo=BERLIN_TZ)
+        )
+        == []
+    )
     with create_http_client() as client:
         client.get(f"{local_site.url}{LISTING_PATH}").raise_for_status()
 

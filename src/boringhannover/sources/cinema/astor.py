@@ -46,7 +46,7 @@ class AstorSource(BaseSource):
     API_URL: ClassVar[str] = ASTOR_API_URL
     BASE_TICKET_URL: ClassVar[str] = "https://hannover.premiumkino.de/film/"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch OV movie showtimes from Astor API.
 
         Returns:

@@ -12,7 +12,7 @@ from typing import ClassVar
 from ics import Calendar
 
 from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import EventStart
 from boringhannover.models import Event
 from boringhannover.sanitize import truncate_text
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
@@ -41,7 +41,7 @@ class KulturpalastLindenSource(BaseSource):
     ICAL_URL: ClassVar[str] = "https://kulturpalast-hannover.de/events/?ical=1"
     ADDRESS: ClassVar[str] = "Deisterstraße 24, 30449 Hannover"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch events from the Kulturpalast iCalendar feed."""
         logger.info("Fetching concerts from %s", self.source_name)
 
@@ -81,21 +81,9 @@ class KulturpalastLindenSource(BaseSource):
             begin = getattr(ics_event, "begin", None)
             if not begin:
                 return None
-            event_date = begin.datetime
-            if (
-                event_date.tzinfo is None
-                or event_date.tzinfo.utcoffset(event_date) is None
-            ):
-                event_date = event_date.replace(tzinfo=BERLIN_TZ)
-            else:
-                event_date = event_date.astimezone(BERLIN_TZ)
-
-            time_confidence = CONFIRMED_TIME
-
-            # Date-only calendar entries need a sort anchor, not a displayed time.
+            start = EventStart.from_datetime(begin.datetime)
             if getattr(ics_event, "all_day", False):
-                event_date = event_date.replace(hour=20, minute=0)
-                time_confidence = FALLBACK_TIME
+                start = EventStart(start.day)
 
             url = str(getattr(ics_event, "url", "") or "").strip()
             if not url:
@@ -106,13 +94,12 @@ class KulturpalastLindenSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=url,
                 category="radar",
                 metadata={
-                    "time": event_date.strftime("%H:%M"),
-                    "time_confidence": time_confidence,
+                    **start.metadata(),
                     "description": subtitle or "",
                     "event_type": "event",
                     "address": self.ADDRESS,

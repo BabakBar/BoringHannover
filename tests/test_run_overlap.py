@@ -37,7 +37,7 @@ class GatedSource(BaseSource):
     source_name = 'Gated source'
     source_type = 'concert'
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         print('FETCH_READY', flush=True)
         sys.stdin.readline()
         return [Event(

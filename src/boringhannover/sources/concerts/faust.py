@@ -13,18 +13,18 @@ from __future__ import annotations
 import logging
 import re
 import time
-from datetime import datetime
 from functools import partial
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, Final
 
 from bs4 import BeautifulSoup
 
 
 if TYPE_CHECKING:
+    from datetime import date, datetime
+
     from bs4 import Tag
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import EventStart, parse_day, parse_start_time
 from boringhannover.models import Event
 from boringhannover.source_outcomes import describe_error
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
@@ -54,6 +54,12 @@ ENGLISH_KEYWORDS = [
 ]
 
 
+# Lines that state times; the event text has no other structure to tell them by.
+_TIME_LINE: Final = re.compile(
+    r"\b(?:Einlass|Beginn)\b|^\d{1,2}(?:[:.]\d{2})?\s*Uhr$", re.IGNORECASE
+)
+
+
 @register_source("faust_hannover")
 class FaustSource(BaseSource):
     """Scraper for Kulturzentrum Faust Hannover.
@@ -80,7 +86,7 @@ class FaustSource(BaseSource):
     # Categories available: 1=Party, 2=Livemusik, 3=Ausstellung, 4=Bühne,
     # 5=Markt, 6=Gesellschaft, 7=Literatur, 8=Fest
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch events from Kulturzentrum Faust across multiple categories.
 
         Fetches from:
@@ -209,22 +215,20 @@ class FaustSource(BaseSource):
         event_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
         # Extract date from URL: /veranstaltungen/november/211125-le-fly.html
-        event_date = self._parse_date_from_url(href)
-        if not event_date:
+        day = self._parse_day_from_url(href)
+        if day is None:
             msg = f"no date in link {href!r}"
             raise ValueError(msg)
 
         text_content = link.get_text(separator="\n", strip=True)
         lines = [line.strip() for line in text_content.split("\n") if line.strip()]
-        title, time_str, time_confidence, location, price = self._parse_event_content(
-            lines
-        )
+        title, location, price = self._parse_event_content(lines)
         if not title:
             msg = f"no title in link {href!r}"
             raise ValueError(msg)
 
-        if time_confidence == CONFIRMED_TIME:
-            event_date = self._apply_start_time(event_date, time_str)
+        # Labelled only: descriptions mention other times.
+        start = EventStart(day, parse_start_time(text_content, labelled=True))
 
         if requires_english and not self._is_english_event(
             title, " ".join(lines).lower()
@@ -234,13 +238,12 @@ class FaustSource(BaseSource):
 
         return Event(
             title=title,
-            date=event_date,
+            date=start.at,
             venue=self.source_name,
             url=event_url,
             category="radar",
             metadata={
-                "time": time_str,
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "location": location,  # Sub-venue within Faust
                 "price": price,
                 "event_type": event_type,
@@ -264,50 +267,14 @@ class FaustSource(BaseSource):
         return any(keyword in combined_text for keyword in ENGLISH_KEYWORDS)
 
     @staticmethod
-    def _apply_start_time(event_date: datetime, time_str: str) -> datetime:
-        """Move the URL-derived 20:00 placeholder to the confirmed start time.
-
-        Faust lists late parties as "24 Uhr" under the evening they belong to.
-        They keep that listing day and sort last in it (23:59); the displayed
-        time stays "24:00".
-        """
-        hour_str, _, minute_str = time_str.partition(":")
-        try:
-            hour, minute = int(hour_str), int(minute_str or 0)
-        except ValueError:
-            return event_date
-        if hour == 24 and minute == 0:
-            return event_date.replace(hour=23, minute=59)
-        if 0 <= hour < 24 and 0 <= minute < 60:
-            return event_date.replace(hour=hour, minute=minute)
-        return event_date
-
-    def _parse_date_from_url(self, href: str) -> datetime | None:
-        """Extract date from URL pattern.
-
-        URL format: /veranstaltungen/november/211125-le-fly.html
-        Date part: 211125 = 21.11.25 (day.month.year)
-
-        Args:
-            href: Event URL path.
-
-        Returns:
-            Parsed datetime or None.
-        """
-        # Extract date from URL: DDMMYY format
+    def _parse_day_from_url(href: str) -> date | None:
+        """Read the day from the link, "…/november/211125-le-fly.html" (DDMMYY)."""
         match = re.search(r"/(\d{2})(\d{2})(\d{2})-", href)
-        if not match:
-            return None
+        return (
+            parse_day(".".join(match.groups()), source_key="faust") if match else None
+        )
 
-        try:
-            day, month, year = match.groups()
-            # Convert 2-digit year to 4-digit (25 -> 2025)
-            full_year = 2000 + int(year)
-            return datetime(full_year, int(month), int(day), 20, 0, tzinfo=BERLIN_TZ)
-        except ValueError, TypeError:
-            return None
-
-    def _parse_event_content(self, lines: list[str]) -> tuple[str, str, str, str, str]:
+    def _parse_event_content(self, lines: list[str]) -> tuple[str, str, str]:
         """Parse event details from text content.
 
         Typical structure:
@@ -322,12 +289,9 @@ class FaustSource(BaseSource):
             lines: List of text lines from event element.
 
         Returns:
-            Tuple of (title, time, location, price).
+            Tuple of (title, location, price).
         """
         title = ""
-        time_str = "20:00"
-        time_confidence = FALLBACK_TIME
-        expecting_time = False
         location = ""
         price = ""
 
@@ -336,35 +300,7 @@ class FaustSource(BaseSource):
             if re.match(r"^[A-Za-z]{2},\s*\d{1,2}\.\d{1,2}\.\d{2}", line):
                 continue
 
-            # Extract time from "Einlass / Beginn: 14 Uhr" or "Beginn: 19:30 Uhr".
-            time_match = re.search(
-                r"Beginn[:/\s]*(\d{1,2})(?:[:\.](\d{2}))?\s*Uhr?",
-                line,
-                re.IGNORECASE,
-            )
-            if time_match:
-                hour = int(time_match.group(1))
-                minute = time_match.group(2) or "00"
-                time_str = f"{hour:02d}:{minute}"
-                time_confidence = CONFIRMED_TIME
-                expecting_time = False
-                continue
-
-            # Also check for simple time format
-            if "Einlass" in line or "Beginn" in line or expecting_time:
-                simple_time = re.search(
-                    r"(\d{1,2})(?:[:\.](\d{2}))?\s*Uhr",
-                    line,
-                    re.IGNORECASE,
-                )
-                if simple_time:
-                    hour = int(simple_time.group(1))
-                    minute = simple_time.group(2) or "00"
-                    time_str = f"{hour:02d}:{minute}"
-                    time_confidence = CONFIRMED_TIME
-                    expecting_time = False
-                else:
-                    expecting_time = True
+            if _TIME_LINE.search(line):
                 continue
 
             # Extract price (VVK/AK pattern)
@@ -392,10 +328,10 @@ class FaustSource(BaseSource):
                 continue
 
             # First substantial line is likely the title
-            if not title and len(line) > 3 and not line.startswith("Einlass"):
+            if not title and len(line) > 3:
                 title = line
 
-        return title, time_str, time_confidence, location, price
+        return title, location, price
 
     def _extract_image_url(self, link: Tag) -> str:
         """Extract image URL from event link.

@@ -14,8 +14,10 @@ from typing import TYPE_CHECKING
 from boringhannover.availability import listing_status
 from boringhannover.constants import BERLIN_TZ, MAX_OCCASIONS
 from boringhannover.event_time import (
+    FALLBACK_TIME,
     get_display_time,
     get_time_confidence,
+    has_started,
 )
 from boringhannover.genre import normalize_genre
 from boringhannover.languages import parse_language_label
@@ -200,7 +202,11 @@ def _occasion_summary(
     upcoming = [
         item
         for event, item in zip(bundle.events, programme, strict=True)
-        if event.date >= generated_at
+        if not has_started(
+            event.date,
+            generated_at,
+            fallback_time=get_time_confidence(event) == FALLBACK_TIME,
+        )
     ]
     preview = upcoming[:3] if upcoming else programme[:3]
     locations = {event.venue for event in bundle.events if event.venue}

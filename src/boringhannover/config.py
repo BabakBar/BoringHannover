@@ -11,6 +11,7 @@ from typing import Final
 
 __all__ = [
     "ASTOR_API_URL",
+    "ENGLISH_MONTH_MAP",
     "GERMAN_MONTH_MAP",
     "MAX_REMOTE_PAGES",
     "REQUEST_TIMEOUT_SECONDS",
@@ -71,3 +72,14 @@ GERMAN_MONTH_MAP: Final[dict[str, int]] = {
     "dec": 12,
 }
 """Mapping of German month names/abbreviations to month numbers."""
+
+ENGLISH_MONTH_MAP: Final[dict[str, int]] = {
+    "january": 1,
+    "february": 2,
+    "march": 3,
+    "june": 6,
+    "july": 7,
+    "october": 10,
+    "december": 12,
+}
+"""English month names that German does not share, for bilingual venues."""

@@ -16,14 +16,16 @@ Website: https://www.erhardt.cafe/events
 from __future__ import annotations
 
 import logging
-from datetime import datetime
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME, has_started
+from boringhannover.date_parsing import EventStart, parse_iso_start
 from boringhannover.models import Event
 from boringhannover.sanitize import truncate_text
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
+
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 __all__ = ["ErhardtCafeSource"]
@@ -72,7 +74,7 @@ class ErhardtCafeSource(BaseSource):
         "https://www.erhardt.cafe/_api/wix-events-web/v1/events"
     )
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch events from Erhardt Café via Wix Events API.
 
         1. Fetches dynamic instance token from /_api/v2/dynamicmodel
@@ -94,7 +96,7 @@ class ErhardtCafeSource(BaseSource):
                 return []
 
             # Step 2: Fetch events from API
-            events = self._fetch_events_from_api(client, instance)
+            events = self._fetch_events_from_api(client, instance, now)
 
         # Sort by date
         events.sort(key=lambda e: e.date)
@@ -136,12 +138,15 @@ class ErhardtCafeSource(BaseSource):
             logger.warning("Failed to fetch dynamicmodel: %s", exc)
             return None
 
-    def _fetch_events_from_api(self, client: Any, instance: str) -> list[Event]:
+    def _fetch_events_from_api(
+        self, client: Any, instance: str, now: datetime
+    ) -> list[Event]:
         """Fetch events from Wix Events API.
 
         Args:
             client: HTTP client instance.
             instance: Wix instance token.
+            now: The run's clock.
 
         Returns:
             List of parsed Event objects.
@@ -160,7 +165,7 @@ class ErhardtCafeSource(BaseSource):
             logger.debug("API returned %d events (total: %d)", len(event_list), total)
 
             for event_data in event_list:
-                event = self._parse_wix_event(event_data)
+                event = self._parse_wix_event(event_data, now)
                 if event:
                     events.append(event)
 
@@ -170,12 +175,13 @@ class ErhardtCafeSource(BaseSource):
         return events
 
     def _parse_wix_event(
-        self, event_data: dict[str, Any], *, now: datetime | None = None
+        self, event_data: dict[str, Any], now: datetime
     ) -> Event | None:
         """Parse a single Wix event into an Event object.
 
         Args:
             event_data: Raw event dict from Wix Events API.
+            now: The run's clock; an event that has started is left out.
 
         Returns:
             Parsed Event or None if parsing fails.
@@ -193,21 +199,14 @@ class ErhardtCafeSource(BaseSource):
             if not start_date_str:
                 return None
 
-            # Parse ISO format date: "2025-10-15T17:00:00.000Z"
-            # Convert from UTC to local time (Europe/Berlin)
-            event_date = self._parse_iso_date(start_date_str)
-            if not event_date:
+            # UTC, such as "2025-10-15T17:00:00.000Z".
+            start = parse_iso_start(start_date_str)
+            if start is None:
                 return None
-
-            # Get formatted time from scheduling (None if not available)
-            time_str = scheduling.get("startTimeFormatted") or ""
-            time_confidence = CONFIRMED_TIME if time_str else FALLBACK_TIME
-
-            if has_started(
-                event_date,
-                now or datetime.now(BERLIN_TZ),
-                fallback_time=time_confidence == FALLBACK_TIME,
-            ):
+            # Wix always sends a time, and formats it only if it is announced.
+            if not scheduling.get("startTimeFormatted"):
+                start = EventStart(start.day)
+            if start.has_passed(now):
                 return None
 
             # Get location
@@ -226,13 +225,12 @@ class ErhardtCafeSource(BaseSource):
 
             return Event(
                 title=title,
-                date=event_date,
+                date=start.at,
                 venue=self.source_name,
                 url=event_url,
                 category="radar",
                 metadata={
-                    "time": time_str or event_date.strftime("%H:%M"),
-                    "time_confidence": time_confidence,
+                    **start.metadata(),
                     "event_type": event_type,
                     "address": address,
                     "description": truncate_text(description, 200)
@@ -243,38 +241,6 @@ class ErhardtCafeSource(BaseSource):
 
         except Exception as exc:
             logger.debug("Error parsing Wix event: %s", exc)
-            return None
-
-    def _parse_iso_date(self, date_str: str) -> datetime | None:
-        """Parse ISO format date string to datetime in Berlin timezone.
-
-        Handles formats like:
-        - "2025-10-15T17:00:00.000Z"
-        - "2025-10-15T17:00:00Z"
-
-        Args:
-            date_str: ISO format date string (UTC with Z suffix).
-
-        Returns:
-            Parsed datetime in Europe/Berlin timezone, or None.
-        """
-        try:
-            # Remove milliseconds if present: "2025-10-15T17:00:00.000Z" -> "2025-10-15T17:00:00Z"
-            if ".000Z" in date_str:
-                date_str = date_str.replace(".000Z", "Z")
-
-            # Replace Z with +00:00 for proper UTC parsing
-            if date_str.endswith("Z"):
-                date_str = date_str[:-1] + "+00:00"
-
-            # Parse as timezone-aware UTC datetime
-            utc_date = datetime.fromisoformat(date_str)
-
-            # Convert to Berlin time (handles DST automatically)
-            return utc_date.astimezone(BERLIN_TZ)
-
-        except ValueError as exc:
-            logger.debug("Failed to parse date '%s': %s", date_str, exc)
             return None
 
     def _infer_event_type(self, title: str) -> str:

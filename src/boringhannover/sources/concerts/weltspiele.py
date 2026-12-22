@@ -9,16 +9,17 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from bs4 import BeautifulSoup, Tag
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.date_parsing import log_unknown_month, lookup_german_month
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.date_parsing import EventStart, parse_day, parse_event_start
 from boringhannover.models import Event
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
+
+
+if TYPE_CHECKING:
+    from datetime import date, datetime
 
 
 __all__ = ["WeltspieleSource"]
@@ -26,27 +27,10 @@ __all__ = ["WeltspieleSource"]
 logger = logging.getLogger(__name__)
 
 
-ENGLISH_MONTH_MAP = {
-    "january": 1,
-    "february": 2,
-    "march": 3,
-    "april": 4,
-    "may": 5,
-    "june": 6,
-    "july": 7,
-    "august": 8,
-    "september": 9,
-    "october": 10,
-    "november": 11,
-    "december": 12,
-}
-
-
 @dataclass(frozen=True)
 class _ProgramEntry:
     title: str
-    day: int
-    month: int
+    day: date
     url: str
     tag: str | None
     lineup: str | None
@@ -81,7 +65,7 @@ class WeltspieleSource(BaseSource):
     SELECTOR_SHOW_DATE: ClassVar[str] = ".show-date"
     SELECTOR_EVENT_TITLE: ClassVar[str] = "h1.event-title"
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch club events from Weltspiele.
 
         Returns:
@@ -93,36 +77,32 @@ class WeltspieleSource(BaseSource):
             response = client.get(self.PROGRAM_URL)
             response.raise_for_status()
             soup = BeautifulSoup(response.text, "html.parser")
-            program_entries = self._parse_program(soup)
+            program_entries = self._parse_program(soup, now)
 
             events: list[Event] = []
             for entry in program_entries:
-                event = self._build_event(client, entry)
-                if event:
-                    events.append(event)
-                    if self.max_events and len(events) >= self.max_events:
-                        break
+                events.append(self._build_event(client, entry, now))
+                if self.max_events and len(events) >= self.max_events:
+                    break
 
         logger.info("Found %d events from %s", len(events), self.source_name)
         return events
 
-    def _parse_program(self, soup: BeautifulSoup) -> list[_ProgramEntry]:
+    def _parse_program(self, soup: BeautifulSoup, now: datetime) -> list[_ProgramEntry]:
         """Parse the program overview page into entries."""
         entries: list[_ProgramEntry] = []
         for month_block in soup.select(self.SELECTOR_MONTH):
             month_title = month_block.select_one(self.SELECTOR_MONTH_TITLE)
             month_name = month_title.get_text(strip=True) if month_title else ""
-            month_num = self._parse_month(month_name)
-            if not month_num:
-                continue
-
             for item in month_block.select(self.SELECTOR_EVENT):
-                entry = self._parse_program_event(item, month_num)
+                entry = self._parse_program_event(item, month_name, now)
                 if entry:
                     entries.append(entry)
         return entries
 
-    def _parse_program_event(self, item: Tag, month_num: int) -> _ProgramEntry | None:
+    def _parse_program_event(
+        self, item: Tag, month_name: str, now: datetime
+    ) -> _ProgramEntry | None:
         link = item.find_parent("a", href=True)
         url = str(link.get("href", "")).strip() if link else ""
         if not url:
@@ -135,7 +115,11 @@ class WeltspieleSource(BaseSource):
         day_match = re.search(r"(\d{1,2})", day_text)
         if not day_match:
             return None
-        day = int(day_match.group(1))
+        day = parse_day(
+            f"{day_match.group(1)} {month_name}", source_key="weltspiele", now=now
+        )
+        if day is None:
+            return None
 
         title = self._extract_title(item)
         if not title:
@@ -149,7 +133,6 @@ class WeltspieleSource(BaseSource):
         return _ProgramEntry(
             title=title,
             day=day,
-            month=month_num,
             url=url,
             tag=tag,
             lineup=lineup,
@@ -174,26 +157,12 @@ class WeltspieleSource(BaseSource):
         text = " ".join(text.split())
         return text or None
 
-    def _build_event(self, client, entry: _ProgramEntry) -> Event | None:
-        event_date = self._compose_date(entry.day, entry.month)
-        if not event_date:
-            return None
-
-        time_str = None
-        time_confidence = FALLBACK_TIME
-        page_title = None
+    def _build_event(self, client, entry: _ProgramEntry, now: datetime) -> Event:
         show_date, page_title, page_ok = self._fetch_event_page(client, entry.url)
-        if show_date:
-            parsed = self._parse_show_date(show_date)
-            if parsed:
-                event_date = parsed
-                time_str = event_date.strftime("%H:%M")
-                time_confidence = CONFIRMED_TIME
-
-        if not time_str:
-            time_str = "22:00"
-            event_date = event_date.replace(hour=22, minute=0)
-            time_confidence = FALLBACK_TIME
+        # The event page adds the time: "Sat 27 January 22:00-10:00".
+        start = parse_event_start(
+            show_date or "", source_key="weltspiele", now=now
+        ) or EventStart(entry.day)
 
         title = page_title or entry.title
 
@@ -201,13 +170,12 @@ class WeltspieleSource(BaseSource):
 
         return Event(
             title=title,
-            date=event_date,
+            date=start.at,
             venue=self.source_name,
             url=event_url,
             category="radar",
             metadata={
-                "time": time_str,
-                "time_confidence": time_confidence,
+                **start.metadata(),
                 "subtitle": entry.lineup[:200] if entry.lineup else "",
                 "event_type": entry.tag or "club",
                 "address": self.ADDRESS,
@@ -231,63 +199,3 @@ class WeltspieleSource(BaseSource):
         title_elem = soup.select_one(self.SELECTOR_EVENT_TITLE)
         title = title_elem.get_text(strip=True) if title_elem else None
         return show_date, title or None, page_ok
-
-    def _parse_show_date(self, text: str) -> datetime | None:
-        """Parse show-date string like 'Sat 27 January 22:00-10:00'."""
-        if not text:
-            return None
-
-        time_match = re.search(r"(\d{1,2}:\d{2})", text)
-        if not time_match:
-            return None
-        time_str = time_match.group(1)
-
-        date_match = re.search(r"(\d{1,2})\s+([A-Za-zÄÖÜäöü]+)", text)
-        if not date_match:
-            return None
-        day = int(date_match.group(1))
-        month_name = date_match.group(2)
-        month = self._parse_month(month_name, raw_value=text)
-        if not month:
-            return None
-
-        base = self._compose_date(day, month)
-        if not base:
-            return None
-
-        hour, minute = (int(part) for part in time_str.split(":", 1))
-        return base.replace(hour=hour, minute=minute)
-
-    def _parse_month(
-        self, month_name: str, *, raw_value: str | None = None
-    ) -> int | None:
-        if not month_name:
-            return None
-        key = month_name.strip().lower()
-        if key in ENGLISH_MONTH_MAP:
-            return ENGLISH_MONTH_MAP[key]
-        month = lookup_german_month(key)
-        if month is None:
-            log_unknown_month(
-                month_name,
-                source_key="weltspiele",
-                raw_value=raw_value or month_name,
-            )
-        return month
-
-    def _compose_date(self, day: int, month: int) -> datetime | None:
-        """Compose a Berlin-tz datetime from day/month with a future-aware year."""
-        try:
-            today = datetime.now(BERLIN_TZ)
-            year = today.year
-            dt = datetime(year, month, day, 20, 0, tzinfo=BERLIN_TZ)
-        except ValueError:
-            return None
-
-        # If the date is in the past, roll to next year.
-        if dt.date() < (today.date() - timedelta(days=1)):
-            try:
-                dt = dt.replace(year=year + 1)
-            except ValueError:
-                return None
-        return dt

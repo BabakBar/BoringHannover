@@ -272,7 +272,7 @@ def test_run_publishes_only_safe_source_outcomes(
         source_name = "Venue"
         source_type = "concert"
 
-        def fetch(self) -> list[Event]:
+        def fetch(self, *, now: datetime) -> list[Event]:
             if venue == "fails":
                 msg = "venue unreachable"
                 raise ConnectionError(msg)
@@ -1072,7 +1072,7 @@ def test_weekday_schedule_upgrade_requires_unchanged_prior_source_evidence(
     class LocalCalendar(HannoverFestivalCalendarSource):
         CALENDAR_URL = f"{local_site.url}{LISTING_PATH}"
 
-    (current,) = LocalCalendar().discover_occasions()
+    (current,) = LocalCalendar().discover_occasions(now=now)
     # The previous parser kept this same source window and wording unparsed.
     prior = replace(
         current,

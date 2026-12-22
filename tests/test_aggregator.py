@@ -78,7 +78,7 @@ def test_window_runs_through_the_end_of_berlin_day_14(
         source_name = "Static"
         source_type = "cinema"
 
-        def fetch(self) -> list[Event]:
+        def fetch(self, *, now: datetime) -> list[Event]:
             return [
                 Event(
                     title=f"{category} {when.isoformat()}",
@@ -136,7 +136,7 @@ def test_date_only_events_stay_listed_for_their_whole_berlin_day() -> None:
         source_name = "Static"
         source_type = "concert"
 
-        def fetch(self) -> list[Event]:
+        def fetch(self, *, now: datetime) -> list[Event]:
             return [
                 Event(
                     title=title,
@@ -185,11 +185,11 @@ def test_fetch_and_discovery_outcomes_stay_distinct() -> None:
         source_name = "Broken"
         source_type = "concert"
 
-        def fetch(self) -> list[Event]:
+        def fetch(self, *, now: datetime) -> list[Event]:
             msg = "venue moved"
             raise ConnectionError(msg)
 
-        def discover_occasions(self) -> list[OccasionDefinition]:
+        def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
             return [fest]
 
     class OwnOccasion(BaseSource):
@@ -197,7 +197,7 @@ def test_fetch_and_discovery_outcomes_stay_distinct() -> None:
         source_type = "festival"
         occasion = fest
 
-        def fetch(self) -> list[Event]:
+        def fetch(self, *, now: datetime) -> list[Event]:
             return []
 
     class Disabled(OwnOccasion):

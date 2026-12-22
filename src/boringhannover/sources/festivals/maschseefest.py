@@ -4,32 +4,35 @@ from __future__ import annotations
 
 import html
 import logging
-import re
 from dataclasses import dataclass, replace
 from datetime import date as date_type
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 from typing import TYPE_CHECKING, ClassVar, cast
 from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
-from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
-from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
+from boringhannover.constants import EVENT_LOOKAHEAD_DAYS
+from boringhannover.date_parsing import (
+    Clock,
+    EventStart,
+    parse_day,
+    parse_start_time,
+)
 from boringhannover.models import Event
 from boringhannover.occasions import OccasionDefinition, classify_programme_item
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
 
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     import httpx
     from bs4 import Tag
 
 __all__ = ["MaschseefestSource"]
 
 logger = logging.getLogger(__name__)
-
-_DATE_PATTERN = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})")
-_TIME_PATTERN = re.compile(r"(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,8 +42,8 @@ class _ProgrammeEntry:
     url: str
     title: str | None = None
     date: date_type | None = None
-    start_time: str | None = None
-    end_time: str | None = None
+    start_time: Clock | None = None
+    end_time: Clock | None = None
     venue: str | None = None
     description: str | None = None
     image_url: str | None = None
@@ -66,7 +69,6 @@ class MaschseefestSource(BaseSource):
     REST_URL: ClassVar[str] = f"{BASE_URL}/wp-json/wp/v2/cpt_veranstaltungen"
     SEASON_START: ClassVar[date_type] = date_type(2026, 7, 22)
     SEASON_END: ClassVar[date_type] = date_type(2026, 8, 9)
-    FALLBACK_START_TIME: ClassVar[time] = time(12, 0)
     occasion: ClassVar[OccasionDefinition | None] = OccasionDefinition(
         id="maschseefest-2026",
         slug="maschseefest-2026",
@@ -83,9 +85,8 @@ class MaschseefestSource(BaseSource):
         ),
     )
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch events in the aggregation horizon during the 2026 season."""
-        now = datetime.now(BERLIN_TZ)
         if not self._is_active(now.date()):
             logger.info("%s is outside its active 2026 season", self.source_name)
             return []
@@ -383,23 +384,19 @@ class MaschseefestSource(BaseSource):
             msg = f"Incomplete Maschseefest entry: {entry.url}"
             raise ValueError(msg)
 
-        start_time = self._time_value(entry.start_time) or self.FALLBACK_START_TIME
-        time_confidence = (
-            CONFIRMED_TIME if entry.start_time is not None else FALLBACK_TIME
-        )
+        start = EventStart(entry.date, entry.start_time)
         description = entry.description or ""
         programme_category = classify_programme_item(entry.title, description)
 
         return Event(
             title=entry.title,
-            date=datetime.combine(entry.date, start_time, tzinfo=BERLIN_TZ),
+            date=start.at,
             venue=entry.venue or self.source_name,
             url=entry.url,
             category="radar",
             metadata={
-                "time": entry.start_time or self.FALLBACK_START_TIME.strftime("%H:%M"),
-                "time_confidence": time_confidence,
-                "end_time": entry.end_time or "",
+                **start.metadata(),
+                "end_time": str(entry.end_time or ""),
                 "event_type": "festival",
                 "occasion_id": "maschseefest-2026",
                 "programme_category": programme_category or "",
@@ -439,34 +436,11 @@ class MaschseefestSource(BaseSource):
 
     @staticmethod
     def _parse_date(value: str | None) -> date_type | None:
-        if value is None:
-            return None
-        match = _DATE_PATTERN.search(value)
-        if match is None:
-            return None
-        day, month, year = match.groups()
-        try:
-            return date_type(int(year), int(month), int(day))
-        except ValueError:
-            return None
+        return parse_day(value or "", source_key="maschseefest")
 
     @staticmethod
-    def _parse_time(value: str | None) -> str | None:
-        if value is None:
-            return None
-        match = _TIME_PATTERN.search(value)
-        if match is None:
-            return None
-        hour, minute = match.groups()
-        return f"{int(hour):02d}:{minute}"
-
-    @staticmethod
-    def _time_value(value: str | None) -> time | None:
-        parsed = MaschseefestSource._parse_time(value)
-        if parsed is None:
-            return None
-        hour, minute = parsed.split(":")
-        return time(int(hour), int(minute))
+    def _parse_time(value: str | None) -> Clock | None:
+        return parse_start_time(value or "")
 
     @staticmethod
     def _clean_text(value: str) -> str:

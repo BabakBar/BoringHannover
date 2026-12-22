@@ -133,11 +133,11 @@ class HannoverFestivalCalendarSource(BaseSource):
         "https://github.com/BabakBar/BoringHannover)"
     )
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Return no timeline events; this source discovers parent occasions."""
         return []
 
-    def discover_occasions(self) -> list[OccasionDefinition]:
+    def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
         """Fetch and normalize the current official festival index.
 
         Returns the complete inventory, which is empty only when every card
@@ -154,7 +154,7 @@ class HannoverFestivalCalendarSource(BaseSource):
             html, gaps = self._fetch_calendar_html(client, self.CALENDAR_URL)
             listed, unread = self._parse_calendar(html)
             occasions = [
-                self._enrich_from_detail(client, occasion) for occasion in listed
+                self._enrich_from_detail(client, occasion, now) for occasion in listed
             ]
 
         unlocated = [occasion.name for occasion in occasions if not occasion.location]
@@ -168,7 +168,7 @@ class HannoverFestivalCalendarSource(BaseSource):
             occasion
             for occasion in occasions
             if not occasion.location
-            and self._within_horizon(occasion)
+            and self._within_horizon(occasion, now)
             and not self._is_outside_city(f"{occasion.name} {occasion.source_summary}")
         ]
         occasions = [
@@ -431,6 +431,7 @@ class HannoverFestivalCalendarSource(BaseSource):
         self,
         client: httpx.Client,
         occasion: OccasionDefinition,
+        now: datetime,
     ) -> OccasionDefinition:
         """Read official detail rows for occasions inside the discovery horizon.
 
@@ -438,7 +439,7 @@ class HannoverFestivalCalendarSource(BaseSource):
         listing's own. Like load-more pages, the page is requested from the
         listing's origin.
         """
-        if not self._within_horizon(occasion):
+        if not self._within_horizon(occasion, now):
             return occasion
 
         listing = urlparse(self.CALENDAR_URL)
@@ -460,9 +461,9 @@ class HannoverFestivalCalendarSource(BaseSource):
         return self._apply_detail(occasion, response.text)
 
     @staticmethod
-    def _within_horizon(occasion: OccasionDefinition) -> bool:
+    def _within_horizon(occasion: OccasionDefinition, now: datetime) -> bool:
         """Whether an occasion starts by the end of today's discovery horizon."""
-        today = datetime.now(BERLIN_TZ).date()
+        today = now.astimezone(BERLIN_TZ).date()
         return occasion.start_date <= today + timedelta(days=OCCASION_LOOKAHEAD_DAYS)
 
     @classmethod

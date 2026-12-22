@@ -142,7 +142,7 @@ def test_failed_detail_page_keeps_the_card_without_inventing_a_start_time(
     events = _programme_events(local_site, IN_SEASON)
 
     festival = next(event for event in events if event.title == "NP-Sommerfestival")
-    assert festival.date == datetime(2026, 8, 9, 12, 0, tzinfo=BERLIN_TZ)
+    assert festival.date.date() == date(2026, 8, 9)
     assert festival.venue == "Maschseefest"
     assert festival.metadata["time_confidence"] == "fallback"
     assert NP_DETAIL_PATH in local_site.requests

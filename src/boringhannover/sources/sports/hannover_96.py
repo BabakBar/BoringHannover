@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from ics import Calendar
 
-from boringhannover.constants import BERLIN_TZ
-from boringhannover.event_time import CONFIRMED_TIME
+from boringhannover.date_parsing import EventStart
 from boringhannover.models import Event
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
+
+
+if TYPE_CHECKING:
+    from datetime import datetime
 
 
 __all__ = ["Hannover96Source"]
@@ -66,14 +68,14 @@ class Hannover96Source(BaseSource):
         r"^(?P<competition>[^:]+):\s+Hannover 96\s+-\s+(?P<opponent>.+)$"
     )
 
-    def fetch(self) -> list[Event]:
+    def fetch(self, *, now: datetime) -> list[Event]:
         """Fetch Hannover 96's official calendar and return home matches."""
         logger.info("Fetching home matches from %s", self.source_name)
 
         with create_http_client() as client:
             response = client.get(self.ICAL_URL)
             response.raise_for_status()
-            events = self._parse_calendar(response.text)
+            events = self._parse_calendar(response.text, now)
 
         logger.info("Found %d home matches from %s", len(events), self.source_name)
         return events
@@ -81,18 +83,8 @@ class Hannover96Source(BaseSource):
     def _parse_calendar(
         self,
         ics_text: str,
-        *,
-        now: datetime | None = None,
+        now: datetime,
     ) -> list[Event]:
-        reference_time = now or datetime.now(BERLIN_TZ)
-        if (
-            reference_time.tzinfo is None
-            or reference_time.tzinfo.utcoffset(reference_time) is None
-        ):
-            reference_time = reference_time.replace(tzinfo=BERLIN_TZ)
-        else:
-            reference_time = reference_time.astimezone(BERLIN_TZ)
-
         try:
             calendar = Calendar(ics_text)
         except Exception as exc:
@@ -103,7 +95,7 @@ class Hannover96Source(BaseSource):
 
         events: list[Event] = []
         for ics_event in sorted(calendar.events, key=lambda event: event.begin):
-            event = self._parse_event(ics_event, reference_time)
+            event = self._parse_event(ics_event, now)
             if event is None:
                 continue
             events.append(event)
@@ -124,20 +116,15 @@ class Hannover96Source(BaseSource):
         begin = getattr(ics_event, "begin", None)
         if begin is None:
             return None
-        event_date = begin.datetime
-        if event_date.tzinfo is None or event_date.tzinfo.utcoffset(event_date) is None:
-            event_date = event_date.replace(tzinfo=BERLIN_TZ)
-        else:
-            event_date = event_date.astimezone(BERLIN_TZ)
-        if event_date < now:
+        start = EventStart.from_datetime(begin.datetime)
+        if start.has_passed(now):
             return None
 
         competition, raw_opponent = match
         opponent = self._expand_opponent(raw_opponent)
         venue = self._extract_venue(ics_event, description)
         metadata = {
-            "time": event_date.strftime("%H:%M"),
-            "time_confidence": CONFIRMED_TIME,
+            **start.metadata(),
             "event_type": "sport",
             "competition": competition,
             "opponent": opponent,
@@ -147,7 +134,7 @@ class Hannover96Source(BaseSource):
 
         return Event(
             title=f"Hannover 96 vs. {opponent}",
-            date=event_date,
+            date=start.at,
             venue=venue,
             url=self.SCHEDULE_URL,
             category="radar",
