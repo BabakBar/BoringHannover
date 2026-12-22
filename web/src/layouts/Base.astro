@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { getDataProvenance } from '../data/loader';
 import { publicProvenance } from '../data/provenance';
+import { themeInitScript } from '../utils/theme';
 
 const provenance = publicProvenance(getDataProvenance());
 
@@ -225,18 +226,7 @@ const structuredData = siteUrl ? toJsonLd({
     <title>{title}</title>
 
     <!-- Theme initialization (prevents flash) -->
-    <script is:inline>
-      (function() {
-        const saved = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = saved === 'dark' || (!saved && prefersDark);
-
-        if (isDark) {
-          document.documentElement.classList.add('dark');
-          document.getElementById('theme-color')?.setAttribute('content', '#0a0a0a');
-        }
-      })();
-    </script>
+    <script is:inline set:html={themeInitScript}></script>
 
     <!-- Umami Analytics, proxied first-party (optional; configured via PUBLIC_UMAMI_* env vars) -->
     {analytics && umamiWebsiteId && (

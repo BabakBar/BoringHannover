@@ -898,6 +898,37 @@ test('the occasion sheet puts About before practical facts and works without JS 
         const summary = reader.locator('[data-index-summary]');
         await summary.filter({ hasText: ` on ${dayHeading(day(1))}.` }).waitFor();
         expect(await summary.textContent()).toBe(`${count} occasions on ${dayHeading(day(1))}.`);
+
+        // Strict privacy settings make any localStorage access throw. The
+        // saved theme is then lost, but the toggle and the page still work.
+        for (const blocked of [false, true]) {
+          const context = await browser.newContext({ colorScheme: 'light' });
+          if (blocked) {
+            await context.addInitScript(() => {
+              Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('Access is denied', 'SecurityError'); },
+              });
+            });
+          }
+          const themed = await context.newPage();
+          const errors: string[] = [];
+          themed.on('pageerror', (error) => errors.push(error.message));
+          const dark = () => themed.evaluate(() => document.documentElement.classList.contains('dark'));
+          // One page per header, which share the theme module.
+          for (const path of ['/', '/how-it-works/']) {
+            await themed.goto(`http://127.0.0.1:${server.port}${path}`);
+            const toggle = themed.locator('#theme-toggle');
+            const before = await dark();
+            await toggle.click();
+            expect(await dark()).toBe(!before);
+            expect(await toggle.getAttribute('aria-pressed')).toBe(String(!before));
+            expect(await themed.locator('#theme-color').getAttribute('content')).toBe(before ? '#fafaf9' : '#0a0a0a');
+            await themed.reload();
+            expect(await dark(), `${path} blocked=${blocked}`).toBe(blocked ? before : !before);
+          }
+          expect(errors).toEqual([]);
+          await context.close();
+        }
       } finally {
         await browser.close();
       }

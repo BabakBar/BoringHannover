@@ -180,14 +180,17 @@ test('rejects path traversal, mismatched identity, and symlink escapes', () => {
   symlinkSync(external, join(config.dataRoot, occasion.programmePath));
   expect(() => readSnapshot(config, now)).toThrow('outside');
 });
-test('orphan files are counted without deletion; public provenance excludes paths', () => {
+test('orphan files are counted without deletion; public provenance is an allowlist', () => {
   const { config, write } = setup();
   write(feed());
   writeFileSync(join(config.dataRoot, 'occasions/orphan.json'), '{}');
   const snapshot = readSnapshot(config, now);
   expect(snapshot.provenance.orphanCount).toBe(1);
   expect(snapshot.provenance.revision).toMatch(/^[a-f0-9]{64}$/);
-  expect(publicProvenance(snapshot.provenance)).not.toHaveProperty('dataRoot');
+  // An allowlist: a new internal field must not reach the public meta tag.
+  expect(Object.keys(publicProvenance(snapshot.provenance)).sort()).toEqual([
+    'concertCount', 'movieCount', 'occasionCount', 'revision', 'updatedAtISO', 'week', 'year',
+  ]);
   expect(JSON.stringify(publicProvenance(snapshot.provenance))).not.toContain(
     config.dataRoot,
   );

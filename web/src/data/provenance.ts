@@ -35,9 +35,15 @@ export function createProvenance(
   };
 }
 
+/** What every page may state about its data. Add a field here only on purpose. */
 export function publicProvenance({
-  dataRoot: _dataRoot,
-  ...publicFields
+  revision,
+  week,
+  year,
+  updatedAtISO,
+  movieCount,
+  concertCount,
+  occasionCount,
 }: Provenance) {
-  return publicFields;
+  return { revision, week, year, updatedAtISO, movieCount, concertCount, occasionCount };
 }
