@@ -54,6 +54,12 @@ logger = logging.getLogger(__name__)
 GITHUB_API_BASE: Final[str] = "https://api.github.com"
 WEB_EVENTS_REPO_PATH: Final[str] = "web/output/web_events.json"
 WEB_OCCASIONS_REPO_DIR: Final[str] = "web/output/occasions"
+# Names the scraper, not the owner of the token. The address belongs to no GitHub
+# account, so the commits are not attributed to a person either.
+COMMIT_IDENTITY: Final[dict[str, str]] = {
+    "name": "BoringHannover scraper",
+    "email": "scraper@boringhannover.de",
+}
 COMMIT_MESSAGE: Final[str] = "chore: update weekly event data [automated]"
 # Each attempt re-reads and re-reconciles; a branch that keeps moving means
 # another writer is active, which is an incident rather than something to outwait.
@@ -234,6 +240,8 @@ def _commit_snapshot(
         message=COMMIT_MESSAGE,
         tree=tree,
         parents=[state.revision],
+        author=COMMIT_IDENTITY,
+        committer=COMMIT_IDENTITY,
     )
     _advance(github, prefix, state, commit)
     logger.info(

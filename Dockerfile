@@ -70,9 +70,8 @@ ENV PATH="/app/.venv/bin:$PATH" \
     # Default log level
     LOG_LEVEL=INFO
 
-# Health check - verify Python and package are accessible
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import boringhannover; print('OK')" || exit 1
+# No HEALTHCHECK: this container only waits for scheduled runs, so a check could
+# only prove that it idles. A failed run exits non-zero in the scheduler instead.
 
 # Keep container alive - actual scraping done by Coolify scheduled tasks
 CMD ["tail", "-f", "/dev/null"]

@@ -186,8 +186,14 @@ class LocalGitHub:
     )
     lose: dict[tuple[str, str], int] = field(default_factory=dict)
 
-    def git(self, *args: str, stdin: bytes = b"", index: Path | None = None) -> str:
-        env = {**os.environ, **GIT_IDENTITY, "GIT_DIR": str(self.git_dir)}
+    def git(
+        self,
+        *args: str,
+        stdin: bytes = b"",
+        index: Path | None = None,
+        identity: dict[str, str] = GIT_IDENTITY,
+    ) -> str:
+        env = {**os.environ, **identity, "GIT_DIR": str(self.git_dir)}
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
         return subprocess.run(
@@ -360,8 +366,19 @@ def local_github(
             return 201, {"sha": github.git("write-tree", index=index).strip()}
         if method == "POST" and rest == "/git/commits":
             parents = [arg for parent in payload["parents"] for arg in ("-p", parent)]
+            identity = {
+                f"GIT_{role.upper()}_{key.upper()}": payload[role][key]
+                for role in ("author", "committer")
+                if role in payload
+                for key in ("name", "email")
+            }
             sha = github.git(
-                "commit-tree", payload["tree"], *parents, "-m", payload["message"]
+                "commit-tree",
+                payload["tree"],
+                *parents,
+                "-m",
+                payload["message"],
+                identity=GIT_IDENTITY | identity,
             ).strip()
             return 201, {"sha": sha}
         if method == "PATCH" and rest == "/git/refs/heads/master":

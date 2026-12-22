@@ -12,6 +12,7 @@ import argparse
 import errno
 import fcntl
 import logging
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -31,20 +32,16 @@ __all__ = ["main", "run"]
 
 
 def _configure_logging() -> None:
-    """Configure logging for the application.
-
-    Sets up both console and file logging with consistent formatting.
-    """
-    log_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-
+    """Log to stdout, where the container platform collects it, at LOG_LEVEL."""
+    requested = os.getenv("LOG_LEVEL") or "INFO"
+    level = logging.getLevelNamesMapping().get(requested.strip().upper())
     logging.basicConfig(
-        level=logging.INFO,
-        format=log_format,
-        handlers=[
-            logging.StreamHandler(sys.stdout),
-            logging.FileHandler("boringhannover.log", encoding="utf-8"),
-        ],
+        level=logging.INFO if level is None else level,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        stream=sys.stdout,
     )
+    if level is None:
+        logger.warning("Unknown LOG_LEVEL %r; using INFO", requested)
 
 
 logger = logging.getLogger(__name__)
@@ -205,9 +202,9 @@ def main() -> NoReturn:
 
     Loads environment, runs the workflow, and exits with appropriate status code.
     """
+    load_dotenv()
     _configure_logging()
     args = _parse_args()
-    load_dotenv()
 
     success = run(local=bool(getattr(args, "local", False)))
     sys.exit(0 if success else 1)

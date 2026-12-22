@@ -645,6 +645,11 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     (commit, parents, subject), *_ = history
     assert subject == github_sync.COMMIT_MESSAGE
     assert parents == [history[1][0]]
+    scraper = "BoringHannover scraper <scraper@boringhannover.de>"
+    assert (
+        local_github.git("log", "-1", "--format=%an <%ae>|%cn <%ce>", commit).strip()
+        == f"{scraper}|{scraper}"
+    )
     output = tmp_path / "output"
     published = {
         path: raw
