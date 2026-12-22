@@ -21,6 +21,7 @@ from bs4 import BeautifulSoup
 from boringhannover import github_sync, main, source_outcomes
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.constants import BERLIN_TZ
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
 from boringhannover.github_sync import (
     WEB_EVENTS_REPO_PATH,
@@ -1400,10 +1401,15 @@ def test_carry_forward_obeys_berlin_dates_and_confirmed_sparse_appointments(
         root,
         now=prior_time,
     )
-    files = {
-        f"web/output/{path.relative_to(root).as_posix()}": path.read_bytes()
-        for path in [root / "web_events.json", root / "occasions/clock.json"]
-    }
+    # Published before the export wrote deadlines (#150).
+    files = {}
+    for path in [root / "web_events.json", root / "occasions/clock.json"]:
+        record = json.loads(path.read_bytes())
+        for summary in record.get("occasions", [record.get("occasion")]):
+            del summary["deadlines"]
+        files[f"web/output/{path.relative_to(root).as_posix()}"] = json.dumps(
+            record
+        ).encode()
     serve_github_publication(local_site, files)
     # If the branch advances between requests, only the pinned responses are coherent.
     for path, value in list(local_site.pages.items()):
@@ -1431,6 +1437,7 @@ def test_carry_forward_obeys_berlin_dates_and_confirmed_sparse_appointments(
         assert summary["startDate"] == occasion.start_date.isoformat()
         assert summary["endDate"] == end
         assert "imageUrl" not in summary
+        assert summary["deadlines"] == occasion_deadlines(summary)
         assert summary["status"] == (
             "ended" if today > end_date else occasion.status_on(today)
         )
@@ -1673,7 +1680,7 @@ def test_occasion_limit_counts_fresh_and_carried_and_warns_at_80_percent(
         assert len(json.loads(manifest)["occasions"]) == fresh + carried
         # The count binds long before the reader's size budgets do.
         files = [manifest, *(p.read_bytes() for p in root.glob("occasions/*.json"))]
-        assert len(manifest) < MAX_FILE_BYTES / 2
+        assert len(manifest) < MAX_FILE_BYTES * 0.6
         assert sum(map(len, files)) < MAX_PUBLICATION_BYTES / 4
     else:
         with pytest.raises(ValueError, match="exceeds read budget"):

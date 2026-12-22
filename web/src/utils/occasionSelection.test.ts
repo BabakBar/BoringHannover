@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { withDeadlines } from '../data/deadlines';
 import type { OccasionOccurrence, OccasionSummary } from '../data/types';
 import { boardSelection } from './occasionSelection';
 
-const occasion = (slug: string, extra: Partial<OccasionSummary> = {}): OccasionSummary => ({
+const occasion = (slug: string, extra: Partial<OccasionSummary> = {}): OccasionSummary => withDeadlines({
   id: `hannover-festivals:${slug}`,
   slug,
   name: slug,

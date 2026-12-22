@@ -14,7 +14,7 @@ OCCASION_LOOKAHEAD_DAYS = 30
 OCCASION_RETENTION_DAYS = 7
 
 # The publication reader refuses more occasions than this, which bounds its
-# GitHub requests. Measured with 100 markets that each list 30 dates: 0.4 MiB of
-# the 1 MiB file budget and 0.8 of the 8 MiB total, so the count binds first.
+# GitHub requests. Measured with 100 markets that each list 30 dates: 0.5 MiB of
+# the 1 MiB file budget and 1.0 of the 8 MiB total, so the count binds first.
 # Raise it only with new measurements.
 MAX_OCCASIONS = 100

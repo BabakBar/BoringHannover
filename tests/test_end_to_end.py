@@ -24,6 +24,7 @@ from ics import Calendar
 
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.constants import BERLIN_TZ
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.exporters import export_web_json
 from boringhannover.github_sync import carry_forward_occasions
 from boringhannover.models import Event
@@ -142,6 +143,8 @@ def test_calendar_downloads_import_across_dst_and_preserve_unknown_hours() -> No
                 },
             }
         )
+        occasion = payload[-1]["occasion"]
+        occasion["deadlines"] = occasion_deadlines(occasion)
     result = subprocess.run(
         [
             BUN,

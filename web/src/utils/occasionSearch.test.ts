@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { withDeadlines } from '../data/deadlines';
 import type { OccasionSummary } from '../data/types';
 import { isFallbackDescription, searchDescription, searchTitle } from './occasionSearch';
 
 const place = { venue: 'Marktkirche', street: 'Hanns-Lilje-Platz 2', postalCode: '30159', locality: 'Hannover' };
-const occasion = (extra: Partial<OccasionSummary>): OccasionSummary => ({
+const occasion = (extra: Partial<OccasionSummary>): OccasionSummary => withDeadlines({
   id: 'search:x', slug: 'x', name: 'Weihnachtsmarkt Altstadt', kind: 'festival',
   startDate: '2026-12-05', endDate: '2026-12-05', location: 'Altstadt',
   description: 'Weihnachtsmarkt Altstadt at Altstadt. See the source for details.',

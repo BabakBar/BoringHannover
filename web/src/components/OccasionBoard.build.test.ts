@@ -26,7 +26,7 @@ test('the homepage board and day lists follow the reader clock, and start today 
   const short = (offset: number) => new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC', weekday: 'short', day: 'numeric',
   }).format(new Date(`${day(offset)}T00:00:00Z`));
-  const occasion = (slug: string, offset: number, extra: Partial<OccasionSummary> = {}): OccasionSummary => ({
+  const occasion = (slug: string, offset: number, extra: Partial<OccasionSummary> = {}): Omit<OccasionSummary, 'deadlines'> => ({
     id: `board:${slug}`, slug, name: slug, kind: 'festival',
     startDate: day(offset), endDate: day(offset), location: `${slug} venue`,
     description: 'See the source for details.', sourceUrl: 'https://example.com/festival',

@@ -1,6 +1,7 @@
 ---
 import ActiveOccasion from './ActiveOccasion.astro';
 import type { OccasionSummary } from '../data/types';
+import { occasionSchedule } from '../utils/occasionStatus';
 import type { BoardRow } from '../utils/occasionSelection';
 
 interface Props {
@@ -11,11 +12,11 @@ interface Props {
 }
 
 const { occasion, row, coming = false } = Astro.props;
-const { slug, name, startDate, endDate, occurrences, scheduleConfidence, sourceStatus } = occasion;
+const { slug, name } = occasion;
 const dayTrip = occasion.area === 'region' && occasion.place?.municipality
   ? `Day trip · ${occasion.place.municipality}`
   : null;
-const schedule = { name, startDate, endDate, occurrences, scheduleConfidence, sourceStatus };
+const schedule = { name, ...occasionSchedule(occasion) };
 ---
 
 <ActiveOccasion slug={slug}>

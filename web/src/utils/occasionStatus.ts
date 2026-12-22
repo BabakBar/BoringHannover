@@ -5,7 +5,17 @@ import type { OccasionOccurrence, OccasionSummary } from '../data/types';
 export type OccasionSchedule = Pick<
   OccasionSummary,
   'startDate' | 'endDate' | 'occurrences' | 'scheduleConfidence' | 'sourceStatus'
->;
+> & { deadlines: Pick<OccasionSummary['deadlines'], 'closesAt' | 'endedAt'> };
+
+/** The fields of an occasion that a browser script needs, for a data attribute. */
+export function occasionSchedule(occasion: OccasionSummary): OccasionSchedule {
+  const { startDate, endDate, occurrences, scheduleConfidence, sourceStatus } = occasion;
+  const { closesAt, endedAt } = occasion.deadlines;
+  return {
+    startDate, endDate, occurrences, scheduleConfidence, sourceStatus,
+    deadlines: { closesAt, endedAt },
+  };
+}
 
 type OccasionLabelKey =
   | 'cancelled'
@@ -29,7 +39,6 @@ export interface OccasionLabel {
 
 /** Inclusive today..today+30 Berlin horizon, matching OCCASION_LOOKAHEAD_DAYS. */
 export const OCCASION_HORIZON_DAYS = 30;
-export const OCCASION_RETENTION_DAYS = 7;
 
 const LABEL_TEXT: Record<Exclude<OccasionLabelKey, 'in_days'>, string> = {
   cancelled: 'Cancelled',
@@ -65,6 +74,19 @@ export function berlinClock(now: Date): { date: string; minutes: number } {
     date: `${parts.year}-${parts.month}-${parts.day}`,
     minutes: Number(parts.hour) * 60 + Number(parts.minute),
   };
+}
+
+/**
+ * Every instant a Berlin wall time names, earliest first: none in the spring
+ * gap, two in the repeated autumn hour, otherwise one.
+ */
+export function berlinInstants(date: string, time: string): number[] {
+  if (time === '24:00') return berlinInstants(addDays(date, 1), '00:00');
+  const wall = Date.parse(`${date}T${time}:00Z`);
+  return [120, 60].map(offset => wall - offset * 60_000).filter(instant => {
+    const clock = berlinClock(new Date(instant));
+    return clock.date === date && clock.minutes === minutesOf(time);
+  });
 }
 
 function label(key: Exclude<OccasionLabelKey, 'in_days'>): OccasionLabel {
@@ -112,6 +134,14 @@ function confirmedOccurrences(schedule: OccasionSchedule) {
   return parsed ? schedule.occurrences ?? [] : [];
 }
 
+/**
+ * Whether an appointment on Berlin's current date is over by its listed end.
+ * An end at or before the start (20:00–02:00) does not say which day it means.
+ */
+function isOver({ startTime, endTime }: OccasionOccurrence, minutes: number): boolean {
+  return !!endTime && (!startTime || endTime > startTime) && minutes >= minutesOf(endTime);
+}
+
 /** Occurrences not yet over at Berlin `today` and `minutes`. */
 function remainingOccurrences(
   schedule: OccasionSchedule,
@@ -121,28 +151,12 @@ function remainingOccurrences(
   return confirmedOccurrences(schedule).filter(
     (occurrence) =>
       occurrence.date > today ||
-      (occurrence.date === today &&
-        !(occurrence.endTime && minutes >= minutesOf(occurrence.endTime))),
-  );
-}
-
-function hasEndedAt(
-  schedule: OccasionSchedule,
-  today: string,
-  minutes: number,
-): boolean {
-  if (today > schedule.endDate) return true;
-  const occurrences = confirmedOccurrences(schedule);
-  // The final confirmed appointment is over.
-  return (
-    occurrences.length > 0 &&
-    remainingOccurrences(schedule, today, minutes).length === 0 &&
-    occurrences.at(-1)!.date >= schedule.endDate
+      (occurrence.date === today && !isOver(occurrence, minutes)),
   );
 }
 
 /**
- * Whether the occasion is over at `now`, read from its dates alone. A source
+ * Whether the occasion is over at `now`, read from its deadline alone. A source
  * status (Rescheduled, Cancelled) wins the label but never keeps an
  * occasion's actions or onward links alive past its end.
  */
@@ -150,8 +164,7 @@ export function occasionHasEnded(
   schedule: OccasionSchedule,
   now: Date,
 ): boolean {
-  const { date, minutes } = berlinClock(now);
-  return hasEndedAt(schedule, date, minutes);
+  return now.getTime() >= schedule.deadlines.closesAt;
 }
 
 /**
@@ -162,8 +175,8 @@ export function occasionIsCurrent(
   schedule: OccasionSchedule,
   now: Date,
 ): boolean {
+  if (occasionHasEnded(schedule, now)) return false;
   const { date, minutes } = berlinClock(now);
-  if (hasEndedAt(schedule, date, minutes)) return false;
   return !(
     schedule.scheduleConfidence === 'discrete' &&
     confirmedOccurrences(schedule).length > 0 &&
@@ -182,8 +195,8 @@ export function nextAppointment(
   schedule: OccasionSchedule,
   now: Date,
 ): OccasionOccurrence | null {
+  if (occasionHasEnded(schedule, now)) return null;
   const { date: today, minutes } = berlinClock(now);
-  if (hasEndedAt(schedule, today, minutes)) return null;
   const remaining = remainingOccurrences(schedule, today, minutes);
   if (schedule.scheduleConfidence === 'discrete') return remaining[0] ?? null;
   if (schedule.scheduleConfidence !== 'continuous') {
@@ -215,9 +228,7 @@ export function appointmentOn(
 
   const occurrence = confirmedOccurrences(schedule).find(item => item.date === date);
   if (occurrence) {
-    return date === today && occurrence.endTime && minutes >= minutesOf(occurrence.endTime)
-      ? null
-      : occurrence;
+    return date === today && isOver(occurrence, minutes) ? null : occurrence;
   }
   const knownDate = schedule.scheduleConfidence === 'continuous' ||
     (schedule.scheduleConfidence !== 'discrete' && schedule.startDate === schedule.endDate);
@@ -235,9 +246,8 @@ export function staticOccasionLabel(
 ): OccasionLabel {
   const status = sourceStatusLabel(schedule);
   if (status) return status;
-  const today = berlinClock(now).date;
-  if (today > schedule.endDate) return label('ended');
-  if (today < schedule.startDate) return label('upcoming');
+  if (now.getTime() >= schedule.deadlines.endedAt) return label('ended');
+  if (berlinClock(now).date < schedule.startDate) return label('upcoming');
   return label('running');
 }
 
@@ -253,8 +263,8 @@ export function occasionLabel(
   const status = sourceStatusLabel(schedule);
   if (status) return status;
 
+  if (occasionHasEnded(schedule, now)) return label('ended');
   const { date: today, minutes } = berlinClock(now);
-  if (hasEndedAt(schedule, today, minutes)) return label('ended');
 
   // Occurrences count only for a parsed schedule; the schema enforces this
   // too, so a stray list cannot turn into On now.

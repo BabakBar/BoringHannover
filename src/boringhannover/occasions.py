@@ -15,8 +15,8 @@ from typing import TYPE_CHECKING, Literal
 from boringhannover.constants import (
     BERLIN_TZ,
     OCCASION_LOOKAHEAD_DAYS,
-    OCCASION_RETENTION_DAYS,
 )
+from boringhannover.deadlines import ended_at, expires_at
 from boringhannover.keywords import keyword_pattern
 
 
@@ -239,13 +239,9 @@ def occasion_lifecycle(
     now: datetime,
 ) -> OccasionStatus | None:
     """Return the publishable lifecycle, including seven post-end Berlin dates."""
-    today = now.astimezone(BERLIN_TZ).date()
-    if (
-        definition.end_date
-        < today
-        <= definition.end_date + timedelta(days=OCCASION_RETENTION_DAYS)
-    ):
+    if ended_at(definition.end_date) <= now < expires_at(definition.end_date):
         return "ended"
+    today = now.astimezone(BERLIN_TZ).date()
     if not definition.is_discoverable(today):
         return None
     return definition.status_on(today)

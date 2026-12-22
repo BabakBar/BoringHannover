@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from boringhannover.availability import listing_status
 from boringhannover.constants import BERLIN_TZ, MAX_OCCASIONS
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.event_time import (
     FALLBACK_TIME,
     get_display_time,
@@ -268,6 +269,7 @@ def _occasion_summary(
             }
             for item in definition.admission
         ]
+    summary["deadlines"] = occasion_deadlines(summary)
     return summary
 
 

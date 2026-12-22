@@ -119,8 +119,20 @@ Carried facts retain their original checked timestamp. Occasion programmes uploa
 the manifest.
 
 Ended occasion details remain available for seven following Berlin dates, noindex
-and outside active discovery/sitemap. The nginx server clock enforces HTTP 404
-from end+8 midnight even if a rebuild is missed. Remaining production lifecycle
+and outside active discovery/sitemap. The export computes each occasion's deadlines
+once (`src/boringhannover/deadlines.py`) and stores them on its record; the site build,
+the browser and nginx compare a clock with those instants and derive no dates. The nginx
+server clock enforces them even if a rebuild is missed:
+
+| Routes | Next change on the server clock | Caching |
+| --- | --- | --- |
+| `/`, `/special/`, `/sitemap.xml` | the earliest `endedAt` of a listed occasion | `no-store` |
+| `/special/<slug>/` | its `endedAt` (noindex), then `expiresAt` (404) | `no-store` |
+| `/special/<slug>/calendar/<date>.ics` | its `calendar` instant (404) | `no-store` |
+| `/occasion-posters/*`, other images and fonts | none; only a deployment | 30 days |
+| `/assets/*` | none; content-hashed | 1 year, immutable |
+
+Relaxing a `no-store` needs a lifetime that ends at the next change in its row. Remaining production lifecycle
 acceptance is tracked in [#26](https://github.com/BabakBar/BoringHannover/issues/26)
 and [#31](https://github.com/BabakBar/BoringHannover/issues/31). Deployments require successful
 same-revision CI, including data-only changes and manual runs. Scanned images are promoted

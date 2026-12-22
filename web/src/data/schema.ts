@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { withDeadlines } from './deadlines';
 
 // Unknown object keys are intentionally accepted and stripped by z.object().
 // #29 validates the fields consumed by this UI; #30 owns the versioned contract
@@ -83,6 +84,15 @@ export const occasionAdmissionSchema = z.object({
 }).refine(item => !(item.isFrom && item.price === 'free'), {
   message: 'A minimum price cannot establish free entry',
 });
+// Computed at export; withDeadlines fills it for an older snapshot.
+export const occasionDeadlinesSchema = z.object({
+  closesAt: z.number().int(),
+  endedAt: z.number().int(),
+  expiresAt: z.number().int(),
+  calendar: z.record(z.iso.date(), z.number().int()),
+}).refine(({ closesAt, endedAt, expiresAt }) => closesAt <= endedAt && endedAt < expiresAt, {
+  message: 'deadlines are out of order',
+});
 export const occasionSummarySchema = z.object({
   id: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -110,6 +120,7 @@ export const occasionSummarySchema = z.object({
   place: occasionPlaceSchema.optional(),
   area: z.enum(['city', 'region']).optional(),
   admission: z.array(occasionAdmissionSchema).optional(),
+  deadlines: occasionDeadlinesSchema.optional(),
 }).refine(
   (occasion) =>
     !occasion.occurrences?.length ||
@@ -119,7 +130,7 @@ export const occasionSummarySchema = z.object({
     message: 'occurrences are confirmed dates and need a parsed schedule',
     path: ['occurrences'],
   },
-);
+).transform(withDeadlines);
 export const occasionProgrammeSchema = z.object({
   meta: z.object({ updatedAt: z.string() }),
   occasion: occasionSummarySchema,

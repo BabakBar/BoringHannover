@@ -14,11 +14,6 @@ import type { OccasionProgramme as ProgrammeData, OccasionSummary } from '../../
 import { occasionJsonLd } from '../../utils/occasionJsonLd';
 import { isFallbackDescription, searchDescription, searchTitle } from '../../utils/occasionSearch';
 import { occasionSourceLink } from '../../utils/occasionSource';
-import {
-  addDays,
-  berlinClock,
-  OCCASION_RETENTION_DAYS,
-} from '../../utils/occasionStatus';
 import { posterPath } from '../../utils/poster';
 
 interface Props {
@@ -30,10 +25,9 @@ interface Props {
 
 export function getStaticPaths() {
   const eventData = loadEventData();
-  const today = berlinClock(new Date()).date;
 
   return eventData.occasions.filter(occasion =>
-    today <= addDays(occasion.endDate, OCCASION_RETENTION_DAYS),
+    Date.now() < occasion.deadlines.expiresAt,
   ).map((occasion) => {
     const programmeData = loadOccasionProgramme(occasion.programmePath) ?? {
       meta: { updatedAt: eventData.meta.updatedAt },
@@ -81,7 +75,7 @@ const eventJsonLd = occasionJsonLd({ ...occasion, description: aboutText ?? desc
   title={searchTitle(occasion)}
   description={description}
   jsonLd={eventJsonLd}
-  noindex={berlinClock(builtAt).date > occasion.endDate}
+  noindex={builtAt.getTime() >= occasion.deadlines.endedAt}
   image={posterPath(occasion)}
   imageAlt={`${occasion.name}: share poster with date and venue`}
 >

@@ -20,7 +20,7 @@ import { berlinClock } from '../utils/occasionStatus';
 const eventData = loadEventData();
 const { meta, movies, concerts, occasions } = eventData;
 const builtAt = new Date();
-const activeOccasions = occasions.filter(occasion => occasion.endDate >= berlinClock(builtAt).date);
+const activeOccasions = occasions.filter(occasion => builtAt.getTime() < occasion.deadlines.endedAt);
 // Day groups carry their Berlin date so the script can hide past days.
 const movieDay = (date: string) => movieDayISO(date, meta.updatedAtISO) ?? undefined;
 

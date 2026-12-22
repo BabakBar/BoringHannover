@@ -1,8 +1,8 @@
 ---
 import type { OccasionSummary } from '../data/types';
 import {
+  occasionSchedule,
   staticOccasionLabel,
-  type OccasionSchedule,
 } from '../utils/occasionStatus';
 
 interface Props {
@@ -10,13 +10,7 @@ interface Props {
 }
 
 const { occasion } = Astro.props;
-const schedule: OccasionSchedule = {
-  startDate: occasion.startDate,
-  endDate: occasion.endDate,
-  occurrences: occasion.occurrences,
-  scheduleConfidence: occasion.scheduleConfidence,
-  sourceStatus: occasion.sourceStatus,
-};
+const schedule = occasionSchedule(occasion);
 // Without JavaScript the build-time label must stay true for days; the script
 // below refines it with the reader's clock, still from confirmed facts only.
 const label = staticOccasionLabel(schedule, new Date());

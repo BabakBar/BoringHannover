@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { withDeadlines } from '../data/deadlines';
 import type { OccasionSummary } from '../data/types';
 import { occasionJsonLd } from './occasionJsonLd';
 
-const base: OccasionSummary = {
+const base: OccasionSummary = withDeadlines({
   id: 'hannover-festivals:tiergartenfest-hannover',
   slug: 'tiergartenfest-hannover',
   name: 'Tiergartenfest Hannover',
@@ -18,7 +19,7 @@ const base: OccasionSummary = {
   locationCount: 0,
   programmePath: 'occasions/tiergartenfest-hannover.json',
   preview: [],
-};
+});
 const urls = {
   canonicalUrl: 'https://boringhannover.de/special/tiergartenfest-hannover/',
   officialUrl: base.sourceUrl,
