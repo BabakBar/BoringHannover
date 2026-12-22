@@ -168,6 +168,7 @@ class MusikZentrumSource(BaseSource):
                     if description
                     else "",
                     "event_type": "concert",
+                    "event_type_assumed": True,
                     "address": address or self.ADDRESS,
                 },
             )

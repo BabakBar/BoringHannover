@@ -11,7 +11,11 @@ import pytest
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME, get_display_time
 from boringhannover.exporters import export_web_json
+from boringhannover.languages import LANGUAGE_CODES
 from boringhannover.models import Event
+from boringhannover.output import export_run
+from boringhannover.sources.cinema.apollokino import ApollokinoSource
+from boringhannover.sources.cinema.astor import AstorSource
 
 
 if TYPE_CHECKING:
@@ -114,3 +118,98 @@ def test_meta_has_a_machine_readable_timestamp_for_the_same_instant(
     parsed = datetime.fromisoformat(meta["updatedAtISO"])
     assert parsed == datetime(2026, 7, 26, 16, 8, tzinfo=BERLIN_TZ)
     assert parsed.strftime("%a %d %b %H:%M") == meta["updatedAt"]
+
+
+@pytest.mark.parametrize(
+    ("now", "day", "displayed", "week"),
+    [
+        # ISO week 2026-W01 already runs in December 2025 (#155).
+        ("2025-12-29", "2025-12-30", "30 Dez", (2026, 1)),
+        ("2025-12-29", "2026-01-02", "2 Jan 2026", (2026, 1)),
+        # ISO week 2026-W53 still runs in January 2027.
+        ("2027-01-01", "2027-01-02", "2 Jan", (2026, 53)),
+    ],
+)
+def test_dates_state_their_year_only_outside_the_calendar_year(
+    tmp_path: Path, now: str, day: str, displayed: str, week: tuple[int, int]
+) -> None:
+    event = Event(
+        title="New Year Show",
+        date=datetime.fromisoformat(f"{day}T20:00:00+01:00"),
+        venue="Venue",
+        url="https://example.com/show",
+        category="radar",
+    )
+    export_run(
+        {
+            "movies_this_week": [],
+            "big_events_radar": [event],
+            "source_outcomes": [],
+        },
+        tmp_path,
+        now=datetime.fromisoformat(f"{now}T12:00:00+01:00"),
+    )
+
+    data = json.loads((tmp_path / "web_events.json").read_text(encoding="utf-8"))
+    assert data["concerts"][0]["date"] == displayed
+    # The week label and the archive name keep the ISO year.
+    assert (data["meta"]["year"], data["meta"]["week"]) == week
+    assert (tmp_path / "archive" / f"{week[0]}-W{week[1]:02d}.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("label", "language", "subtitles"),
+    [
+        ("Sprache: Englisch", "EN", None),
+        ("Sprache: Japanisch, Untertitel: Deutsch", "JA", "DE"),
+        ("Sprache: Koreanisch, Untertitel: Englisch", "KO", "EN"),
+        ("Sprache: Türkisch, Untertitel: Deutsch", "TR", "DE"),
+        ("Sprache: Deutsch, Untertitel: Englisch", "DE", "EN"),
+        # Subtitles alone do not state the spoken language.
+        ("Untertitel: Deutsch", None, "DE"),
+        # No code is better than an invented one.
+        ("Sprache: Klingonisch, Untertitel: Deutsch", None, "DE"),
+        ("", None, None),
+    ],
+)
+def test_movie_languages_are_iso_639_1(
+    tmp_path: Path, label: str, language: str | None, subtitles: str | None
+) -> None:
+    movie = _event("Film", 20, category="movie", language=label)
+
+    (day,) = _export(tmp_path, [movie], [])["movies"]
+
+    assert (day["movies"][0]["language"], day["movies"][0]["subtitles"]) == (
+        language,
+        subtitles,
+    )
+
+
+def test_every_language_apollokino_derives_has_a_code() -> None:
+    names = {
+        *ApollokinoSource._LANGUAGE_BY_CODE.values(),
+        *ApollokinoSource._LANGUAGE_BY_NAME.values(),
+    }
+    assert {name for name in names if name.casefold() not in LANGUAGE_CODES} == set()
+
+
+@pytest.mark.parametrize(
+    ("rating", "exported"),
+    [({"rating": 0}, "FSK0"), ({"rating": None}, None), ({}, None)],
+)
+def test_fsk_0_is_a_rating_and_a_missing_one_is_not(
+    tmp_path: Path, rating: dict[str, int | None], exported: str | None
+) -> None:
+    movie = {"id": 1, "name": "Das NEINhorn", "minutes": 80, **rating}
+    showing = {
+        "movieId": 1,
+        "begin": "2026-07-28T16:00:00+02:00",
+        "language": "Sprache: Englisch",
+    }
+    events = AstorSource()._parse_response(
+        {"movies": [movie], "performances": [showing]}
+    )
+    assert events[0].metadata["rating"] == rating.get("rating")
+
+    (day,) = _export(tmp_path, events, [])["movies"]
+    assert day["movies"][0]["rating"] == exported

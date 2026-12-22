@@ -13,6 +13,7 @@ test('formatEventTime shows the German end-of-day 24:00 as midnight', () => {
 
 test('formatFskRating adds a space and a plus, keeping unknown ratings', () => {
   expect(formatFskRating('FSK12')).toBe('FSK 12+');
+  expect(formatFskRating('FSK0')).toBe('FSK 0+');
   expect(formatFskRating('FSK 6')).toBe('FSK 6+');
   expect(formatFskRating('ohne Angabe')).toBe('ohne Angabe');
 });

@@ -8,8 +8,8 @@ publication gate cannot tell that apart from a calendar with nothing on.
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
 
 import pytest
 
@@ -17,6 +17,7 @@ from boringhannover import aggregator, sources
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.models import Event
+from boringhannover.occasions import OccasionDefinition, collect_occasion_definitions
 from boringhannover.source_outcomes import (
     CRITICAL_DISCOVERY,
     SourceOutcome,
@@ -24,10 +25,6 @@ from boringhannover.source_outcomes import (
 )
 from boringhannover.sources import base
 from boringhannover.sources.base import BaseSource
-
-
-if TYPE_CHECKING:
-    from boringhannover.occasions import OccasionDefinition
 
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=BERLIN_TZ)
@@ -224,3 +221,71 @@ def test_a_module_that_fails_after_registering_is_refused(
         "(festivals.hannover_christmas import: failed, 0 usable, completion "
         "incomplete (RuntimeError: raised after registration))"
     )
+
+
+def test_a_duplicate_source_name_raises_and_keeps_the_first() -> None:
+    base.register_source("venue")(Venue)
+    with pytest.raises(ValueError, match=r"'venue' is already registered by .*Venue"):
+        base.register_source("venue")(Calendar)
+    assert sources.get_all_sources()["venue"] is Venue
+
+
+def test_a_duplicate_name_found_during_discovery_is_a_failed_import(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The second module is reported; the run and the first source go on (#162)."""
+    clashing = "boringhannover.sources.concerts.broncos"
+    real_import = sources.importlib.import_module
+    first = sources.get_all_sources()["faust_hannover"]
+
+    def import_module(name: str) -> object:
+        if name == clashing:
+            base.register_source("faust_hannover")(Venue)
+        return real_import(name)
+
+    monkeypatch.setattr(sources.importlib, "import_module", import_module)
+    sources.discover_sources()
+
+    assert sources.get_all_sources()["faust_hannover"] is first
+    monkeypatch.setattr(aggregator, "get_all_sources", lambda: {"venue": Venue})
+    outcome = fetch_all_events(now=NOW)["source_outcomes"][0]
+    assert (outcome.source, outcome.operation, outcome.state) == (
+        "concerts.broncos",
+        "import",
+        "failed",
+    )
+    assert "already registered" in outcome.reason
+
+
+def _with_occasion(cls: type[BaseSource], *, enabled: bool = True) -> type[BaseSource]:
+    definition = OccasionDefinition(
+        id="test:own",
+        slug="own",
+        name="Own Festival",
+        kind="festival",
+        start_date=NOW.date(),
+        end_date=NOW.date(),
+        location="Hannover",
+        source_url="https://example.com/own",
+        description="",
+    )
+    return type("Own", (cls,), {"occasion": definition, "enabled": enabled})
+
+
+def test_a_source_s_own_occasion_comes_first_and_only_from_given_sources() -> None:
+    own = _with_occasion(Venue)
+    listed = replace(own.occasion, id="test:listed", slug="listed")
+
+    class Listing(Calendar):
+        def discover_occasions(self) -> list[OccasionDefinition]:
+            return [listed]
+
+    result = fetch_all_events(sources={"calendar": Listing, "own": own}, now=NOW)
+    # First wins when both describe one occasion, whatever the source order.
+    assert result["city_occasions"] == [own.occasion, listed]
+    assert list(collect_occasion_definitions(result["city_occasions"])) == ["test:own"]
+
+    off = _with_occasion(Venue, enabled=False)
+    assert fetch_all_events(sources={"own": off}, now=NOW)["city_occasions"] == []
+    with pytest.raises(ValueError, match="Duplicate City Occasion id: test:own"):
+        fetch_all_events(sources={"own": own, "copy": own}, now=NOW)
