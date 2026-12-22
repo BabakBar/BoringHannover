@@ -113,7 +113,7 @@ class MaschseefestSource(BaseSource):
         page = 1
         total_pages = 1
 
-        while page <= total_pages:
+        while page <= total_pages and self.may_read_page(page, "inventory"):
             response = client.get(
                 self.REST_URL,
                 params={
@@ -177,10 +177,25 @@ class MaschseefestSource(BaseSource):
         last_day = now.date() + timedelta(days=EVENT_LOOKAHEAD_DAYS)
         events: list[Event] = []
         seen_urls: set[str] = set()
+
+        def parse_entry(entry: _ProgrammeEntry) -> Event | None:
+            day = entry.date
+            if entry.url in seen_urls or day is None:
+                return None
+            if not now.date() <= day <= last_day:
+                return None
+            if self._needs_detail(entry):
+                entry = self._fetch_detail(client, entry)
+            event = self._to_event(entry)
+            if not event.is_within_next_days(EVENT_LOOKAHEAD_DAYS, now=now):
+                return None
+            seen_urls.add(entry.url)
+            return event
+
         page = 1
         total_pages = 1
 
-        while page <= total_pages:
+        while page <= total_pages and self.may_read_page(page, "programme"):
             response = client.get(
                 self.PROGRAMME_URL,
                 params={"jsf": "jet-engine:default", "pagenum": str(page)},
@@ -191,21 +206,7 @@ class MaschseefestSource(BaseSource):
             total_pages = max(total_pages, parsed_total_pages)
 
             dated_entries = [entry for entry in entries if entry.date is not None]
-            for entry in dated_entries:
-                if entry.url in seen_urls:
-                    continue
-
-                event_day = entry.date
-                if event_day is None or not (now.date() <= event_day <= last_day):
-                    continue
-
-                if self._needs_detail(entry):
-                    entry = self._fetch_detail(client, entry)
-
-                event = self._to_event(entry)
-                if event.is_within_next_days(EVENT_LOOKAHEAD_DAYS, now=now):
-                    events.append(event)
-                    seen_urls.add(entry.url)
+            events.extend(self.parse_items(dated_entries, parse_entry))
 
             if dated_entries and all(
                 entry.date is not None and entry.date > last_day

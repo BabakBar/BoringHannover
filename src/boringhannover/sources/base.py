@@ -30,7 +30,11 @@ if TYPE_CHECKING:
 
 import httpx
 
-from boringhannover.config import REQUEST_TIMEOUT_SECONDS, USER_AGENT
+from boringhannover.config import (
+    MAX_REMOTE_PAGES,
+    REQUEST_TIMEOUT_SECONDS,
+    USER_AGENT,
+)
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.date_parsing import log_unknown_month, lookup_german_month
 from boringhannover.source_outcomes import ItemCounts, describe_error
@@ -197,6 +201,17 @@ class BaseSource(ABC):
         self.items = replace(
             counts, incomplete="; ".join(filter(None, [counts.incomplete, reason]))
         )
+
+    def may_read_page(self, page: int, listing: str) -> bool:
+        """Whether ``page`` (from 1) is within the paging limit.
+
+        The number of pages is the remote site's claim. Reaching the limit
+        makes the fetch partial, because later pages were never seen.
+        """
+        if page <= MAX_REMOTE_PAGES:
+            return True
+        self.note_incomplete(f"{listing} stopped at the {MAX_REMOTE_PAGES} page limit")
+        return False
 
     def discover_occasions(self) -> list[OccasionDefinition]:
         """Return source-owned occasion summaries, if this source has one.

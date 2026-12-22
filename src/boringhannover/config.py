@@ -12,6 +12,7 @@ from typing import Final
 __all__ = [
     "ASTOR_API_URL",
     "GERMAN_MONTH_MAP",
+    "MAX_REMOTE_PAGES",
     "REQUEST_TIMEOUT_SECONDS",
     "SCRAPE_DELAY_SECONDS",
     "USER_AGENT",
@@ -24,6 +25,9 @@ ASTOR_API_URL: Final[str] = "https://backend.premiumkino.de/v1/de/hannover/progr
 
 REQUEST_TIMEOUT_SECONDS: Final[float] = 30.0
 """HTTP request timeout in seconds."""
+
+MAX_REMOTE_PAGES: Final[int] = 50
+"""Most listing pages one fetch follows; the page count comes from a remote site."""
 
 # Rate limiting configuration
 SCRAPE_DELAY_SECONDS: Final[float] = 1.0

@@ -8,10 +8,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import httpx
+import pytest
 
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.event_time import CONFIRMED_TIME
 from boringhannover.models import Event
+from boringhannover.sources import base
 from boringhannover.sources.base import create_http_client
 from boringhannover.sources.festivals.maschseefest import MaschseefestSource
 
@@ -177,3 +179,29 @@ def test_programme_keeps_a_late_event_on_the_last_day_of_the_window(
             datetime(2026, 7, 31, 21, 0, tzinfo=BERLIN_TZ),
         )
     ]
+
+
+def test_remote_page_counts_are_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Neither the REST header nor the programme grid decides how far we page."""
+    monkeypatch.setattr(base, "MAX_REMOTE_PAGES", 3)
+    requests: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        requests.append(request.url.path)
+        if request.url.path.startswith("/wp-json/"):
+            return httpx.Response(200, json=[], headers={"X-WP-TotalPages": "1000000"})
+        return httpx.Response(
+            200,
+            text='<div class="jet-listing-grid__items" data-pages="1000000"></div>',
+        )
+
+    source = MaschseefestSource()
+    with httpx.Client(transport=httpx.MockTransport(answer)) as client:
+        inventory = source._fetch_inventory(client)
+        source._fetch_programme(client, inventory, IN_SEASON)
+
+    assert len(requests) == 6
+    assert source.items is not None
+    assert source.items.shortfall() == (
+        "inventory stopped at the 3 page limit; programme stopped at the 3 page limit"
+    )

@@ -115,7 +115,7 @@ class GlockseeSource(BaseSource):
 
         search_url = f"{self.PRISMIC_API_URL}/documents/search"
 
-        while True:
+        while self.may_read_page(page, "programme"):
             try:
                 # Query for event documents, ordered by date
                 params = {
@@ -135,10 +135,9 @@ class GlockseeSource(BaseSource):
                     break
 
                 # Parse each event
-                for result in results:
-                    event = self._parse_event(result, now)
-                    if event:
-                        events.append(event)
+                events.extend(
+                    self.parse_items(results, lambda row: self._parse_event(row, now))
+                )
 
                 # Check if we should continue pagination
                 if self.max_events and len(events) >= self.max_events:
@@ -171,107 +170,98 @@ class GlockseeSource(BaseSource):
             now: Current datetime for filtering past events.
 
         Returns:
-            Parsed Event or None if parsing fails or event is in the past.
+            Parsed Event, or None without a title or date or once it has started.
         """
-        try:
-            data = result.get("data", {})
+        data = result.get("data", {})
 
-            # Extract title
-            title_parts = data.get("title", [])
-            if not title_parts or not isinstance(title_parts, list):
-                return None
-            title = title_parts[0].get("text", "").strip()
-            if not title:
-                return None
-
-            # Extract and parse datetime
-            datetime_str = data.get("datetime")
-            if not datetime_str:
-                return None
-
-            event_date = datetime.fromisoformat(datetime_str)
-            event_date = event_date.astimezone(BERLIN_TZ)
-            time_confidence = (
-                FALLBACK_TIME
-                if event_date.hour == 0 and event_date.minute == 0
-                else CONFIRMED_TIME
-            )
-
-            if has_started(
-                event_date, now, fallback_time=time_confidence == FALLBACK_TIME
-            ):
-                return None
-
-            # Build event URL
-            uid = result.get("uid", "")
-            event_url = f"{self.BASE_URL}#/event/{uid}" if uid else self.BASE_URL
-
-            # Extract event type; the API's German "Konzert" maps to the shared key
-            raw_type = str(data.get("event_type") or "").strip()
-            event_type = (
-                "concert"
-                if not raw_type or raw_type.casefold() == "konzert"
-                else raw_type
-            )
-
-            # Extract description
-            description = ""
-            text_parts = data.get("text", [])
-            if text_parts and isinstance(text_parts, list):
-                description_parts = []
-                for part in text_parts[:2]:  # First 2 paragraphs
-                    if isinstance(part, dict) and part.get("type") == "paragraph":
-                        text = part.get("text", "").strip()
-                        if text:
-                            description_parts.append(text)
-                description = " ".join(description_parts)
-
-            # Extract image URL
-            image_url = ""
-            teaser_image = data.get("teaser_image", {})
-            if isinstance(teaser_image, dict):
-                image_url = teaser_image.get("url", "")
-
-            confirmed_time = self._extract_confirmed_time(data)
-            if confirmed_time:
-                hour, minute = confirmed_time
-                event_date = event_date.replace(hour=hour, minute=minute)
-                time_confidence = CONFIRMED_TIME
-            elif time_confidence == FALLBACK_TIME:
-                event_date = event_date.replace(hour=20, minute=0)
-
-            # Extract support bands
-            support_bands = []
-            bands = data.get("bands", [])
-            if isinstance(bands, list):
-                for band in bands:
-                    if isinstance(band, dict):
-                        band_name = band.get("name", "").strip()
-                        band_role = band.get("role", "").strip()
-                        if band_name and band_role:
-                            support_bands.append(f"{band_name} ({band_role})")
-
-            return Event(
-                title=title,
-                date=event_date,
-                venue=self.source_name,
-                url=event_url,
-                category="radar",
-                metadata={
-                    "time": event_date.strftime("%H:%M"),
-                    "time_confidence": time_confidence,
-                    "event_type": event_type,
-                    "event_type_assumed": not raw_type,
-                    "description": description[:300] if description else "",
-                    "image_url": image_url,
-                    "support": ", ".join(support_bands) if support_bands else "",
-                    "address": self.ADDRESS,
-                },
-            )
-
-        except Exception as exc:
-            logger.debug("Error parsing %s event: %s", self.source_name, exc)
+        # Extract title
+        title_parts = data.get("title", [])
+        if not title_parts or not isinstance(title_parts, list):
             return None
+        title = title_parts[0].get("text", "").strip()
+        if not title:
+            return None
+
+        # Extract and parse datetime
+        datetime_str = data.get("datetime")
+        if not datetime_str:
+            return None
+
+        event_date = datetime.fromisoformat(datetime_str)
+        event_date = event_date.astimezone(BERLIN_TZ)
+        time_confidence = (
+            FALLBACK_TIME
+            if event_date.hour == 0 and event_date.minute == 0
+            else CONFIRMED_TIME
+        )
+
+        if has_started(event_date, now, fallback_time=time_confidence == FALLBACK_TIME):
+            return None
+
+        # Build event URL
+        uid = result.get("uid", "")
+        event_url = f"{self.BASE_URL}#/event/{uid}" if uid else self.BASE_URL
+
+        # Extract event type; the API's German "Konzert" maps to the shared key
+        raw_type = str(data.get("event_type") or "").strip()
+        event_type = (
+            "concert" if not raw_type or raw_type.casefold() == "konzert" else raw_type
+        )
+
+        # Extract description
+        description = ""
+        text_parts = data.get("text", [])
+        if text_parts and isinstance(text_parts, list):
+            description_parts = []
+            for part in text_parts[:2]:  # First 2 paragraphs
+                if isinstance(part, dict) and part.get("type") == "paragraph":
+                    text = part.get("text", "").strip()
+                    if text:
+                        description_parts.append(text)
+            description = " ".join(description_parts)
+
+        # Extract image URL
+        image_url = ""
+        teaser_image = data.get("teaser_image", {})
+        if isinstance(teaser_image, dict):
+            image_url = teaser_image.get("url", "")
+
+        confirmed_time = self._extract_confirmed_time(data)
+        if confirmed_time:
+            hour, minute = confirmed_time
+            event_date = event_date.replace(hour=hour, minute=minute)
+            time_confidence = CONFIRMED_TIME
+        elif time_confidence == FALLBACK_TIME:
+            event_date = event_date.replace(hour=20, minute=0)
+
+        # Extract support bands
+        support_bands = []
+        bands = data.get("bands", [])
+        if isinstance(bands, list):
+            for band in bands:
+                if isinstance(band, dict):
+                    band_name = band.get("name", "").strip()
+                    band_role = band.get("role", "").strip()
+                    if band_name and band_role:
+                        support_bands.append(f"{band_name} ({band_role})")
+
+        return Event(
+            title=title,
+            date=event_date,
+            venue=self.source_name,
+            url=event_url,
+            category="radar",
+            metadata={
+                "time": event_date.strftime("%H:%M"),
+                "time_confidence": time_confidence,
+                "event_type": event_type,
+                "event_type_assumed": not raw_type,
+                "description": description[:300] if description else "",
+                "image_url": image_url,
+                "support": ", ".join(support_bands) if support_bands else "",
+                "address": self.ADDRESS,
+            },
+        )
 
     def _extract_confirmed_time(self, data: dict[str, Any]) -> tuple[int, int] | None:
         """Extract a start time from Prismic info_list entries."""

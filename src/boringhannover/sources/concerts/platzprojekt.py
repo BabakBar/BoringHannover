@@ -66,7 +66,7 @@ class PlatzprojektSource(BaseSource):
         page = 1
         total_pages = 1
 
-        while page <= total_pages:
+        while page <= total_pages and self.may_read_page(page, "calendar"):
             response = client.get(
                 self.API_URL,
                 params={
@@ -99,13 +99,12 @@ class PlatzprojektSource(BaseSource):
         if not isinstance(raw_events, list):
             return []
 
-        events: list[Event] = []
-        for raw_event in raw_events:
-            if not isinstance(raw_event, dict):
-                continue
-            event = self._parse_event(cast("dict[str, object]", raw_event), now)
-            if event is not None:
-                events.append(event)
+        rows = [
+            cast("dict[str, object]", row)
+            for row in raw_events
+            if isinstance(row, dict)
+        ]
+        events = self.parse_items(rows, lambda row: self._parse_event(row, now))
         return sorted(events, key=lambda event: event.date)
 
     def _parse_event(

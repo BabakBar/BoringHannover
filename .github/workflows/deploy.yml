@@ -129,6 +129,7 @@ jobs:
   build:
     name: Build Images
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
@@ -259,6 +260,7 @@ jobs:
   deploy:
     name: Deploy to Coolify
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [changes, build]
     if: github.ref == 'refs/heads/master'
     environment: production

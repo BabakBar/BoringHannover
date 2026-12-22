@@ -1287,3 +1287,42 @@ class TestGlocksee:
         )
 
         assert result == (21, 15)
+
+
+def test_a_remote_page_count_cannot_make_a_fetch_endless(
+    local_site: LocalSite, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The API's own page count is capped; stopping there reads as partial (#149)."""
+    from boringhannover.sources import base
+
+    monkeypatch.setattr(base, "MAX_REMOTE_PAGES", 3)
+    tomorrow = datetime.now(BERLIN_TZ) + timedelta(days=1)
+    local_site.pages["/events"] = (
+        200,
+        json.dumps(
+            {
+                "total_pages": 1_000_000,
+                "events": [
+                    {
+                        "status": "publish",
+                        "title": "Offenes Krökeln",
+                        "url": "https://platzprojekt.de/programm/kroekeln/",
+                        "start_date": f"{tomorrow:%Y-%m-%d} 20:00:00",
+                    }
+                ],
+            }
+        ),
+    )
+
+    class LocalPlatzprojekt(PlatzprojektSource):
+        API_URL = f"{local_site.url}/events"
+
+    data = fetch_all_events(sources={"platzprojekt": LocalPlatzprojekt})
+
+    reason = "calendar stopped at the 3 page limit"
+    assert len(local_site.requests) == 3
+    assert data["source_outcomes"] == [
+        SourceOutcome.partial(
+            "platzprojekt", "fetch", 3, reason, ItemCounts(3, incomplete=reason)
+        )
+    ]

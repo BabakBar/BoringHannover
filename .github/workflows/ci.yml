@@ -133,10 +133,10 @@ jobs:
         run: uv sync --locked --all-groups
 
       - name: Run linter (ruff)
-        run: uv run ruff check src/ scripts/
+        run: uv run ruff check src/ scripts/ tests/
 
       - name: Check formatting (ruff)
-        run: uv run ruff format --check src/ scripts/
+        run: uv run ruff format --check src/ scripts/ tests/
 
       - name: Run type checker (ty)
         run: uv run ty check --python-version "${UV_PYTHON}" src/ scripts/
@@ -344,6 +344,12 @@ jobs:
           cache-from: type=gha,scope=frontend
           # Never cache the stage that applies OS security updates.
           no-cache-filters: runtime
+
+      - name: Assert the web server cannot write to its own web root
+        run: |
+          writable="$(docker run --rm --entrypoint find boringhannover-frontend:test \
+            /usr/share/nginx/html '(' '!' -user root -o -perm /022 ')')"
+          [ -z "${writable}" ] || { echo "::error::Not root-owned and read-only: ${writable}"; exit 1; }
 
       - name: Scan images for vulnerabilities
         run: ./scripts/trivy-scan.sh backend=boringhannover-backend:test frontend=boringhannover-frontend:test
