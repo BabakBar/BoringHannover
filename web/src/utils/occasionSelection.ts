@@ -10,7 +10,7 @@ import {
   type OccasionSchedule,
 } from './occasionStatus';
 
-// The homepage board (#114 §5): what is on today, then what starts or
+// The homepage board: what is on today, then what starts or
 // happens in the next seven days. The build selects once with `live: false`
 // (no time-of-day labels, which a static page cannot keep true); the page
 // script reselects on the reader's clock.

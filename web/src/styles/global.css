@@ -283,7 +283,7 @@
     --bg-tertiary: #e8e7e5;
     --text-primary: #1a1a1a;
     --text-secondary: #666666;
-    /* A-6: 5.18:1 on #fafaf9 and 4.71:1 on #f0efed (WCAG AA 4.5:1). */
+    /* 5.18:1 on #fafaf9 and 4.71:1 on #f0efed (WCAG AA 4.5:1). */
     --text-muted: #6a6a6a;
     /* Muted gold for temporal data - "time is data" */
     /* 5.03:1 on #fafaf9 and 4.57:1 on #f0efed. */
@@ -323,7 +323,7 @@
     --bg-tertiary: #1a1a1a;
     --text-primary: #e5e5e5;
     --text-secondary: #888888;
-    /* A-6: Improved contrast - #9ca3af meets WCAG AA 4.5:1 on #0a0a0a */
+    /* #9ca3af meets WCAG AA (4.5:1) on #0a0a0a. */
     --text-muted: #9ca3af;
     /* Muted gold for temporal data - "time is data" */
     --text-data: #e5c07b;
@@ -370,7 +370,7 @@
     color: var(--text-primary);
   }
 
-  /* Focus-visible styles for keyboard navigation (A-5) */
+  /* A visible focus ring for keyboard users, and none on a mouse click. */
   a:focus-visible,
   button:focus-visible,
   [tabindex]:focus-visible {

@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # Routing contract for the production nginx config.
 #
-# Guards the regression that caused the Search Console "Alternate page with
-# proper canonical tag" report: an SPA-style fallback served the homepage with
-# HTTP 200 for every unknown URL, so expired /special/ pages looked to Google
-# like duplicates of "/".
+# Unknown URLs must 404. A fallback to the homepage with HTTP 200 makes search
+# engines take expired /special/ pages for duplicates of "/".
 #
 # Usage: scripts/smoke-routing.sh          (builds web/dist if missing)
 #        scripts/smoke-routing.sh --no-build
@@ -230,16 +228,12 @@ else
   FAILED=1
 fi
 
-# The about dialog is a native <dialog>, centred by the UA stylesheet's
-# `margin: auto`. Tailwind v4's Preflight resets `margin: 0` on every element,
-# which pinned it to the top-left corner until Header.astro put the centring
-# back. Assert on what nginx actually serves, so the rule cannot be lost in a
-# refactor or dropped somewhere between the source and the bundle.
+# Tailwind's reset removes the browser's `margin: auto` that centres a <dialog>,
+# so Header.astro sets it again. Checked in the served page, because the rule can
+# also get lost in the bundle.
 echo "==> The about dialog keeps the margin that centres it"
-# Read the body into a variable and match with a here-string. Piping curl into
-# `grep -q` looks equivalent but is not: grep exits at the first match, curl
-# then fails to write (exit 23), and `pipefail` reports that as the pipeline's
-# status — so a *matching* page would be read as a failure.
+# Not `curl | grep -q`: grep exits at the first match, curl then fails to write,
+# and `pipefail` would report a matching page as a failure.
 home_html="$("${CURL[@]}" "$BASE/" || true)"
 if grep -qE 'about-dialog\[data-astro-cid-[a-z0-9]+\]\{[^}]*margin: ?auto' <<<"$home_html"; then
   echo "  ok    about dialog centred"

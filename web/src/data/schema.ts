@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { withDeadlines } from './deadlines';
 
-// Unknown object keys are intentionally accepted and stripped by z.object().
-// #29 validates the fields consumed by this UI; #30 owns the versioned contract
-// and whether additive exporter fields should be retained or rejected.
+// This checks only the fields the UI reads. z.object() strips unknown keys on
+// purpose, so the exporter can add a field before the site uses it.
 const optionalText = z.string().nullish();
 const count = z.number().int().nonnegative();
 export const movieSchema = z.object({
@@ -50,7 +49,7 @@ export const occasionStatusSchema = z.enum([
   'final_weekend',
   'ended',
 ]);
-// #59 schedule evidence. All optional: snapshots exported before it still
+// Schedule evidence. All optional: snapshots exported before it still
 // parse, and this consumer must ship before a scrape publishes these values.
 const localTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const occasionOccurrenceSchema = z.object({
@@ -69,7 +68,7 @@ export const sourceStatusSchema = z.enum([
   'postponed',
   'rescheduled',
 ]);
-// #54 detail-sheet facts, present only when the source states them.
+// Detail-sheet facts, present only when the source states them.
 export const occasionPlaceSchema = z.object({
   venue: z.string().optional(),
   street: z.string().min(1),

@@ -18,7 +18,7 @@ export interface AdmissionLabel {
   keepOriginal: boolean;
 }
 
-// Reviewed hannover.de entry labels (#54). An unlisted label stays German as
+// Reviewed hannover.de entry labels. An unlisted label stays German as
 // published; it is never guessed or machine-translated here.
 const ADMISSION_LABELS: Array<
   [RegExp, (match: RegExpExecArray) => string, boolean]

@@ -31,7 +31,7 @@ interface Props {
 
 const { occasion, about, aboutText, checkedAt, builtAt } = Astro.props;
 
-// The sheet (#54): decision facts first, every row only when the source
+// Decision facts first, every row only when the source
 // states it. Unknown facts and unsafe actions are left out, not guessed.
 const when = whenFacts(occasion);
 const { place } = occasion;
@@ -421,7 +421,7 @@ const tile = tileShown ? tileFace(tileShown) : null;
     text-transform: uppercase;
   }
 
-  /* Long German names wrap instead of being clipped (#54). */
+  /* Long German names wrap instead of being clipped. */
   .sheet h1 {
     margin-top: 0.5rem;
     font-family: 'Space Mono', monospace;

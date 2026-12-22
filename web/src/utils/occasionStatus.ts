@@ -1,7 +1,6 @@
 import type { OccasionOccurrence, OccasionSummary } from '../data/types';
 
-// Labels follow the #59 temporal contract: they read only confirmed facts and
-// take the clock as an argument, so the build and the browser share one helper.
+// Labels read only confirmed facts and take the clock as an argument, so the build and the browser share one helper.
 export type OccasionSchedule = Pick<
   OccasionSummary,
   'startDate' | 'endDate' | 'occurrences' | 'scheduleConfidence' | 'sourceStatus'

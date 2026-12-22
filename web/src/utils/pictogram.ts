@@ -29,7 +29,7 @@ const PICTOGRAMS = {
 
 export type PictogramName = keyof typeof PICTOGRAMS;
 
-// The source has no category per occasion (#39/#25). A clear word in the
+// The source has no category per occasion. A clear word in the
 // official name picks a specific pictogram; every other occasion gets one from
 // the Advent set, seeded by its name so it never changes between builds.
 // A pictogram is decoration, never a fact: change a rule, never add per-slug

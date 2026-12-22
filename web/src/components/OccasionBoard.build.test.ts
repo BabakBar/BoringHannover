@@ -11,7 +11,7 @@ import { addDays, berlinClock } from '../utils/occasionStatus';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 
-test('the homepage board and day lists follow the reader clock, and start today (#114 §5)', async () => {
+test('the homepage board and day lists follow the reader clock, and start today', async () => {
   const root = mkdtempSync(join(tmpdir(), 'occasion-board-'));
   const data = join(root, 'data');
   const outDir = join(root, 'dist');

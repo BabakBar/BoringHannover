@@ -112,11 +112,13 @@ inventories would be empty. A refused run writes local diagnostic output and fai
 backup or GitHub sync. Accepted production runs validate the prior manifest and its
 referenced programmes at one Git commit, then preserve eligible known occasions omitted
 by complete discovery. Invalid or unavailable prior state stops publication; local runs
-skip this read. Interrupted programme uploads recover from the nearest coherent ancestor
-with the same manifest, without rewinding newer manifest facts. Newly fetched programme
-events join their carried occasion rather than appearing twice in Radar and the programme.
-Carried facts retain their original checked timestamp. Occasion programmes upload before
-the manifest.
+skip this read. Newly fetched programme events join their carried occasion rather than
+appearing twice in Radar and the programme. Carried facts retain their original checked
+timestamp.
+
+A run lands as one commit on the revision it reconciled against: the manifest, its
+programmes and the removal of programmes it no longer references. If another commit gets
+there first, the run reconciles again on top of it. Nothing changed means no commit.
 
 Ended occasion details remain available for seven following Berlin dates, noindex
 and outside active discovery/sitemap. The export computes each occasion's deadlines
@@ -132,9 +134,9 @@ server clock enforces them even if a rebuild is missed:
 | `/occasion-posters/*`, other images and fonts | none; only a deployment | 30 days |
 | `/assets/*` | none; content-hashed | 1 year, immutable |
 
-Relaxing a `no-store` needs a lifetime that ends at the next change in its row. Remaining production lifecycle
-acceptance is tracked in [#26](https://github.com/BabakBar/BoringHannover/issues/26)
-and [#31](https://github.com/BabakBar/BoringHannover/issues/31).
+Relaxing a `no-store` needs a lifetime that ends at the next change in its row. Remaining
+production lifecycle acceptance is tracked in
+[#26](https://github.com/BabakBar/BoringHannover/issues/26) and [#31](https://github.com/BabakBar/BoringHannover/issues/31).
 
 ### Deployment
 

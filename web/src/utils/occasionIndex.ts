@@ -10,7 +10,7 @@ import {
   type OccasionSchedule,
 } from './occasionStatus';
 
-// The /special/ index (#54, #114 §4): season-long occasions in one list, the
+// The /special/ index: season-long occasions in one list, the
 // rest under the day of their first confirmed appointment, each occasion once.
 // The build lays it out once; the page script redoes it on the reader's clock
 // because a static page is served for days.

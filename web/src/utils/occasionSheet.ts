@@ -15,7 +15,7 @@ import {
   type OccasionSchedule,
 } from './occasionStatus';
 
-// Pure helpers for occasion views (#54). They read only exported
+// Pure helpers for occasion views. They read only exported
 // facts; anything the source did not state is left out, never guessed.
 
 function utcDate(isoDate: string): Date {

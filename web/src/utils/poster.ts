@@ -4,7 +4,7 @@ import { appointmentHours } from './occasionSheet';
 import { addDays } from './occasionStatus';
 import { occasionPictogram, pictogramDots } from './pictogram';
 
-// Share poster (#114 §6): 1200 × 630, owned type and pictogram only. Link
+// Share poster: 1200 × 630, owned type and pictogram only. Link
 // previews cache it for weeks, so it says absolute dates only, and its URL
 // carries a hash of the drawing so a changed fact gets a new image.
 
