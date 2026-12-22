@@ -1,119 +1,11 @@
 {
   "meta": {
-    "week": 51,
+    "week": 52,
     "year": 2026,
-    "updatedAt": "Sun 20 Dec 19:00",
-    "updatedAtISO": "2026-12-20T19:00:14.433858+01:00"
+    "updatedAt": "Tue 22 Dec 10:00",
+    "updatedAtISO": "2026-12-22T10:00:14.631038+01:00"
   },
   "movies": [
-    {
-      "day": "SUN",
-      "date": "20.12",
-      "movies": [
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:05",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "20:20",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        }
-      ]
-    },
-    {
-      "day": "MON",
-      "date": "21.12",
-      "movies": [
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "16:20",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "16:25",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:05",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Sneak Preview (OV)",
-          "year": 0,
-          "time": "20:10",
-          "venue": "Astor Grand Cinema",
-          "duration": "",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK18",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/sneak-preview-ov"
-        }
-      ]
-    },
     {
       "day": "TUE",
       "date": "22.12",
@@ -375,6 +267,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "22:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         }
       ]
     },
@@ -509,6 +413,18 @@
           "url": "https://hannover.premiumkino.de/film/dune-part-three"
         },
         {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "22:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
           "title": "OBSESSION - Du sollst mich lieben",
           "year": 2026,
           "time": "22:45",
@@ -551,6 +467,18 @@
           "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         },
         {
+          "title": "Sneak Preview (OV)",
+          "year": 0,
+          "time": "19:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK18",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/sneak-preview-ov"
+        },
+        {
           "title": "Dune: Part Three",
           "year": 2026,
           "time": "20:00",
@@ -589,7 +517,7 @@
         {
           "title": "Avengers: Doomsday",
           "year": 2026,
-          "time": "23:05",
+          "time": "22:35",
           "venue": "Astor Grand Cinema",
           "duration": "2h30m",
           "language": "EN",
@@ -653,13 +581,25 @@
           "url": "https://hannover.premiumkino.de/film/dune-part-three"
         },
         {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "22:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
           "title": "KitKatClub - Kinks of Berlin",
           "year": 2025,
           "time": "22:45",
           "venue": "Apollokino Hannover",
           "duration": "1h36m",
-          "language": "DE",
-          "subtitles": null,
+          "language": null,
+          "subtitles": "DE",
           "rating": null,
           "genre": null,
           "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU"
@@ -757,9 +697,123 @@
       ]
     },
     {
+      "day": "THU",
+      "date": "31.12",
+      "movies": [
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "12:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "15:40",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "15:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "18:15",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "19:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        }
+      ]
+    },
+    {
       "day": "FRI",
       "date": "01.01",
       "movies": [
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "16:50",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "17:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
+        {
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "time": "20:00",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "20:20",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+        },
         {
           "title": "HAROLD AND MAUDE",
           "year": 1971,
@@ -771,6 +825,18 @@
           "rating": "FSK12",
           "genre": null,
           "url": "https://www.apollokino.de/?v=&film=filme/00001083&anmerk=OmU-Nachtstudio"
+        },
+        {
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "time": "22:45",
+          "venue": "Astor Grand Cinema",
+          "duration": "2h30m",
+          "language": "EN",
+          "subtitles": null,
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
         }
       ]
     },
@@ -791,46 +857,27 @@
           "url": "https://www.apollokino.de/?v=&film=filme/00005043&anmerk=OmU-Nachtstudio%20%96%20franz.%20OmU"
         }
       ]
+    },
+    {
+      "day": "TUE",
+      "date": "05.01",
+      "movies": [
+        {
+          "title": "Everest: The Other Side",
+          "year": 2026,
+          "time": "19:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "1h59m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK6",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/everest-the-other-side"
+        }
+      ]
     }
   ],
   "concerts": [
-    {
-      "title": "Antifaschistisches Karaoke",
-      "date": "20 Dez",
-      "dateISO": "2026-12-20",
-      "day": "So",
-      "time": "21:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/201226-antifaschistisches-karaoke.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=antifaschistisches_karaoke_tb.jpg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Stecklingsverkauf Hemp Heaven Hannover",
-      "date": "22 Dez",
-      "dateISO": "2026-12-22",
-      "day": "Di",
-      "time": "10:00",
-      "timeConfidence": "confirmed",
-      "endTime": "13:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-4-2/2026-12-22/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Market",
-      "sourceName": "PLATZprojekt"
-    },
     {
       "title": "Stecklingsverkauf Hemp Heaven Hannover",
       "date": "22 Dez",
@@ -1157,7 +1204,7 @@
       "description": null,
       "imageUrl": "https://images.prismic.io/cafe-glocksee/FTikbpQEyEdgqw_k_K%C3%B6nigliche_Braut_2019_Foto_von_MalteRogosinski.jpg?auto=format%2Ccompress&rect=0%2C465%2C3543%2C2124&w=3543&h=2124",
       "status": "unknown",
-      "radarCategory": "Party"
+      "radarCategory": "Live Music"
     },
     {
       "title": "KÖNIGLICHE BRAUT",
@@ -1340,14 +1387,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-20",
-          "startTime": "12:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "16:00"
-        },
-        {
           "date": "2026-12-22",
           "startTime": "16:00"
         },
@@ -1453,6 +1492,14 @@
         },
         {
           "date": "2027-01-19",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-20",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-21",
           "startTime": "16:00"
         }
       ],
@@ -1483,14 +1530,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-20",
-          "startTime": "14:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "17:00"
-        },
-        {
           "date": "2026-12-22",
           "startTime": "17:00"
         },
@@ -1597,6 +1636,14 @@
         {
           "date": "2027-01-19",
           "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-20",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-21",
+          "startTime": "17:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -1625,11 +1672,6 @@
       "programmePath": "occasions/magische-lichterwelten-im-zoo.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-20",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-22",
           "startTime": "17:00",
@@ -1775,16 +1817,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-20",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
           "date": "2026-12-22",
           "startTime": "11:00",
           "endTime": "21:00"
@@ -1851,16 +1883,6 @@
       "programmePath": "occasions/weihnachtspyramide-am-kropcke.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-20",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-22",
           "startTime": "11:00",
@@ -1944,16 +1966,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-20",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
           "date": "2026-12-22",
           "startTime": "11:00",
           "endTime": "21:00"
@@ -1991,16 +2003,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-20",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
           "date": "2026-12-22",
           "startTime": "11:00",
           "endTime": "21:00"
@@ -2037,16 +2039,6 @@
       "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-20",
-          "startTime": "14:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-21",
-          "startTime": "16:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-22",
           "startTime": "16:00",
@@ -2105,7 +2097,7 @@
       "location": "Lindener Turm",
       "description": "Weihnachtsdorf auf dem Lindener Berg at Lindener Turm. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsdorf-auf-dem-Lindener-Berg",
-      "status": "happening_now",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/weihnachtsdorf-auf-dem-lindener-berg.json",

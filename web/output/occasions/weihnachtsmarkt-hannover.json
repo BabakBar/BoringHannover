@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "Sun 20 Dec 19:00"
+    "updatedAt": "Tue 22 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:weihnachtsmarkt-hannover",
@@ -18,16 +18,6 @@
     "programmePath": "occasions/weihnachtsmarkt-hannover.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-20",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-12-21",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
       {
         "date": "2026-12-22",
         "startTime": "11:00",
