@@ -3,7 +3,8 @@
 #
 # Every published image carries an SBOM and SLSA build provenance, and the
 # immutable digest that was actually deployed is recorded in the run summary so
-# a rollback has something to point at.
+# a rollback has something to point at. scripts/rollout.py keeps each component's
+# history: what was built, requested and confirmed to run.
 
 name: Deploy
 
@@ -24,6 +25,11 @@ on:
         description: "Deploy frontend"
         required: false
         default: true
+        type: boolean
+      allow_stale_data:
+        description: "Urgent fix while the data is over 10 days old: build it anyway, with a notice on every page"
+        required: false
+        default: false
         type: boolean
 
 env:
@@ -48,16 +54,21 @@ jobs:
     permissions:
       contents: read
       actions: read
+      # Reading rollouts, and confirming a backend that a scraper run reported.
+      deployments: write
 
     outputs:
-      backend: ${{ steps.manual.outputs.backend || steps.push.outputs.backend }}
-      frontend: ${{ steps.manual.outputs.frontend || steps.push.outputs.frontend }}
+      backend: ${{ steps.plan.outputs.backend }}
+      frontend: ${{ steps.plan.outputs.frontend }}
+      data_revision: ${{ steps.plan.outputs.data_revision }}
 
     steps:
       - name: Checkout selected revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          # The plan compares with commits that may be weeks old.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Require successful same-revision CI
@@ -65,65 +76,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/wait-for-ci.sh "${GITHUB_SHA}"
 
-      - name: Detect changes (push)
-        id: push
-        if: github.event_name == 'push'
+      # From each component's last confirmed rollout, not from the pushed range:
+      # that range misses what a cancelled or failed run left behind.
+      - name: Select components
+        id: plan
         env:
-          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE_SHA: ${{ github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-
-          # Prefer compare base..head so multi-commit pushes are handled correctly.
-          # Fall back to the single-commit endpoint if compare fails (e.g., unusual base SHA).
-          if compare_json="$(
-            curl -fsSL \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${GH_REPO}/compare/${BASE_SHA}...${HEAD_SHA}"
-          )"; then
-            files="$(printf '%s' "${compare_json}" | jq -r '.files[].filename')"
-          else
-            commit_json="$(
-              curl -fsSL \
-                -H "Authorization: Bearer ${GH_TOKEN}" \
-                -H "Accept: application/vnd.github+json" \
-                -H "X-GitHub-Api-Version: 2022-11-28" \
-                "https://api.github.com/repos/${GH_REPO}/commits/${HEAD_SHA}"
-            )"
-            files="$(printf '%s' "${commit_json}" | jq -r '.files[].filename')"
-          fi
-
-          backend=false
-          frontend=false
-
-          while IFS= read -r file; do
-            case "${file}" in
-              src/*|Dockerfile|pyproject.toml|uv.lock|.dockerignore)
-                backend=true
-                ;;
-            esac
-
-            case "${file}" in
-              web/*|Dockerfile.web|nginx.conf|nginx/*|.dockerignore)
-                frontend=true
-                ;;
-            esac
-          done < <(printf '%s\n' "${files}")
-
-          echo "backend=${backend}" >> "${GITHUB_OUTPUT}"
-          echo "frontend=${frontend}" >> "${GITHUB_OUTPUT}"
-
-      - name: Set changes from inputs (workflow_dispatch)
-        id: manual
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          echo "backend=${{ inputs.deploy_backend }}" >> "${GITHUB_OUTPUT}"
-          echo "frontend=${{ inputs.deploy_frontend }}" >> "${GITHUB_OUTPUT}"
+          DEPLOY_BACKEND: ${{ inputs.deploy_backend }}
+          DEPLOY_FRONTEND: ${{ inputs.deploy_frontend }}
+        run: python3 scripts/rollout.py plan
 
   # Build and push Docker images
   build:
@@ -144,6 +105,13 @@ jobs:
       frontend_tag: ${{ steps.meta-frontend.outputs.tags }}
       backend_digest: ${{ steps.build-backend.outputs.digest }}
       frontend_digest: ${{ steps.build-frontend.outputs.digest }}
+      release: ${{ env.RELEASE }}
+
+    env:
+      # Unique per build, so an older image cannot pass for this one even when
+      # it serves the same data. An output, because a re-run of the deploy job
+      # still ships the images of this attempt.
+      RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
       - name: Checkout code
@@ -183,6 +151,8 @@ jobs:
           push: true
           tags: ${{ steps.meta-backend.outputs.tags }}
           labels: ${{ steps.meta-backend.outputs.labels }}
+          build-args: |
+            RELEASE=${{ env.RELEASE }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
           # Never cache the stage that applies OS security updates.
@@ -222,6 +192,8 @@ jobs:
           labels: ${{ steps.meta-frontend.outputs.labels }}
           build-args: |
             SITE=${{ env.SITE }}
+            RELEASE=${{ env.RELEASE }}
+            WEB_DATA_ALLOW_STALE=${{ inputs.allow_stale_data || 'false' }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
           # Never cache the stage that applies OS security updates.
@@ -256,11 +228,12 @@ jobs:
           if [ "${DO_FRONTEND}" = "true" ]; then images+=("frontend=${FRONTEND_REF}"); fi
           ./scripts/trivy-scan.sh "${images[@]}"
 
-  # Trigger Coolify deployment
+  # Trigger the Coolify deployments and wait until they run
   deploy:
     name: Deploy to Coolify
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Two confirmations of at most ten minutes each.
+    timeout-minutes: 25
     needs: [changes, build]
     if: github.ref == 'refs/heads/master'
     environment: production
@@ -268,6 +241,10 @@ jobs:
       contents: read
       actions: read
       packages: write
+      deployments: write
+
+    env:
+      RELEASE: ${{ needs.build.outputs.release }}
 
     steps:
       - name: Checkout selected revision
@@ -275,6 +252,22 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Record the built backend
+        id: backend
+        if: needs.changes.outputs.backend == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST: ${{ needs.build.outputs.backend_digest }}
+        run: python3 scripts/rollout.py record backend
+
+      - name: Record the built frontend
+        id: frontend
+        if: needs.changes.outputs.frontend == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST: ${{ needs.build.outputs.frontend_digest }}
+        run: python3 scripts/rollout.py record frontend
 
       # Builds can outlive a newer push or a CI rerun. Check again before moving
       # the tags consumed by Coolify; failed image scans never reach this job.
@@ -291,6 +284,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Promote scanned images
+        id: promote
         env:
           BACKEND_DIGEST: ${{ needs.build.outputs.backend_digest }}
           FRONTEND_DIGEST: ${{ needs.build.outputs.frontend_digest }}
@@ -305,33 +299,52 @@ jobs:
             docker buildx imagetools create --prefer-index=false --tag "${FRONTEND_IMAGE}:latest" "${FRONTEND_IMAGE}@${FRONTEND_DIGEST}"
           fi
 
-      - name: Trigger backend deployment
+      - name: Request the backend deployment
+        id: request-backend
         if: needs.changes.outputs.backend == 'true'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROLLOUT: ${{ steps.backend.outputs.rollout }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK_BACKEND }}
-        run: |
-          curl -X POST \
-            -H "Authorization: Bearer ${COOLIFY_TOKEN}" \
-            -H "Content-Type: application/json" \
-            "${COOLIFY_WEBHOOK}" \
-            --fail --silent --show-error
+        run: python3 scripts/rollout.py request backend
 
-      - name: Trigger frontend deployment
-        if: needs.changes.outputs.frontend == 'true'
+      - name: Request the frontend deployment
+        id: request-frontend
+        if: ${{ !cancelled() && steps.promote.outcome == 'success' && needs.changes.outputs.frontend == 'true' }}
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROLLOUT: ${{ steps.frontend.outputs.rollout }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK_FRONTEND }}
-        run: |
-          curl -X POST \
-            -H "Authorization: Bearer ${COOLIFY_TOKEN}" \
-            -H "Content-Type: application/json" \
-            "${COOLIFY_WEBHOOK}" \
-            --fail --silent --show-error
+        run: python3 scripts/rollout.py request frontend
+
+      # Each component is confirmed on its own, so one failure does not take the
+      # other's evidence with it.
+      - name: Confirm the running backend
+        if: ${{ !cancelled() && steps.request-backend.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROLLOUT: ${{ steps.backend.outputs.rollout }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK_BACKEND }}
+          COOLIFY_DEPLOYMENT: ${{ steps.request-backend.outputs.coolify }}
+          IMAGE: ${{ env.BACKEND_IMAGE }}
+          DIGEST: ${{ needs.build.outputs.backend_digest }}
+        run: python3 scripts/rollout.py confirm backend
+
+      - name: Confirm the running frontend
+        if: ${{ !cancelled() && steps.request-frontend.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROLLOUT: ${{ steps.frontend.outputs.rollout }}
+          DATA_REVISION: ${{ needs.changes.outputs.data_revision }}
+        run: python3 scripts/rollout.py confirm frontend
 
       # The digest is the only rollback reference that cannot be moved:
       # `latest` and the sha tag both float, the digest does not.
       - name: Deployment summary
+        if: ${{ !cancelled() && steps.promote.outcome == 'success' }}
         env:
           BACKEND_DIGEST: ${{ needs.build.outputs.backend_digest }}
           FRONTEND_DIGEST: ${{ needs.build.outputs.frontend_digest }}
@@ -346,10 +359,10 @@ jobs:
             echo "## Deployment Summary"
             echo ""
             echo "- **Commit:** \`${GITHUB_SHA}\`"
-            echo "- **Backend deployed:** ${DO_BACKEND}"
+            echo "- **Backend selected:** ${DO_BACKEND}"
             echo "- **Backend tags:** ${BACKEND_TAGS:-n/a}"
             echo "- **Backend digest:** \`${BACKEND_DIGEST:-n/a}\`"
-            echo "- **Frontend deployed:** ${DO_FRONTEND}"
+            echo "- **Frontend selected:** ${DO_FRONTEND}"
             echo "- **Frontend tags:** ${FRONTEND_TAGS:-n/a}"
             echo "- **Frontend digest:** \`${FRONTEND_DIGEST:-n/a}\`"
             echo ""

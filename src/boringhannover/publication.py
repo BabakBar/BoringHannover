@@ -15,8 +15,8 @@ from boringhannover.constants import (
     BERLIN_TZ,
     MAX_OCCASIONS,
     OCCASION_LOOKAHEAD_DAYS,
-    OCCASION_RETENTION_DAYS,
 )
+from boringhannover.deadlines import expires_at, occasion_deadlines
 from boringhannover.exporters import (
     format_web_event,
     log_occasion_inventory,
@@ -87,6 +87,8 @@ def _refresh(programme: Record, today: date, now: datetime) -> None:
     )
     summary["preview"] = (upcoming or items)[:3]
     summary.pop("imageUrl", None)
+    # Also gives a record published before the field existed its deadlines.
+    summary["deadlines"] = occasion_deadlines(summary)
     for item in [*items, *validate_events(summary["preview"])]:
         item.pop("imageUrl", None)
 
@@ -369,9 +371,9 @@ def reconcile_occasions(
         if identity in current:
             raise ValueError("Current occasion has no matching source definition")
         start, end = as_date(previous["startDate"]), as_date(previous["endDate"])
-        if today > end + timedelta(
-            days=OCCASION_RETENTION_DAYS
-        ) or start > today + timedelta(days=OCCASION_LOOKAHEAD_DAYS):
+        if now >= expires_at(end) or start > today + timedelta(
+            days=OCCASION_LOOKAHEAD_DAYS
+        ):
             continue
         if (
             today <= end

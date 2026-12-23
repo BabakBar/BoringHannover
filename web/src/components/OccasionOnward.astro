@@ -1,0 +1,219 @@
+---
+import OccasionStatus from './OccasionStatus.astro';
+import Pictogram from './Pictogram.astro';
+import type { OccasionSummary } from '../data/types';
+import { dayViewCount } from '../utils/occasionIndex';
+import { appointmentHours, onwardOccasions, sheetDateLine } from '../utils/occasionSheet';
+
+interface Props {
+  occasion: OccasionSummary;
+  occasions: OccasionSummary[];
+  builtAt: Date;
+}
+
+const { occasion, occasions, builtAt } = Astro.props;
+const onward = onwardOccasions(occasion, occasions, builtAt);
+const onwardDay = onward.day ? sheetDateLine({ startDate: onward.day, endDate: onward.day }) : null;
+const onwardDayCount = onward.day ? dayViewCount(occasions, builtAt, onward.day) : 0;
+---
+
+<nav class="onward" aria-labelledby="onward-title" data-onward-day={onward.day}>
+  <!-- "Also on <day>" only while every row is open that day; the script
+       falls back to the general rows once that day has passed. -->
+  <h2 id="onward-title" data-onward-title>{onwardDay ? `Also on ${onwardDay}` : 'More occasions'}</h2>
+  {onward.entries.length > 0 && (
+    <ul class="onward__list">
+      {onward.entries.map(({ occasion: item, appointment }) => (
+        <li data-onward-item>
+          <a
+            href={`/special/${item.slug}/`}
+            class="onward__link"
+            data-umami-event="occasion-onward-open"
+            data-umami-event-occasion={item.slug}
+          >
+            <Pictogram name={item.name} step={3} class="onward__picto" />
+            <span class="onward__text">
+              <span class="onward__name" lang="de">{item.name}</span>
+              <span class="onward__meta">
+                {onwardDay && (
+                  <span class="onward__hours" data-onward-hours>
+                    {(appointment && appointmentHours(appointment)) ?? 'Hours not listed'}
+                  </span>
+                )}
+                <span class="onward__general" data-onward-general hidden={Boolean(onwardDay)}>
+                  <OccasionStatus occasion={item} />
+                  <span aria-hidden="true">·</span>
+                  <span>{sheetDateLine(item)}</span>
+                </span>
+                <span>· <span lang="de">{item.place?.venue ?? item.location}</span></span>
+                {item.area === 'region' && item.place?.municipality && (
+                  <span>· Day trip · {item.place.municipality}</span>
+                )}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  <p class="onward__empty" data-onward-empty hidden={onward.entries.length > 0}>
+    No other City Occasions are listed right now.
+  </p>
+  {onwardDay && onward.sameDayCount > onward.entries.length && (
+    <a href={`/special/#day-${onward.day}`} class="onward__day" data-onward-all>
+      All {onwardDayCount} on {onwardDay} →
+    </a>
+  )}
+  <a href="/special/" class="sheet__action onward__index" data-umami-event="occasion-index-open">
+    All City Occasions
+  </a>
+</nav>
+
+<script>
+  import { berlinClock, occasionIsCurrent } from '../utils/occasionStatus';
+  import { scheduleIn } from '../utils/scheduleElement';
+
+  function refreshOnward() {
+    const now = new Date();
+    const onwardNav = document.querySelector<HTMLElement>('[data-onward-day]');
+    if (onwardNav && berlinClock(now).date > onwardNav.dataset.onwardDay!) {
+      onwardNav.querySelector('[data-onward-title]')!.textContent = 'More occasions';
+      for (const node of onwardNav.querySelectorAll<HTMLElement>('[data-onward-hours], [data-onward-all]')) node.hidden = true;
+      for (const node of onwardNav.querySelectorAll<HTMLElement>('[data-onward-general]')) node.hidden = false;
+    }
+
+    let current = 0;
+    for (const item of document.querySelectorAll<HTMLElement>(
+      '[data-onward-item]',
+    )) {
+      const itemSchedule = scheduleIn(item);
+      item.hidden = itemSchedule ? !occasionIsCurrent(itemSchedule, now) : false;
+      if (!item.hidden) current += 1;
+    }
+    document
+      .querySelector<HTMLElement>('[data-onward-empty]')
+      ?.toggleAttribute('hidden', current > 0);
+  }
+
+  refreshOnward();
+  window.setInterval(refreshOnward, 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshOnward();
+  });
+</script>
+
+<style>
+  .onward h2 {
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .onward__link :global(.onward__picto) {
+    color: var(--text-secondary);
+  }
+
+  .onward__text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .onward__hours {
+    color: var(--text-data);
+    font-weight: 700;
+  }
+
+  .onward__day[hidden] {
+    display: none;
+  }
+
+  .onward__day {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .sheet__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sheet__action:hover {
+    border-color: var(--accent);
+  }
+
+  .onward {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .onward__list {
+    margin-top: 0.5rem;
+  }
+
+  .onward__list li[hidden] {
+    display: none;
+  }
+
+  .onward__link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.2rem 0.75rem;
+    min-height: 44px;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .onward__name {
+    color: var(--text-primary);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .onward__link:hover .onward__name {
+    color: var(--accent);
+  }
+
+  .onward__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.4rem;
+    color: var(--text-secondary);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .onward__empty {
+    margin-top: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .onward__index {
+    width: 100%;
+    margin-top: 1rem;
+  }
+</style>

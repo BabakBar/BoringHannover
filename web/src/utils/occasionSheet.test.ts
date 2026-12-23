@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { withDeadlines } from '../data/deadlines';
 import type { OccasionSummary } from '../data/types';
 import {
   entryPrice,
@@ -11,7 +12,7 @@ import {
   whenFacts,
 } from './occasionSheet';
 
-const base: OccasionSummary = {
+const facts: Omit<OccasionSummary, 'deadlines'> = {
   id: 'hannover-festivals:tiergartenfest-hannover',
   slug: 'tiergartenfest-hannover',
   name: 'Tiergartenfest Hannover',
@@ -28,11 +29,12 @@ const base: OccasionSummary = {
   programmePath: 'occasions/tiergartenfest-hannover.json',
   preview: [],
 };
+const base: OccasionSummary = withDeadlines(facts);
 const occasion = (
   slug: string,
   extra: Partial<OccasionSummary> = {},
-): OccasionSummary => ({
-  ...base,
+): OccasionSummary => withDeadlines({
+  ...facts,
   id: `hannover-festivals:${slug}`,
   slug,
   name: slug,

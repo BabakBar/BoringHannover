@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -24,6 +25,7 @@ from ics import Calendar
 
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.constants import BERLIN_TZ
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.exporters import export_web_json
 from boringhannover.github_sync import carry_forward_occasions
 from boringhannover.models import Event
@@ -46,6 +48,10 @@ if TYPE_CHECKING:
 
 
 WEB = Path(__file__).parents[1] / "web"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from public_data import data_revision  # noqa: E402
+
+
 ASTRO = WEB / "node_modules" / "astro" / "bin" / "astro.mjs"
 BUN = shutil.which("bun")
 
@@ -142,6 +148,8 @@ def test_calendar_downloads_import_across_dst_and_preserve_unknown_hours() -> No
                 },
             }
         )
+        occasion = payload[-1]["occasion"]
+        occasion["deadlines"] = occasion_deadlines(occasion)
     result = subprocess.run(
         [
             BUN,
@@ -625,16 +633,18 @@ def test_scraped_events_reach_the_built_site(
     class LocalKulturpalast(KulturpalastLindenSource):
         ICAL_URL = f"{local_site.url}/kulturpalast.ics"
         # A source-owned occasion goes through the real discover_occasions().
-        occasion = OccasionDefinition(
-            id="e2e:pipeline-fest",
-            slug="pipeline-fest",
-            name="Pipeline Fest",
-            kind="festival",
-            start_date=now.date(),
-            end_date=in_three_days.date(),
-            location="Kulturpalast Linden",
-            source_url="https://www.hannover.de/Veranstaltungskalender/Pipeline-Fest",
-            description="Ein Fest, das nur in diesem Test stattfindet.",
+        occasions = (
+            OccasionDefinition(
+                id="e2e:pipeline-fest",
+                slug="pipeline-fest",
+                name="Pipeline Fest",
+                kind="festival",
+                start_date=now.date(),
+                end_date=in_three_days.date(),
+                location="Kulturpalast Linden",
+                source_url="https://www.hannover.de/Veranstaltungskalender/Pipeline-Fest",
+                description="Ein Fest, das nur in diesem Test stattfindet.",
+            ),
         )
 
     events = fetch_all_events(
@@ -701,6 +711,9 @@ def test_scraped_events_reach_the_built_site(
     assert "Pipeline Movie" in homepage
     assert "Pipeline Concert" in homepage
     assert "Pipeline Fest" in homepage
+    # Deploy and the freshness check compare the site with this value (#144).
+    revision = data_revision(data_root)
+    assert f'name="data-revision" content="{revision}"' in homepage
     occasion_page = dist / "special" / "pipeline-fest" / "index.html"
     html = occasion_page.read_text(encoding="utf-8")
     assert "Pipeline Fest" in html

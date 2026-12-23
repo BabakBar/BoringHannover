@@ -15,8 +15,8 @@ from typing import TYPE_CHECKING, Literal
 from boringhannover.constants import (
     BERLIN_TZ,
     OCCASION_LOOKAHEAD_DAYS,
-    OCCASION_RETENTION_DAYS,
 )
+from boringhannover.deadlines import ended_at, expires_at
 from boringhannover.keywords import keyword_pattern
 
 
@@ -39,6 +39,7 @@ __all__ = [
     "build_occasion_bundles",
     "classify_programme_item",
     "collect_occasion_definitions",
+    "is_region_wide",
     "names_occasion",
     "occasion_area",
     "occasion_lifecycle",
@@ -55,6 +56,10 @@ ScheduleConfidence = Literal["continuous", "discrete", "unknown"]
 SourceStatus = Literal["scheduled", "cancelled", "postponed", "rescheduled"]
 
 OccasionArea = Literal["city", "region"]
+# Region policy: an occasion in the city or in any municipality of Region
+# Hannover is published, the latter as a day trip. One that spreads over the
+# whole Region has no single place to go to, so discovery leaves it out.
+#
 # The 20 towns and municipalities of Region Hannover besides the city, as
 # listed at https://www.hannover.de/Leben-in-der-Region-Hannover/
 # Verwaltungen-Kommunen/Kommunen-in-der-Region-Hannover (read 2026-10-09).
@@ -83,6 +88,8 @@ REGION_HANNOVER_MUNICIPALITIES: frozenset[str] = frozenset(
         "Wunstorf",
     }
 )
+# hannover.de also abbreviates this one, on every page of Schloss Landestrost.
+_LOCALITY_SPELLINGS: dict[str, str] = {"Neustadt a. Rbge.": "Neustadt am Rübenberge"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -216,11 +223,18 @@ def occasion_area(place: Place) -> tuple[OccasionArea, str] | None:
 
     Unknown or unlisted localities stay unknown; they are not Hannover.
     """
-    if place.locality == "Hannover":
+    locality = _LOCALITY_SPELLINGS.get(place.locality, place.locality)
+    if locality == "Hannover":
         return "city", "Hannover"
-    if place.locality in REGION_HANNOVER_MUNICIPALITIES:
-        return "region", place.locality
+    if locality in REGION_HANNOVER_MUNICIPALITIES:
+        return "region", locality
     return None
+
+
+def is_region_wide(name: str, location: str) -> bool:
+    """Whether a listing spans Region Hannover instead of naming one place."""
+    text = f"{name} {location}".replace("\N{SOFT HYPHEN}", "").casefold()
+    return "region hannover" in text
 
 
 def occasion_lifecycle(
@@ -228,13 +242,9 @@ def occasion_lifecycle(
     now: datetime,
 ) -> OccasionStatus | None:
     """Return the publishable lifecycle, including seven post-end Berlin dates."""
-    today = now.astimezone(BERLIN_TZ).date()
-    if (
-        definition.end_date
-        < today
-        <= definition.end_date + timedelta(days=OCCASION_RETENTION_DAYS)
-    ):
+    if ended_at(definition.end_date) <= now < expires_at(definition.end_date):
         return "ended"
+    today = now.astimezone(BERLIN_TZ).date()
     if not definition.is_discoverable(today):
         return None
     return definition.status_on(today)

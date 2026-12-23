@@ -2,6 +2,7 @@
 import ActiveOccasion from './ActiveOccasion.astro';
 import Pictogram from './Pictogram.astro';
 import type { OccasionSummary } from '../data/types';
+import { occasionSchedule } from '../utils/occasionStatus';
 import { indexAdmission } from '../utils/occasionIndex';
 import { isSeasonLong, sheetDateLine } from '../utils/occasionSheet';
 
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const { occasion, when } = Astro.props;
-const { slug, name, startDate, endDate, occurrences, scheduleConfidence, sourceStatus } = occasion;
+const { slug, name, startDate, endDate } = occasion;
 const until = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const span = isSeasonLong(occasion)
   ? `until ${until.format(new Date(`${endDate}T00:00:00Z`))}`
@@ -21,7 +22,7 @@ const admission = indexAdmission(occasion);
 const dayTrip = occasion.area === 'region' && occasion.place?.municipality
   ? `Day trip · ${occasion.place.municipality}`
   : null;
-const schedule = { name, startDate, endDate, occurrences, scheduleConfidence, sourceStatus };
+const schedule = { name, ...occasionSchedule(occasion) };
 ---
 
 <ActiveOccasion slug={slug}>
@@ -40,7 +41,7 @@ const schedule = { name, startDate, endDate, occurrences, scheduleConfidence, so
         <span class="index-row__sub">
           <span class="index-row__fact" lang="de">{occasion.place?.venue ?? occasion.location}</span>
           {dayTrip && <span class="index-row__tag">{dayTrip}</span>}
-          {sourceStatus === 'rescheduled' && <span class="index-row__fact">Rescheduled</span>}
+          {occasion.sourceStatus === 'rescheduled' && <span class="index-row__fact">Rescheduled</span>}
           {admission && <span class="index-row__fact">{admission}</span>}
           {span && <span class="index-row__fact index-row__span">{span}</span>}
         </span>

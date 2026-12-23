@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import { loadEventData } from '../../data/loader';
 import type { OccasionSummary } from '../../data/types';
-import { OCCASION_RETENTION_DAYS, addDays, berlinClock } from '../../utils/occasionStatus';
 import { posterPath, posterSvg } from '../../utils/poster';
 
 // Not under /special/: the nginx guard serves only details and calendar files there.
@@ -15,9 +14,8 @@ const fontFiles = ['space-mono-latin-400.ttf', 'space-mono-latin-700.ttf']
 
 // The detail page's filter: an expired occasion gets neither.
 export function getStaticPaths() {
-  const today = berlinClock(new Date()).date;
   return loadEventData().occasions
-    .filter(occasion => today <= addDays(occasion.endDate, OCCASION_RETENTION_DAYS))
+    .filter(occasion => Date.now() < occasion.deadlines.expiresAt)
     .map(occasion => ({
       params: { poster: posterPath(occasion).slice('/occasion-posters/'.length, -'.png'.length) },
       props: { occasion },

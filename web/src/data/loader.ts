@@ -43,7 +43,7 @@ export function sameJson(left: unknown, right: unknown): boolean {
 }
 
 export function readSnapshot(config: DataConfig, now = Date.now()): Snapshot {
-  const { mode, dataRoot, maxAgeDays } = config;
+  const { mode, dataRoot, maxAgeDays, allowStale } = config;
   const manifestPath = join(dataRoot, 'web_events.json');
   const error = (path: string, reason: string) =>
     new Error(
@@ -106,12 +106,16 @@ export function readSnapshot(config: DataConfig, now = Date.now()): Snapshot {
   const timestamp = data.meta.updatedAtISO
     ? Date.parse(data.meta.updatedAtISO)
     : NaN;
+  let stale = false;
   if (!Number.isFinite(timestamp)) {
     problem(manifestPath, 'meta.updatedAtISO is required for freshness');
   } else if (timestamp > now) {
     problem(manifestPath, 'meta.updatedAtISO is in the future');
   } else if (now - timestamp > maxAgeDays * 86400000) {
-    problem(manifestPath, `stale meta.updatedAtISO exceeds ${maxAgeDays} days`);
+    const reason = `stale meta.updatedAtISO exceeds ${maxAgeDays} days`;
+    stale = allowStale;
+    if (allowStale) warn(manifestPath, `${reason}; allowed and labelled`);
+    else problem(manifestPath, reason);
   }
 
   const programmes = new Map<string, OccasionProgramme>();
@@ -211,6 +215,7 @@ export function readSnapshot(config: DataConfig, now = Date.now()): Snapshot {
       mode,
       dataRoot,
       orphanCount,
+      stale,
       revision: digest.digest('hex'),
     }),
   };
@@ -235,6 +240,9 @@ function loadSnapshot(): Snapshot {
         WEB_DATA_MAX_AGE_DAYS:
           process.env.WEB_DATA_MAX_AGE_DAYS ??
           import.meta.env?.WEB_DATA_MAX_AGE_DAYS,
+        WEB_DATA_ALLOW_STALE:
+          process.env.WEB_DATA_ALLOW_STALE ??
+          import.meta.env?.WEB_DATA_ALLOW_STALE,
       },
       projectRoot,
     );

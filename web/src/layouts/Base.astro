@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { getDataProvenance } from '../data/loader';
 import { publicProvenance } from '../data/provenance';
+import { themeInitScript } from '../utils/theme';
+import StaleNotice from '../components/StaleNotice.astro';
 
 const provenance = publicProvenance(getDataProvenance());
 
@@ -225,18 +227,7 @@ const structuredData = siteUrl ? toJsonLd({
     <title>{title}</title>
 
     <!-- Theme initialization (prevents flash) -->
-    <script is:inline>
-      (function() {
-        const saved = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = saved === 'dark' || (!saved && prefersDark);
-
-        if (isDark) {
-          document.documentElement.classList.add('dark');
-          document.getElementById('theme-color')?.setAttribute('content', '#0a0a0a');
-        }
-      })();
-    </script>
+    <script is:inline set:html={themeInitScript}></script>
 
     <!-- Umami Analytics, proxied first-party (optional; configured via PUBLIC_UMAMI_* env vars) -->
     {analytics && umamiWebsiteId && (
@@ -252,7 +243,7 @@ const structuredData = siteUrl ? toJsonLd({
     )}
   </head>
   <body class="bg-bg-primary min-h-screen">
-    <!-- Skip navigation link for keyboard users (A-2) -->
+    <!-- The first tab stop, so keyboard users can pass the header. -->
     <a
       href="#main-content"
       class="skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-accent focus:text-white focus:px-4 focus:py-2 focus:rounded-sm focus:outline-hidden"
@@ -261,6 +252,7 @@ const structuredData = siteUrl ? toJsonLd({
     </a>
     <div class:list={[wide ? 'max-w-6xl' : 'max-w-mobile', 'mx-auto px-4 py-6']}>
       <main id="main-content">
+        <StaleNotice />
         <slot />
       </main>
     </div>

@@ -22,6 +22,7 @@ from boringhannover.occasions import (
     Place,
     ScheduleConfidence,
     SourceStatus,
+    is_region_wide,
 )
 from boringhannover.source_outcomes import IncompleteDiscoveryError, describe_error
 from boringhannover.sources.base import BaseSource, create_http_client, register_source
@@ -38,16 +39,6 @@ _DATE_PATTERN = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})")
 _LOAD_MORE_PATH = re.compile(
     r"/api/v1/view/(?P<view>\d+)/(?P<offset>\d+)/(?P<limit>\d+)/(?P<format>[a-z]+)"
 )
-_OUTSIDE_CITY_MARKERS = (
-    "langenhagen",
-    "pattensen",
-    "poggenhagen",
-    "region hannover",
-    "springe",
-    "völksen",
-    "wennigsen",
-)
-
 # One Termine line, optionally followed by explicit weekdays.
 _APPOINTMENT_PATTERN = re.compile(
     r"(?P<start>\d{1,2}\.\d{1,2}\.\d{4})(?:\s+bis\s+(?P<end>\d{1,2}\.\d{1,2}\.\d{4}))?"
@@ -170,14 +161,11 @@ class HannoverFestivalCalendarSource(BaseSource):
             logger.info("Skipped occasions without a location: %s", unlocated)
         # A location is required to publish, and only the listing or the detail
         # page supplies one. Inside the horizon, an occasion still without one
-        # was not read, whatever the detail page answered; outside the city it
-        # would never have been published.
+        # was not read, whatever the detail page answered.
         unresolved = [
             occasion
             for occasion in occasions
-            if not occasion.location
-            and self._within_horizon(occasion, now)
-            and not self._is_outside_city(f"{occasion.name} {occasion.source_summary}")
+            if not occasion.location and self._within_horizon(occasion, now)
         ]
         occasions = [
             occasion for occasion in occasions if self._is_publishable(occasion)
@@ -351,7 +339,7 @@ class HannoverFestivalCalendarSource(BaseSource):
 
         Returns the occasions and what could not be read: a card without a
         title, valid dates or an official link, and an official occasion link
-        outside any card. Cards outside the city or linking off the calendar
+        outside any card. Region-wide cards or ones linking off the calendar
         could never be published, so skipping them leaves nothing unread.
         Cards without a listing location are kept with an empty location so
         detail enrichment can read the official Ort row.
@@ -383,7 +371,7 @@ class HannoverFestivalCalendarSource(BaseSource):
             raw_href = link.get("href") if link is not None else None
             card.decompose()
 
-            if self._is_outside_city(f"{title} {location} {description}"):
+            if is_region_wide(title, location):
                 continue
             if not title or dates is None or not isinstance(raw_href, str):
                 unread.append(f"card {title or raw_href!r} with dates {raw_dates!r}")
@@ -876,15 +864,10 @@ class HannoverFestivalCalendarSource(BaseSource):
 
     @classmethod
     def _is_publishable(cls, occasion: OccasionDefinition) -> bool:
-        """Require a known location inside the city after detail enrichment."""
-        return bool(occasion.location) and not cls._is_outside_city(
-            f"{occasion.name} {occasion.location} {occasion.source_summary}"
+        """Require one known location after detail enrichment."""
+        return bool(occasion.location) and not is_region_wide(
+            occasion.name, occasion.location
         )
-
-    @staticmethod
-    def _is_outside_city(location: str) -> bool:
-        normalized = location.casefold()
-        return any(marker in normalized for marker in _OUTSIDE_CITY_MARKERS)
 
     @staticmethod
     def _is_official_url(url: str) -> bool:

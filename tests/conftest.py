@@ -261,6 +261,12 @@ class LocalGitHub:
             for ids, subject in (line.split("\t", 1) for line in rows.splitlines())
         ]
 
+    def receipt(self) -> dict[str, object]:
+        """The scraper's run receipt, the only file on its own ref."""
+        files = self.files("refs/scraper/last-run")
+        assert list(files) == ["receipt.json"]
+        return json.loads(files["receipt.json"])
+
     def changed_paths(self, commit: str) -> list[str]:
         return self.git(
             "diff-tree", "--no-commit-id", "-r", "--name-only", commit
@@ -322,10 +328,12 @@ def local_github(
             return 200, tree_listing(rest.removeprefix("/git/trees/"))
         if rest.startswith("/git/blobs/"):
             return 200, blob(rest.removeprefix("/git/blobs/"))
-        if rest.startswith("/git/ref/heads/"):
-            return 200, {
-                "object": {"sha": resolve(rest.removeprefix("/git/ref/heads/"))}
-            }
+        if rest.startswith("/git/ref/"):
+            try:
+                sha = resolve(rest.replace("/git/ref/", "refs/", 1))
+            except subprocess.CalledProcessError:
+                return 404, {"message": "Not Found"}
+            return 200, {"object": {"sha": sha}}
         if rest.startswith("/contents/"):
             ref = dict(part.split("=", 1) for part in query.split("&") if part)
             target = f"{ref.get('ref', 'master')}:{rest.removeprefix('/contents/')}"
@@ -346,8 +354,16 @@ def local_github(
         if method == "POST" and rest == "/git/trees":
             index = git_dir / "api-index"
             index.unlink(missing_ok=True)
-            github.git("read-tree", payload["base_tree"], index=index)
+            if "base_tree" in payload:
+                github.git("read-tree", payload["base_tree"], index=index)
             for entry in payload["tree"]:
+                if "content" in entry:
+                    entry["sha"] = github.git(
+                        "hash-object",
+                        "-w",
+                        "--stdin",
+                        stdin=entry["content"].encode(),
+                    ).strip()
                 if entry["sha"] is None:
                     listed = github.git(
                         "ls-files", "--", entry["path"], index=index
@@ -381,6 +397,16 @@ def local_github(
                 identity=GIT_IDENTITY | identity,
             ).strip()
             return 201, {"sha": sha}
+        if method == "PATCH" and rest.startswith("/git/refs/scraper/"):
+            ref = rest.removeprefix("/git/")
+            try:
+                github.git("update-ref", ref, payload["sha"], resolve(ref))
+            except subprocess.CalledProcessError:
+                return 422, {"message": "Reference does not exist"}
+            return 200, {"object": {"sha": payload["sha"]}}
+        if method == "POST" and rest == "/git/refs":
+            github.git("update-ref", payload["ref"], payload["sha"], "0" * 40)
+            return 201, {"object": {"sha": payload["sha"]}}
         if method == "PATCH" and rest == "/git/refs/heads/master":
             current, new = github.head(), payload["sha"]
             if not payload.get("force"):
@@ -395,6 +421,8 @@ def local_github(
     class Handler(BaseHTTPRequestHandler):
         def _answer(self, status: int, body: object) -> None:
             raw = json.dumps(body).encode()
+            if status == 200 and "github.raw" in self.headers.get("Accept", ""):
+                raw = base64.b64decode(body["content"])  # type: ignore[index]
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))

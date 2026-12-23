@@ -19,8 +19,7 @@ from boringhannover.occasions import (
 from boringhannover.sources.festivals.maschseefest import MaschseefestSource
 
 
-assert MaschseefestSource.occasion is not None
-MASCHSEEFEST: OccasionDefinition = MaschseefestSource.occasion
+MASCHSEEFEST: OccasionDefinition = MaschseefestSource.occasions[0]
 
 
 def _event(

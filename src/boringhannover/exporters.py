@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from boringhannover.availability import listing_status
 from boringhannover.constants import BERLIN_TZ, MAX_OCCASIONS
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.event_time import (
     FALLBACK_TIME,
     get_display_time,
@@ -211,7 +212,7 @@ def _occasion_summary(
         "programmePath": f"occasions/{definition.slug}.json",
         "preview": preview,
     }
-    # Optional schedule evidence (#59). Keys are omitted when unknown so older
+    # Optional schedule evidence. Keys are omitted when unknown so older
     # snapshots keep their shape. Active occurrences stop at the discovery
     # horizon; retained pages keep historical dates and the true overall end.
     occurrences = (
@@ -244,7 +245,7 @@ def _occasion_summary(
         summary["sourceStatus"] = definition.source_status
     if definition.previous_start_date:
         summary["previousStartDate"] = definition.previous_start_date.isoformat()
-    # Detail-sheet facts (#54), only when the source states them.
+    # Detail-sheet facts, only when the source states them.
     if definition.place:
         place = definition.place
         summary["place"] = {
@@ -268,6 +269,7 @@ def _occasion_summary(
             }
             for item in definition.admission
         ]
+    summary["deadlines"] = occasion_deadlines(summary)
     return summary
 
 

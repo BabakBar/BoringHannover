@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from boringhannover.constants import BERLIN_TZ
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.exporters import export_web_json
 from boringhannover.occasions import (
     OccasionDefinition,
@@ -17,15 +18,17 @@ from boringhannover.occasions import (
     build_occasion_bundles,
     occasion_lifecycle,
 )
+from boringhannover.snapshot import validate_summary
 from boringhannover.sources.festivals.hannover_calendar import (
     HannoverFestivalCalendarSource,
 )
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
-CLOCK_CASES = json.loads(
+CLOCK_FIXTURE = json.loads(
     (FIXTURES / "occasion_clock_cases.json").read_text(encoding="utf-8")
-)["cases"]
+)
+CLOCK_CASES = CLOCK_FIXTURE["cases"]
 SOURCE = HannoverFestivalCalendarSource
 
 
@@ -671,6 +674,52 @@ def _definition_from_case(raw: dict[str, object]) -> OccasionDefinition:
     )
 
 
+@pytest.mark.parametrize(
+    "case", CLOCK_FIXTURE["deadlines"], ids=lambda case: case["name"]
+)
+def test_shared_clock_fixture_deadlines(case: dict[str, dict[str, object]]) -> None:
+    def milliseconds(instant: object) -> int:
+        return int(datetime.fromisoformat(str(instant)).timestamp()) * 1000
+
+    expected = dict(case["expected"])
+    calendar = expected.pop("calendar")
+    assert occasion_deadlines(case["occasion"]) == {
+        **{key: milliseconds(value) for key, value in expected.items()},
+        "calendar": {day: milliseconds(value) for day, value in calendar.items()},  # type: ignore[attr-defined]
+    }
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"closesAt": 1.5}, "integer milliseconds"),
+        ({"expiresAt": None}, "integer milliseconds"),
+        ({"calendar": {"2026-10-10": "soon"}}, "integer milliseconds"),
+        ({"calendar": {"10 Oct": 1}}, "Invalid publication date"),
+        ({"endedAt": 0}, "out of order"),
+    ],
+)
+def test_a_published_record_with_broken_deadlines_is_refused(
+    change: dict[str, object], message: str, tmp_path: Path
+) -> None:
+    now = datetime(2026, 10, 9, 11, 0, tzinfo=BERLIN_TZ)
+    export_web_json(
+        [],
+        [],
+        tmp_path,
+        41,
+        2026,
+        occasion_definitions=[_occasion()],
+        generated_at=now,
+    )
+    manifest = json.loads((tmp_path / "web_events.json").read_text(encoding="utf-8"))
+    summary = validate_summary(manifest["occasions"][0])
+    summary["deadlines"].update(change)  # type: ignore[attr-defined]
+
+    with pytest.raises(ValueError, match=message):
+        validate_summary(summary)
+
+
 @pytest.mark.parametrize("case", CLOCK_CASES, ids=[c["name"] for c in CLOCK_CASES])
 def test_shared_clock_fixture_lifecycle(case: dict[str, object]) -> None:
     definition = _definition_from_case(case["occasion"])  # type: ignore[arg-type]
@@ -859,5 +908,7 @@ def test_web_export_keeps_legacy_shape_without_schedule_evidence(
         "locationCount",
         "programmePath",
         "preview",
+        "deadlines",
     }
     assert summary["status"] == "upcoming"
+    assert summary["deadlines"] == occasion_deadlines(summary)

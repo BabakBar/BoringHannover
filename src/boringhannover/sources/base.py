@@ -145,7 +145,8 @@ class BaseSource(ABC):
     # Optional configuration
     enabled: ClassVar[bool] = True
     max_events: ClassVar[int | None] = None
-    occasion: ClassVar[OccasionDefinition | None] = None
+    # City Occasions the source carries itself, such as a festival's editions.
+    occasions: ClassVar[tuple[OccasionDefinition, ...]] = ()
     # Set on the instance by parse_items; None means the adapter does not count.
     items: ItemCounts | None = None
 
@@ -217,7 +218,7 @@ class BaseSource(ABC):
         return False
 
     def discover_occasions(self, *, now: datetime) -> list[OccasionDefinition]:
-        """Return source-owned occasion summaries, if this source has one.
+        """Return the occasions this source carries itself, if any.
 
         Args:
             now: The run's clock, as for fetch.
@@ -226,7 +227,7 @@ class BaseSource(ABC):
         an outcome: it must return the complete inventory, or raise
         IncompleteDiscoveryError with the part it read.
         """
-        return [self.occasion] if self.occasion is not None else []
+        return list(self.occasions)
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(name={self.source_name!r}, type={self.source_type!r})>"

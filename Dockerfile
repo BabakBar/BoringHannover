@@ -70,6 +70,10 @@ ENV PATH="/app/.venv/bin:$PATH" \
     # Default log level
     LOG_LEVEL=INFO
 
+# Names this build. A scraper run reports it, which confirms the rollout.
+ARG RELEASE=
+ENV BORINGHANNOVER_RELEASE=${RELEASE}
+
 # No HEALTHCHECK: this container only waits for scheduled runs, so a check could
 # only prove that it idles. A failed run exits non-zero in the scheduler instead.
 

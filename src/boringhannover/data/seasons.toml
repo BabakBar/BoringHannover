@@ -1,0 +1,28 @@
+# Seasonal occasions a source owns itself, one table per edition.
+#
+# A finished season is a normal state: its source stays idle and every other
+# release goes on. To add the next edition, copy the last one and give it dates
+# the organiser or the city has published; `evidence` is where they were read.
+# Never extrapolate dates from an earlier year.
+#
+# Id and slug become public URLs, so they never change once published.
+
+# Owner: BabakBar. The site's scrape logs a reminder when no edition is ahead.
+#
+# What belongs in the programme: a concert, family afternoon or quiz night the
+# festival itself lists, such as "Country Night mit Sascha Salvati" on the
+# Maschsee-Bühne. What does not: a bar's own party during the season, which
+# stays in the Radar under its own venue.
+[[maschseefest]]
+id = "maschseefest-2026"
+start = 2026-07-22
+end = 2026-08-09
+daily = true
+evidence = "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Maschseefest-Hannover-2026"
+
+[[maschseefest]]
+id = "maschseefest-2027"
+start = 2027-07-28
+end = 2027-08-15
+daily = true
+evidence = "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Maschseefest-Hannover-2027"

@@ -1,0 +1,37 @@
+# Freshness check
+# Runs on GitHub, so it still works when the server or its scheduler does not.
+# A failed run is the alert; see scripts/check_freshness.py for what it compares.
+
+name: Freshness
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    # Daily, a few hours after the scraper's Tuesday and Friday runs (09:00 UTC).
+    - cron: "17 13 * * *"
+    # After its Sunday run (18:00 UTC).
+    - cron: "17 22 * * 0"
+  workflow_dispatch:
+
+jobs:
+  freshness:
+    name: Scraper and site are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          # The time of the last data commit is in the history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare the run receipt, master and the public site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE: https://boringhannover.de
+        run: python3 scripts/check_freshness.py

@@ -1,0 +1,720 @@
+---
+import OccasionStatus from './OccasionStatus.astro';
+import Pictogram from './Pictogram.astro';
+import type { occasionAbout } from '../data/occasionAbout';
+import type { OccasionSummary } from '../data/types';
+import { explainAdmissionLabel } from '../utils/displayLabels';
+import { correctionHref } from '../utils/kontakt';
+import { calendarAppointments } from '../utils/occasionCalendar';
+import {
+  appointmentText,
+  entryPrice,
+  mapUrl,
+  placeAddress,
+  sheetDateLine,
+  sheetNextDate,
+  tileAppointment,
+  tileFace,
+  whenFacts,
+} from '../utils/occasionSheet';
+import { occasionSourceLink } from '../utils/occasionSource';
+import { nextAppointment, occasionHasEnded } from '../utils/occasionStatus';
+
+interface Props {
+  occasion: OccasionSummary;
+  about: ReturnType<typeof occasionAbout>;
+  aboutText: string | null;
+  checkedAt: string;
+  /** The page's one build clock, so actions and onward links agree. */
+  builtAt: Date;
+}
+
+const { occasion, about, aboutText, checkedAt, builtAt } = Astro.props;
+
+// Decision facts first, every row only when the source
+// states it. Unknown facts and unsafe actions are left out, not guessed.
+const when = whenFacts(occasion);
+const { place } = occasion;
+const dayTrip =
+  occasion.area === 'region' && place?.municipality
+    ? `Day trip · ${place.municipality}`
+    : null;
+const admission = (occasion.admission ?? []).map((item) => ({
+  ...item,
+  explained: item.label ? explainAdmissionLabel(item.label) : null,
+}));
+const freeEntry =
+  admission.length === 1 && admission[0].price === 'free' &&
+  !admission[0].label && !admission[0].isFrom;
+const germanConditions = admission.some((item) => item.label && !item.explained);
+const source = occasionSourceLink(occasion.sourceUrl);
+const nextDate = sheetNextDate(occasion, builtAt);
+const downloads = calendarAppointments(occasion, builtAt);
+const calendarBase = `/special/${occasion.slug}/calendar/`;
+const nextDownload = downloads.find(item => item.occurrence.date === nextAppointment(occasion, builtAt)?.date);
+const listedDates = when.appointments.length > 0 ? when.appointments : downloads.map(({ occurrence }) => ({
+  date: occurrence.date,
+  datetime: occurrence.startTime ? `${occurrence.date}T${occurrence.startTime}` : occurrence.date,
+  text: appointmentText(occurrence),
+}));
+// Cancelled, undated postponed and ended occasions keep their facts, not
+// actions. Expiry comes from the dates, never the status label, so an ended
+// Rescheduled occasion loses them too; the browser rechecks on its clock.
+const actionable =
+  occasion.sourceStatus !== 'cancelled' &&
+  occasion.sourceStatus !== 'postponed' &&
+  !occasionHasEnded(occasion, builtAt);
+const address = place ? placeAddress(place) : null;
+// The script follows ?date= and the reader's clock.
+const tileShown = tileAppointment(occasion, builtAt);
+const tile = tileShown ? tileFace(tileShown) : null;
+---
+
+<article class="sheet" aria-labelledby="occasion-title">
+  <header class="sheet__head">
+    <p class="sheet__kicker">City Occasion</p>
+    <!-- Occasion names are the source's German proper names. -->
+    <h1 id="occasion-title" lang="de">{occasion.name}</h1>
+    <div class="sheet__tilerow">
+      <p class="sheet__tile" data-sheet-tile hidden={!tile} aria-hidden="true">
+        <span data-tile-weekday>{tile?.weekday}</span>
+        <b data-tile-day>{tile?.day}</b>
+        <span data-tile-month>{tile?.month}</span>
+      </p>
+      <div class="sheet__tilemeta">
+        <p class="sheet__status-label">
+          <span class="sheet__status-dot" aria-hidden="true"></span>
+          <OccasionStatus occasion={occasion} />
+        </p>
+        <p class="sheet__tilehours" data-tile-hours>{tile?.hours ?? sheetDateLine(occasion)}</p>
+        <p class="sheet__tilevenue" lang="de">{place?.venue ?? occasion.location}</p>
+      </div>
+      <Pictogram name={occasion.name} step={5} class="sheet__picto" />
+    </div>
+  </header>
+
+  {aboutText && (
+    <section class="sheet__about" aria-labelledby="occasion-about-title">
+      <h2 id="occasion-about-title">About</h2>
+      <p>{aboutText}</p>
+      {about && (
+        <p class="sheet__provenance">
+          About source · <a href={about.url} class="underline underline-offset-2">{about.source}</a>
+        </p>
+      )}
+    </section>
+  )}
+
+  <dl class="sheet__facts">
+    <div class="fact">
+      <dt>When</dt>
+      <dd>
+        <p class="fact__next" data-sheet-when tabindex="-1">{nextDate}</p>
+        {downloads.length > 0 && <>
+          <a
+            class="sheet__action fact__calendar"
+            href={`${calendarBase}${(nextDownload ?? downloads[0]).occurrence.date}.ics`}
+            download={`${occasion.slug}-${(nextDownload ?? downloads[0]).occurrence.date}.ics`}
+            aria-label={`Download ${nextDate} as a calendar file`}
+            data-calendar-primary
+            data-calendar-base={calendarBase}
+            data-calendar-options={JSON.stringify(downloads.map(item => ({
+              date: item.occurrence.date, expiresAt: item.expiresAt, timed: item.startsAt !== null,
+            })))}
+            hidden={!nextDownload}
+          >{nextDownload?.startsAt === null ? 'Download date reminder (.ics)' : 'Download this date (.ics)'}</a>
+          <p class="fact__note" data-calendar-note hidden={!nextDownload}>
+            One listed date. Saved calendars do not update automatically.
+          </p>
+        </>}
+        {when.selectedDatesOnly && (
+          <p class="fact__note">Selected dates only.</p>
+        )}
+        {(when.appointments.length > 0 || (
+          when.range && occasion.scheduleConfidence === 'continuous'
+        )) && (
+          <details class="fact__schedule" data-schedule-more>
+            <summary>Listed dates and hours</summary>
+            {when.range && <p>{when.range}</p>}
+            {when.selectedDatesOnly && <p class="fact__note">Selected dates only:</p>}
+            {listedDates.length > 0 && <ul class="fact__list">
+              {listedDates.map(appointment => {
+                const download = downloads.find(item => item.occurrence.date === appointment.date);
+                return <li class="fact__appointment" data-occurrence-date={appointment.date}>
+                    <time datetime={appointment.datetime}>{appointment.text}</time>
+                    {download && <a
+                      href={`${calendarBase}${appointment.date}.ics`}
+                      download={`${occasion.slug}-${appointment.date}.ics`}
+                      class="fact__link fact__calendar-date"
+                      aria-label={`Download ${appointment.text} as a calendar file`}
+                      data-calendar-date={appointment.date}
+                      data-calendar-until={download.expiresAt}
+                    >{download.startsAt === null ? 'Date reminder (.ics)' : 'Download (.ics)'}</a>}
+                  </li>;
+              })}
+            </ul>}
+            {occasion.occurrences?.some(occurrence => occurrence.startTime) && (
+              <p class="fact__note">Times shown are Berlin time.</p>
+            )}
+          </details>
+        )}
+        {when.sourceHours && (
+          <details class="fact__schedule" data-source-schedule>
+            <summary>Read source schedule (German)</summary>
+            <p class="fact__note" lang="de">{when.sourceHours}</p>
+          </details>
+        )}
+      </dd>
+    </div>
+
+    <div class="fact">
+      <dt>Where</dt>
+      <dd>
+        {place ? (
+          <p class="fact__lines">
+            {place.venue && <span>{place.venue}</span>}
+            <span>{place.street}</span>
+            <span>{place.postalCode} {place.locality}</span>
+          </p>
+        ) : (
+          <p>{occasion.location}</p>
+        )}
+        {dayTrip && <p class="fact__tag">{dayTrip}</p>}
+      </dd>
+    </div>
+
+    {admission.length > 0 && (
+      <div class="fact">
+        <dt>Entry</dt>
+        <dd>
+          {freeEntry ? (
+            <p>Free entry</p>
+          ) : (
+            <>
+              <ul class="fact__list">
+                {admission.map((item) => (
+                  <li>
+                    {item.explained ? (
+                      <>{item.explained.english}: </>
+                    ) : (
+                      item.label && <><span lang="de">{item.label}</span>: </>
+                    )}
+                    <strong>{entryPrice(item.price, item.isFrom)}</strong>
+                    {item.explained?.keepOriginal && (
+                      <span lang="de" class="fact__original">{item.label}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p class="fact__note">
+                {germanConditions
+                  ? 'Conditions in German, as listed by the source.'
+                  : 'As listed by the source.'}
+              </p>
+            </>
+          )}
+        </dd>
+      </div>
+    )}
+
+    {source && (
+      <div class="fact">
+        <dt>Source</dt>
+        <dd>
+          <a
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="fact__link"
+            data-umami-event="occasion-source-open"
+            data-umami-event-occasion={occasion.slug}
+          >{source.label}<span aria-hidden="true">&nbsp;↗</span></a>
+          <p class="fact__note">Checked {checkedAt}</p>
+        </dd>
+      </div>
+    )}
+  </dl>
+
+  {actionable && (
+    <div class="sheet__actions" data-occasion-actions>
+      {place && (
+        <a
+          href={mapUrl(place)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sheet__action"
+          aria-label={`Map: ${address} on OpenStreetMap`}
+          data-umami-event="occasion-directions-open"
+          data-umami-event-occasion={occasion.slug}
+        >Map<span aria-hidden="true">&nbsp;↗</span></a>
+      )}
+      {address && (
+        <button
+          type="button"
+          class="sheet__action"
+          data-copy-address={address}
+          hidden
+        >Copy address</button>
+      )}
+      <button
+        type="button"
+        class="sheet__action"
+        data-share
+        data-share-title={occasion.name}
+        data-umami-event="occasion-share"
+        data-umami-event-occasion={occasion.slug}
+        hidden
+      >Share</button>
+      <p class="sr-only" role="status" data-action-status></p>
+    </div>
+  )}
+
+  <p class="sheet__report">
+    <a href={correctionHref(occasion.name, `/special/${occasion.slug}/`)}>Report a mistake</a>
+  </p>
+</article>
+
+<script>
+  import { appointmentText, sheetDateLine, sheetNextDate, tileAppointment, tileFace } from '../utils/occasionSheet';
+  import {
+    OCCASION_HORIZON_DAYS,
+    addDays,
+    appointmentOn,
+    berlinClock,
+    nextAppointment,
+    occasionHasEnded,
+  } from '../utils/occasionStatus';
+  import { scheduleIn } from '../utils/scheduleElement';
+
+  // The sheet is complete without JavaScript; this only refreshes what the
+  // reader's Berlin clock changes and adds clipboard and share actions.
+  const requestedDate = new URLSearchParams(window.location.search).get('date');
+
+  // Umami's automatic anchor handler can replace a native download with navigation.
+  // Count the activation without touching the browser's download.
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[data-calendar-primary], a[data-calendar-date]');
+    if (!link || link.hidden) return;
+    const { umami } = window as Window & { umami?: { track: (name: string) => void } };
+    umami?.track('occasion-calendar-open');
+  });
+
+  function refreshSheet() {
+    const now = new Date();
+    const focusedCalendar = document.activeElement?.closest<HTMLElement>('[data-calendar-primary], [data-calendar-until]');
+    const own = scheduleIn(document.querySelector('.sheet__head'));
+    const when = document.querySelector<HTMLElement>('[data-sheet-when]');
+    const today = berlinClock(now).date;
+    const chosen = own && requestedDate &&
+      /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) &&
+      requestedDate >= today && requestedDate <= addDays(today, OCCASION_HORIZON_DAYS) &&
+      addDays(requestedDate, 0) === requestedDate
+      ? appointmentOn(own, requestedDate, now)
+      : null;
+    const whenText = requestedDate
+      ? chosen ? appointmentText(chosen) : 'Selected date is unavailable. Check the listed dates.'
+      : own ? sheetNextDate(own, now) : null;
+    if (when && whenText) when.textContent = whenText;
+    const tile = document.querySelector<HTMLElement>('[data-sheet-tile]');
+    if (own && tile) {
+      const shown = requestedDate ? chosen : tileAppointment(own, now);
+      tile.hidden = !shown;
+      const face = shown ? tileFace(shown) : null;
+      if (face) {
+        tile.querySelector('[data-tile-weekday]')!.textContent = face.weekday;
+        tile.querySelector('[data-tile-day]')!.textContent = face.day;
+        tile.querySelector('[data-tile-month]')!.textContent = face.month;
+      }
+      document.querySelector('[data-tile-hours]')!.textContent = face?.hours ?? sheetDateLine(own);
+    }
+    const calendar = document.querySelector<HTMLAnchorElement>('[data-calendar-primary]');
+    if (own && calendar) {
+      const options: Array<{ date: string; expiresAt: number; timed: boolean }> = JSON.parse(calendar.dataset.calendarOptions!);
+      const appointment = requestedDate ? chosen : nextAppointment(own, now);
+      const selected = options.find(item => item.date === appointment?.date && now.getTime() < item.expiresAt);
+      calendar.hidden = !selected;
+      if (selected) {
+        calendar.href = `${calendar.dataset.calendarBase}${selected.date}.ics`;
+        calendar.download = `${calendar.dataset.calendarBase!.split('/')[2]}-${selected.date}.ics`;
+        calendar.textContent = selected.timed ? 'Download this date (.ics)' : 'Download date reminder (.ics)';
+        calendar.setAttribute('aria-label', `Download ${whenText} as a calendar file`);
+      }
+      document.querySelector('[data-calendar-note]')?.toggleAttribute('hidden', !selected);
+    }
+    for (const link of document.querySelectorAll<HTMLElement>('[data-calendar-until]')) {
+      link.hidden = now.getTime() >= Number(link.dataset.calendarUntil);
+    }
+    if (focusedCalendar?.hidden) when?.focus({ preventScroll: true });
+    const actions = document.querySelector<HTMLElement>('[data-occasion-actions]');
+    // Dates decide expiry; a Rescheduled label must not keep actions alive.
+    if (own && actions) {
+      actions.hidden = occasionHasEnded(own, now);
+    }
+  }
+
+  const actionStatus = document.querySelector<HTMLElement>('[data-action-status]');
+  function acknowledge(button: HTMLButtonElement, message: string) {
+    // Keep the resting label, so a second click cannot make "copied" stick.
+    button.dataset.label ??= button.textContent ?? '';
+    button.textContent = message;
+    if (actionStatus) actionStatus.textContent = message;
+    window.setTimeout(() => {
+      button.textContent = button.dataset.label ?? '';
+    }, 2000);
+  }
+
+  const copyButton = document.querySelector<HTMLButtonElement>(
+    '[data-copy-address]',
+  );
+  if (copyButton && navigator.clipboard) {
+    copyButton.hidden = false;
+    copyButton.addEventListener('click', () => {
+      navigator.clipboard
+        .writeText(copyButton.dataset.copyAddress ?? '')
+        .then(() => acknowledge(copyButton, 'Address copied'))
+        .catch(() => {});
+    });
+  }
+
+  const shareButton = document.querySelector<HTMLButtonElement>('[data-share]');
+  const shareUrl =
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ??
+    window.location.href;
+  if (shareButton && typeof navigator.share === 'function') {
+    shareButton.hidden = false;
+    shareButton.addEventListener('click', () => {
+      navigator
+        .share({ title: shareButton.dataset.shareTitle, url: shareUrl })
+        .catch(() => {});
+    });
+  } else if (shareButton && navigator.clipboard) {
+    shareButton.hidden = false;
+    shareButton.textContent = 'Copy link';
+    shareButton.addEventListener('click', () => {
+      navigator.clipboard
+        .writeText(shareUrl)
+        .then(() => acknowledge(shareButton, 'Link copied'))
+        .catch(() => {});
+    });
+  }
+
+  refreshSheet();
+  window.setInterval(refreshSheet, 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshSheet();
+  });
+</script>
+
+<style>
+  .sheet {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sheet__kicker,
+  .sheet__about h2 {
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Long German names wrap instead of being clipped. */
+  .sheet h1 {
+    margin-top: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.6rem, 8vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .sheet__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.75rem;
+    color: var(--text-primary);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8125rem;
+  }
+
+  .sheet__status-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+  }
+
+  /* v2 date tile: the glanceable answer; the When row keeps the record. */
+  /* Wraps instead of a grid so the decorative pictogram, not the facts,
+     gives way at 320 px with large text. */
+  .sheet__tilerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+  }
+
+  .sheet__tile {
+    display: grid;
+    justify-items: center;
+    width: 3.6rem;
+    padding: 0.35rem 0 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  .sheet__tile[hidden] {
+    display: none;
+  }
+
+  .sheet__tile span {
+    color: var(--text-secondary);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+
+  .sheet__tile b {
+    color: var(--text-data);
+    font-size: 1.6rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheet__tilemeta {
+    display: grid;
+    flex: 1 1 9rem;
+    gap: 0.1rem;
+    min-width: 0;
+    font-size: 0.875rem;
+  }
+
+  .sheet__tilemeta .sheet__status-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8125rem;
+  }
+
+  .sheet__tilehours {
+    color: var(--text-data);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .sheet__tilevenue {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .sheet__tilerow :global(.sheet__picto) {
+    color: var(--text-primary);
+    align-self: start;
+  }
+
+  .sheet__status-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .sheet__facts {
+    margin-top: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Label beside value on a phone; the value wraps below when text grows. */
+  .fact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .fact dt {
+    flex: 0 0 4.25rem;
+    padding-top: 0.15rem;
+    color: var(--text-secondary);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .fact dd {
+    flex: 1 1 11rem;
+    min-width: 0;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .fact__list,
+  .fact__lines {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .fact__next {
+    color: var(--text-data);
+    font-weight: 700;
+  }
+
+  .sheet__action.fact__calendar {
+    margin-top: 0.5rem;
+    max-width: 100%;
+    min-height: 32px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.6875rem;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: center;
+  }
+
+  .fact__appointment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.75rem;
+  }
+
+  .fact__appointment .fact__calendar-date {
+    margin: 0;
+  }
+
+  .fact__calendar-date[hidden] {
+    display: none;
+  }
+
+  .fact__original {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .fact__note {
+    margin-top: 0.2rem;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .fact__schedule summary {
+    min-height: 44px;
+    padding-block: 0.6rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .fact__schedule summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .fact__tag {
+    display: inline-block;
+    margin-top: 0.35rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .fact__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -0.6rem 0;
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .fact__link:hover {
+    color: var(--accent);
+  }
+
+  .sheet__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .sheet__actions[hidden] {
+    display: none;
+  }
+
+  .sheet__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sheet__action[hidden] {
+    display: none;
+  }
+
+  .sheet__report {
+    margin-top: 0.5rem;
+  }
+
+  .sheet__report a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .sheet__report a:hover {
+    color: var(--accent);
+  }
+
+  .sheet__action:hover {
+    border-color: var(--accent);
+  }
+
+  .sheet__about {
+    margin-top: 1.25rem;
+  }
+
+  .sheet__about p {
+    max-width: 34rem;
+    margin-top: 0.4rem;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet__about .sheet__provenance {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+  }
+</style>

@@ -1,5 +1,5 @@
 {
-  "description": "Shared clock expectations for #59/#26. `lifecycle` is the publishable Python OccasionDefinition lifecycle at the Berlin date of `now` (null: outside discovery and ended retention). `label` is the browser label at `now`; `staticLabel` is the conservative build-time label. Occurrence dates in these schedules come from the regression strings and captures in HANNOVER_CAPTURES.md.",
+  "description": "Shared clock expectations for #59/#26. `lifecycle` is the publishable Python OccasionDefinition lifecycle at the Berlin date of `now` (null: outside discovery and ended retention). `label` is the browser label at `now`; `staticLabel` is the conservative build-time label. Occurrence dates in these schedules come from the regression strings and captures in HANNOVER_CAPTURES.md. `deadlines` are the instants src/boringhannover/deadlines.py must export and the temporary TypeScript fallback must match (#150).",
   "cases": [
     {
       "name": "one-day event later today says Today, not On now or Final weekend",
@@ -344,6 +344,83 @@
         "label": "Check dates",
         "staticLabel": "Running"
       }
+    }
+  ],
+  "deadlines": [
+    {
+      "name": "one day with hours closes at its end time",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "13:00", "endTime": "18:30"}], "scheduleConfidence": "continuous"},
+      "expected": {"closesAt": "2026-10-10T16:30:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {"2026-10-10": "2026-10-10T16:30:00Z"}}
+    },
+    {
+      "name": "without an end time the day closes at midnight",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "13:00"}], "scheduleConfidence": "continuous"},
+      "expected": {"closesAt": "2026-10-10T22:00:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {"2026-10-10": "2026-10-10T22:00:00Z"}}
+    },
+    {
+      "name": "a single sourced date with an unknown schedule gets a date reminder",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "scheduleConfidence": "unknown"},
+      "expected": {"closesAt": "2026-10-10T22:00:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {"2026-10-10": "2026-10-10T22:00:00Z"}}
+    },
+    {
+      "name": "a run with an unknown schedule gets no calendar dates",
+      "occasion": {"startDate": "2026-10-08", "endDate": "2026-10-11"},
+      "expected": {"closesAt": "2026-10-11T22:00:00Z", "endedAt": "2026-10-11T22:00:00Z", "expiresAt": "2026-10-18T22:00:00Z", "calendar": {}}
+    },
+    {
+      "name": "each listed date expires on its own",
+      "occasion": {"startDate": "2026-10-09", "endDate": "2026-10-17", "occurrences": [{"date": "2026-10-09", "startTime": "18:00"}, {"date": "2026-10-17", "startTime": "10:00", "endTime": "12:00"}], "scheduleConfidence": "discrete"},
+      "expected": {"closesAt": "2026-10-17T10:00:00Z", "endedAt": "2026-10-17T22:00:00Z", "expiresAt": "2026-10-24T22:00:00Z", "calendar": {"2026-10-09": "2026-10-09T22:00:00Z", "2026-10-17": "2026-10-17T10:00:00Z"}}
+    },
+    {
+      "name": "a list cut before the end date does not close the occasion early",
+      "occasion": {"startDate": "2026-10-09", "endDate": "2026-11-15", "occurrences": [{"date": "2026-10-09", "startTime": "18:00", "endTime": "20:00"}], "scheduleConfidence": "discrete"},
+      "expected": {"closesAt": "2026-11-15T23:00:00Z", "endedAt": "2026-11-15T23:00:00Z", "expiresAt": "2026-11-22T23:00:00Z", "calendar": {"2026-10-09": "2026-10-09T18:00:00Z"}}
+    },
+    {
+      "name": "two appointments on one date close with the later one and name no single file",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "10:00", "endTime": "12:00"}, {"date": "2026-10-10", "startTime": "14:00", "endTime": "16:00"}], "scheduleConfidence": "discrete"},
+      "expected": {"closesAt": "2026-10-10T14:00:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {}}
+    },
+    {
+      "name": "an end at 24:00 is the Berlin midnight",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "18:00", "endTime": "24:00"}], "scheduleConfidence": "continuous"},
+      "expected": {"closesAt": "2026-10-10T22:00:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {"2026-10-10": "2026-10-10T22:00:00Z"}}
+    },
+    {
+      "name": "an end after midnight does not close the occasion on its own morning",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "20:00", "endTime": "02:00"}], "scheduleConfidence": "continuous"},
+      "expected": {"closesAt": "2026-10-10T22:00:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {}}
+    },
+    {
+      "name": "a cancelled occasion keeps its deadlines but gets no calendar",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "13:00", "endTime": "18:30"}], "scheduleConfidence": "continuous", "sourceStatus": "cancelled"},
+      "expected": {"closesAt": "2026-10-10T16:30:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {}}
+    },
+    {
+      "name": "a rescheduled occasion keeps its calendar",
+      "occasion": {"startDate": "2026-10-10", "endDate": "2026-10-10", "occurrences": [{"date": "2026-10-10", "startTime": "13:00", "endTime": "18:30"}], "scheduleConfidence": "continuous", "sourceStatus": "rescheduled"},
+      "expected": {"closesAt": "2026-10-10T16:30:00Z", "endedAt": "2026-10-10T22:00:00Z", "expiresAt": "2026-10-17T22:00:00Z", "calendar": {"2026-10-10": "2026-10-10T16:30:00Z"}}
+    },
+    {
+      "name": "autumn change: the repeated hour closes at its later instant and gets no file",
+      "occasion": {"startDate": "2026-10-25", "endDate": "2026-10-25", "occurrences": [{"date": "2026-10-25", "startTime": "01:00", "endTime": "02:30"}], "scheduleConfidence": "continuous"},
+      "expected": {"closesAt": "2026-10-25T01:30:00Z", "endedAt": "2026-10-25T23:00:00Z", "expiresAt": "2026-11-01T23:00:00Z", "calendar": {}}
+    },
+    {
+      "name": "autumn change: retention spans 169 hours",
+      "occasion": {"startDate": "2026-10-18", "endDate": "2026-10-18"},
+      "expected": {"closesAt": "2026-10-18T22:00:00Z", "endedAt": "2026-10-18T22:00:00Z", "expiresAt": "2026-10-25T23:00:00Z", "calendar": {"2026-10-18": "2026-10-18T22:00:00Z"}}
+    },
+    {
+      "name": "spring change: a time in the gap names no instant",
+      "occasion": {"startDate": "2027-03-28", "endDate": "2027-03-28", "occurrences": [{"date": "2027-03-28", "startTime": "01:00", "endTime": "02:30"}], "scheduleConfidence": "continuous"},
+      "expected": {"closesAt": "2027-03-28T22:00:00Z", "endedAt": "2027-03-28T22:00:00Z", "expiresAt": "2027-04-04T22:00:00Z", "calendar": {}}
+    },
+    {
+      "name": "year rollover",
+      "occasion": {"startDate": "2026-12-31", "endDate": "2026-12-31"},
+      "expected": {"closesAt": "2026-12-31T23:00:00Z", "endedAt": "2026-12-31T23:00:00Z", "expiresAt": "2027-01-07T23:00:00Z", "calendar": {"2026-12-31": "2026-12-31T23:00:00Z"}}
     }
   ]
 }

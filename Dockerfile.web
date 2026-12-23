@@ -24,8 +24,10 @@ RUN bun install --frozen-lockfile --ignore-scripts
 # Copy source files
 COPY web/ ./
 
-# Production builds reject missing, malformed or stale data.
-RUN WEB_DATA_MODE=production bun run build
+# Production builds reject missing, malformed or stale data. Only a release that
+# explicitly allows stale data builds with it, and labels every page.
+ARG WEB_DATA_ALLOW_STALE=false
+RUN WEB_DATA_MODE=production WEB_DATA_ALLOW_STALE="${WEB_DATA_ALLOW_STALE}" bun run build
 
 # Stage 2: Production nginx server
 FROM nginx:1.31-alpine AS runtime
@@ -45,6 +47,11 @@ COPY nginx/ /etc/nginx/site/
 
 # Copy built static files from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Names this build, so a release can tell this image from an older one with the
+# same data.
+ARG RELEASE=
+RUN printf '{"release":"%s"}\n' "${RELEASE}" > /usr/share/nginx/html/release.json
 
 # Security: Run as non-root user
 # nginx alpine image supports this via nginx user. The web root stays owned by

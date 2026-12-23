@@ -33,20 +33,9 @@ const { week, year } = Astro.props;
 </header>
 
 <script>
-  const toggle = document.getElementById('theme-toggle');
-  const sync = () => {
-    const dark = document.documentElement.classList.contains('dark');
-    toggle?.querySelector('.sun-icon')?.classList.toggle('hidden', !dark);
-    toggle?.querySelector('.moon-icon')?.classList.toggle('hidden', dark);
-    toggle?.setAttribute('aria-pressed', String(dark));
-  };
-  sync();
-  toggle?.addEventListener('click', () => {
-    const dark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-    document.getElementById('theme-color')?.setAttribute('content', dark ? '#0a0a0a' : '#fafaf9');
-    sync();
-  });
+  import { bindThemeToggle } from '../utils/theme';
+
+  bindThemeToggle();
 </script>
 
 <style>

@@ -155,6 +155,22 @@ def validate_events(value: object) -> list[Record]:
     return rows
 
 
+def _validate_deadlines(deadlines: Record) -> None:
+    def milliseconds(value: object) -> int:
+        if type(value) is not int:
+            raise ValueError("Occasion deadlines require integer milliseconds")
+        return value
+
+    for day, value in as_object(deadlines.get("calendar")).items():
+        as_date(day)
+        milliseconds(value)
+    closes, ended, expires = (
+        milliseconds(deadlines.get(key)) for key in ("closesAt", "endedAt", "expiresAt")
+    )
+    if not closes <= ended < expires:
+        raise ValueError("Occasion deadlines are out of order")
+
+
 def validate_summary(value: object) -> Record:
     row = as_object(value)
     for key in ("id", "slug", "name", "kind", "location", "description", "sourceUrl"):
@@ -206,6 +222,8 @@ def validate_summary(value: object) -> Record:
                         key == "endTime" and time == "24:00"
                     ):
                         raise ValueError("Invalid appointment time")
+    if "deadlines" in row:
+        _validate_deadlines(as_object(row["deadlines"]))
     if "sourceStatus" in row and row["sourceStatus"] not in (
         "scheduled",
         "cancelled",

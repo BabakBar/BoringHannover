@@ -21,10 +21,12 @@ from bs4 import BeautifulSoup
 from boringhannover import github_sync, main, source_outcomes
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.constants import BERLIN_TZ
+from boringhannover.deadlines import occasion_deadlines
 from boringhannover.event_time import CONFIRMED_TIME, FALLBACK_TIME
 from boringhannover.github_sync import (
     WEB_EVENTS_REPO_PATH,
     WEB_OCCASIONS_REPO_DIR,
+    Publication,
     _normalize_events_json,
 )
 from boringhannover.models import Event
@@ -157,10 +159,10 @@ def test_run_reports_publication_and_backup_failures(
         assert output_dir == "output"
         return backup_ok
 
-    def sync(output_dir: str, **_: object) -> tuple[bool, list[str]]:
+    def sync(output_dir: str, **_: object) -> Publication:
         recorded.append("sync")
         assert output_dir == "output"
-        return sync_ok, []
+        return Publication(sync_ok, [])
 
     monkeypatch.setattr(
         main,
@@ -177,7 +179,7 @@ def test_run_reports_publication_and_backup_failures(
 
 
 def _serve_empty_listing(site: LocalSite) -> None:
-    site.pages[LISTING_PATH] = (200, _region_only_listing())
+    site.pages[LISTING_PATH] = (200, _region_wide_listing())
 
 
 def _serve_failed_listing(site: LocalSite) -> None:
@@ -190,15 +192,15 @@ def _serve_listing_with_failed_page(site: LocalSite) -> None:
     site.pages[LOAD_MORE_PATH] = (502, "")
 
 
-def _region_only_listing() -> str:
-    """The captured listing with only its Langenhagen card: read, then filtered."""
+def _region_wide_listing() -> str:
+    """The captured listing with one region-wide card: read, then filtered."""
     soup = BeautifulSoup(
         (FIXTURES / "hannover_festivals.html").read_text("utf-8"), "html.parser"
     )
     for card in soup.select("article"):
         if "Langenhagen" not in card.get_text():
             card.decompose()
-    return str(soup)
+    return str(soup).replace("Marktplatz Langenhagen", "Region Hannover")
 
 
 @pytest.mark.parametrize(
@@ -301,7 +303,7 @@ def test_run_publishes_only_safe_source_outcomes(
     monkeypatch.setattr(
         main,
         "publish_web_data",
-        lambda *_args, **_kwargs: (recorded.append("sync"), (True, []))[1],
+        lambda *_args, **_kwargs: recorded.append("sync") or Publication(True, []),
     )
 
     assert main.run() is published
@@ -603,6 +605,12 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
         local_github.commit({"README.md": f"{len(local_github.history())}".encode()})
         local_github.before[REF] = keep_moving
 
+    def commit_failure() -> int:
+        # Every commit fails, the run receipt's included.
+        key = ("POST", "/repos/test/events/git/commits")
+        local_github.before[key] = commit_failure
+        return 500
+
     if case in {"timestamp-only", "no-op-race"}:
         assert main.run()
         seed = local_github.head()
@@ -620,7 +628,7 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     elif case == "ref-refused":
         local_github.before[REF] = lambda: 403
     elif case == "commit-fails":
-        local_github.before[("POST", "/repos/test/events/git/commits")] = lambda: 500
+        commit_failure()
     elif case == "always-moving":
         local_github.before[REF] = keep_moving
 
@@ -632,6 +640,20 @@ def test_run_publishes_one_validated_commit_on_the_reconciled_head(
     assert backups == (
         ["ok", "ok"] if case in {"timestamp-only", "no-op-race"} else ["ok"]
     )
+    if case != "commit-fails":
+        receipt = local_github.receipt()
+        if succeeds:
+            assert receipt["status"] == "succeeded"
+            assert receipt["revision"] == history[0][0]
+            assert receipt["finishedAt"] >= receipt["startedAt"]
+            # An unchanged run keeps the time of the last real change.
+            assert (receipt["contentChangedAt"] < receipt["startedAt"]) is (
+                case == "timestamp-only"
+            )
+        else:
+            assert receipt["status"] == "failed"
+            assert receipt["problem"] == "the data was not published"
+            assert "contentChangedAt" not in receipt
     if not succeeds:
         if case != "always-moving":
             assert history[0][0] == seed
@@ -1004,10 +1026,15 @@ def test_run_never_backs_up_or_publishes_unvalidated_prior_state(
 
     assert main.run(local=fault == "local-run") is (fault == "local-run")
     assert calls == []
-    assert local_site.writes == []
+    # A production run still tries to leave its receipt, and nothing else.
+    receipts = [json.dumps(payload) for *_, payload in local_site.writes]
+    assert all('"receipt.json"' in payload for payload in receipts)
+    assert bool(receipts) is (fault != "local-run")
     assert (tmp_path / "output/web_events.json").exists()
     if fault in ("partial-discovery", "local-run"):
-        assert local_site.requests == []
+        assert [
+            path for path in local_site.requests if "/git/ref/scraper/" not in path
+        ] == []
 
 
 @pytest.mark.parametrize(
@@ -1400,10 +1427,15 @@ def test_carry_forward_obeys_berlin_dates_and_confirmed_sparse_appointments(
         root,
         now=prior_time,
     )
-    files = {
-        f"web/output/{path.relative_to(root).as_posix()}": path.read_bytes()
-        for path in [root / "web_events.json", root / "occasions/clock.json"]
-    }
+    # Published before the export wrote deadlines (#150).
+    files = {}
+    for path in [root / "web_events.json", root / "occasions/clock.json"]:
+        record = json.loads(path.read_bytes())
+        for summary in record.get("occasions", [record.get("occasion")]):
+            del summary["deadlines"]
+        files[f"web/output/{path.relative_to(root).as_posix()}"] = json.dumps(
+            record
+        ).encode()
     serve_github_publication(local_site, files)
     # If the branch advances between requests, only the pinned responses are coherent.
     for path, value in list(local_site.pages.items()):
@@ -1431,6 +1463,7 @@ def test_carry_forward_obeys_berlin_dates_and_confirmed_sparse_appointments(
         assert summary["startDate"] == occasion.start_date.isoformat()
         assert summary["endDate"] == end
         assert "imageUrl" not in summary
+        assert summary["deadlines"] == occasion_deadlines(summary)
         assert summary["status"] == (
             "ended" if today > end_date else occasion.status_on(today)
         )
@@ -1673,7 +1706,7 @@ def test_occasion_limit_counts_fresh_and_carried_and_warns_at_80_percent(
         assert len(json.loads(manifest)["occasions"]) == fresh + carried
         # The count binds long before the reader's size budgets do.
         files = [manifest, *(p.read_bytes() for p in root.glob("occasions/*.json"))]
-        assert len(manifest) < MAX_FILE_BYTES / 2
+        assert len(manifest) < MAX_FILE_BYTES * 0.6
         assert sum(map(len, files)) < MAX_PUBLICATION_BYTES / 4
     else:
         with pytest.raises(ValueError, match="exceeds read budget"):

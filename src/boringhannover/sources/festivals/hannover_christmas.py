@@ -1,4 +1,12 @@
-"""Discover the city's selected Hannover Christmas outings (#77)."""
+"""Discover the Christmas outings the city of Hannover selects.
+
+A seasonal source without dates of its own: every card states them, and the
+city empties the page after the season. Owner: BabakBar.
+
+What belongs here: a market or winter village open to visitors, such as
+"Weihnachtsdorf am Hauptbahnhof" or "Magische Lichterwelten im Zoo". What does
+not: a Christmas concert, which stays in the Radar under its venue.
+"""
 
 from __future__ import annotations
 

@@ -165,6 +165,51 @@ test('homepage always links to the occasion index, including small and empty inv
   }
 }, 120000);
 
+test('an urgent release with stale data is explicit and labelled on every page (#135)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'stale-build-'));
+  const data = join(root, 'data');
+  const outDir = join(root, 'dist');
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) if (key.startsWith('WEB_DATA_')) delete env[key];
+  const build = (overrides: Record<string, string> = {}) => spawnSync(process.execPath, [
+    join(projectRoot, 'node_modules/astro/bin/astro.mjs'), 'build', '--root', projectRoot, '--outDir', outDir,
+  ], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+    env: { ...env, WEB_DATA_ROOT: data, WEB_DATA_MODE: 'production', ...overrides },
+  });
+  try {
+    mkdirSync(join(data, 'occasions'), { recursive: true });
+    const updated = new Date(Date.now() - 12 * 86400000);
+    writeFileSync(join(data, 'web_events.json'), JSON.stringify({
+      meta: { week: 45, year: 2026, updatedAt: 'Old scrape', updatedAtISO: updated.toISOString() },
+      movies: [], concerts: [], occasions: [],
+    }));
+    const refused = build();
+    expect(refused.status).not.toBe(0);
+    expect(refused.stdout + refused.stderr).toContain('exceeds 10 days');
+
+    const allowed = build({ WEB_DATA_ALLOW_STALE: 'true' });
+    expect(allowed.status, allowed.stdout + allowed.stderr).toBe(0);
+    const date = new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin',
+    }).format(updated);
+    for (const page of ['index', 'special/index', 'how-it-works/index', 'kontakt/index', '404']) {
+      expect(readFileSync(join(outDir, `${page}.html`), 'utf8'), page)
+        .toContain(`Listings were last updated on ${date}.`);
+    }
+
+    writeFileSync(join(data, 'web_events.json'), JSON.stringify({
+      meta: { week: 45, year: 2026, updatedAt: 'New scrape', updatedAtISO: new Date().toISOString() },
+      movies: [], concerts: [], occasions: [],
+    }));
+    const fresh = build({ WEB_DATA_ALLOW_STALE: 'true' });
+    expect(fresh.status, fresh.stdout + fresh.stderr).toBe(0);
+    expect(readFileSync(join(outDir, 'index.html'), 'utf8')).not.toContain('data-stale-notice');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}, 100000);
+
 test('Astro build selects the anchored root and rejects missing production data', () => {
   const root = mkdtempSync(join(tmpdir(), 'handoff-build-'));
   const env = { ...process.env };
@@ -898,6 +943,37 @@ test('the occasion sheet puts About before practical facts and works without JS 
         const summary = reader.locator('[data-index-summary]');
         await summary.filter({ hasText: ` on ${dayHeading(day(1))}.` }).waitFor();
         expect(await summary.textContent()).toBe(`${count} occasions on ${dayHeading(day(1))}.`);
+
+        // Strict privacy settings make any localStorage access throw. The
+        // saved theme is then lost, but the toggle and the page still work.
+        for (const blocked of [false, true]) {
+          const context = await browser.newContext({ colorScheme: 'light' });
+          if (blocked) {
+            await context.addInitScript(() => {
+              Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('Access is denied', 'SecurityError'); },
+              });
+            });
+          }
+          const themed = await context.newPage();
+          const errors: string[] = [];
+          themed.on('pageerror', (error) => errors.push(error.message));
+          const dark = () => themed.evaluate(() => document.documentElement.classList.contains('dark'));
+          // One page per header, which share the theme module.
+          for (const path of ['/', '/how-it-works/']) {
+            await themed.goto(`http://127.0.0.1:${server.port}${path}`);
+            const toggle = themed.locator('#theme-toggle');
+            const before = await dark();
+            await toggle.click();
+            expect(await dark()).toBe(!before);
+            expect(await toggle.getAttribute('aria-pressed')).toBe(String(!before));
+            expect(await themed.locator('#theme-color').getAttribute('content')).toBe(before ? '#fafaf9' : '#0a0a0a');
+            await themed.reload();
+            expect(await dark(), `${path} blocked=${blocked}`).toBe(blocked ? before : !before);
+          }
+          expect(errors).toEqual([]);
+          await context.close();
+        }
       } finally {
         await browser.close();
       }

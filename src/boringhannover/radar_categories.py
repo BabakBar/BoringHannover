@@ -52,7 +52,7 @@ _TEXT_RULES: Final[tuple[tuple[RadarCategory, re.Pattern[str]], ...]] = (
         "Sport",
         keyword_pattern(
             (
-                "finals 2026 hannover",
+                "finals 20* hannover",
                 "kickbox*",
                 "krökel*",
                 "sport",

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { withDeadlines } from '../data/deadlines';
 import type { OccasionOccurrence, OccasionSummary } from '../data/types';
 import { occasionIndex, occasionWeeks, relativeDay, type IndexWindow } from './occasionIndex';
 import { berlinClock } from './occasionStatus';
@@ -6,7 +7,7 @@ import { berlinClock } from './occasionStatus';
 const occasion = (
   slug: string,
   extra: Partial<OccasionSummary> = {},
-): OccasionSummary => ({
+): OccasionSummary => withDeadlines({
   id: `hannover-festivals:${slug}`,
   slug,
   name: slug,

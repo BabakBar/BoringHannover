@@ -112,20 +112,73 @@ inventories would be empty. A refused run writes local diagnostic output and fai
 backup or GitHub sync. Accepted production runs validate the prior manifest and its
 referenced programmes at one Git commit, then preserve eligible known occasions omitted
 by complete discovery. Invalid or unavailable prior state stops publication; local runs
-skip this read. Interrupted programme uploads recover from the nearest coherent ancestor
-with the same manifest, without rewinding newer manifest facts. Newly fetched programme
-events join their carried occasion rather than appearing twice in Radar and the programme.
-Carried facts retain their original checked timestamp. Occasion programmes upload before
-the manifest.
+skip this read. Newly fetched programme events join their carried occasion rather than
+appearing twice in Radar and the programme. Carried facts retain their original checked
+timestamp.
+
+A run lands as one commit on the revision it reconciled against: the manifest, its
+programmes and the removal of programmes it no longer references. If another commit gets
+there first, the run reconciles again on top of it. Nothing changed means no commit.
 
 Ended occasion details remain available for seven following Berlin dates, noindex
-and outside active discovery/sitemap. The nginx server clock enforces HTTP 404
-from end+8 midnight even if a rebuild is missed. Remaining production lifecycle
-acceptance is tracked in [#26](https://github.com/BabakBar/BoringHannover/issues/26)
-and [#31](https://github.com/BabakBar/BoringHannover/issues/31). Deployments require successful
-same-revision CI, including data-only changes and manual runs. Scanned images are promoted
-only after a second CI/current-master check. Exact digest pinning through the Coolify
-rollout remains [#45](https://github.com/BabakBar/BoringHannover/issues/45).
+and outside active discovery/sitemap. The export computes each occasion's deadlines
+once (`src/boringhannover/deadlines.py`) and stores them on its record; the site build,
+the browser and nginx compare a clock with those instants and derive no dates. The nginx
+server clock enforces them even if a rebuild is missed:
+
+| Routes | Next change on the server clock | Caching |
+| --- | --- | --- |
+| `/`, `/special/`, `/sitemap.xml` | the earliest `endedAt` of a listed occasion | `no-store` |
+| `/special/<slug>/` | its `endedAt` (noindex), then `expiresAt` (404) | `no-store` |
+| `/special/<slug>/calendar/<date>.ics` | its `calendar` instant (404) | `no-store` |
+| `/occasion-posters/*`, other images and fonts | none; only a deployment | 30 days |
+| `/assets/*` | none; content-hashed | 1 year, immutable |
+
+Relaxing a `no-store` needs a lifetime that ends at the next change in its row. Remaining
+production lifecycle acceptance is tracked in
+[#26](https://github.com/BabakBar/BoringHannover/issues/26) and [#31](https://github.com/BabakBar/BoringHannover/issues/31).
+
+### Deployment
+
+Deployments require successful same-revision CI, including data-only changes and manual
+runs. Scanned images are promoted only after a second CI/current-master check.
+
+`scripts/rollout.py` keeps a history per component in the GitHub environments
+`rollout-backend` and `rollout-frontend`: built, requested (`in_progress`), confirmed
+(`success`), accepted but unverified (`pending`) or `failure`. A push deploys every
+component that changed since its last confirmed rollout, so a cancelled, superseded or
+failed release is picked up by the next one.
+
+- **Frontend:** confirmed when the public site serves this build's marker
+  (`/release.json`) and this commit's data revision.
+- **Backend:** it has no public address. Confirmed when Coolify reports the deployment
+  finished and `latest` still names the scanned digest, which needs a `COOLIFY_TOKEN`
+  with `read` permission. Without it the rollout stays `pending` until a scraper run
+  reports the same release.
+
+Coolify still pulls the `latest` tag rather than a digest
+([#45](https://github.com/BabakBar/BoringHannover/issues/45)).
+
+**Urgent fix while the data is stale.** Deploy refuses data older than ten days, which
+also holds back a code fix. After its CI passed on master, run the Deploy workflow by
+hand with `allow_stale_data`. It lifts only the age limit for that one build, and every
+page then states when the listings were last updated. If only the backend needs the fix,
+clear `deploy_frontend` instead; that build never reads the data. The next release with
+fresh data removes the notice.
+
+### Freshness
+
+Every production run writes a receipt to the ref `refs/scraper/last-run`, when it starts
+and when it ends: status, when the sources were read, when the content last changed, the
+published revision and the image that ran. A run that finds nothing new makes no commit,
+so only the receipt shows that it happened.
+
+The Freshness workflow runs on GitHub, daily and after the Sunday run. It fails, and so
+notifies its owner, when a scheduled run is missing, hung or failed, when the homepage is
+unreachable, or when it does not serve master's data. It fails again every day until the
+cause is gone. Data older than seven days is a warning before Deploy refuses it at ten.
+A change to the scraper's schedule in Coolify also belongs in
+`scripts/check_freshness.py`.
 
 ## Philosophy
 
