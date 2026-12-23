@@ -88,6 +88,8 @@ REGION_HANNOVER_MUNICIPALITIES: frozenset[str] = frozenset(
         "Wunstorf",
     }
 )
+# hannover.de also abbreviates this one, on every page of Schloss Landestrost.
+_LOCALITY_SPELLINGS: dict[str, str] = {"Neustadt a. Rbge.": "Neustadt am Rübenberge"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,10 +223,11 @@ def occasion_area(place: Place) -> tuple[OccasionArea, str] | None:
 
     Unknown or unlisted localities stay unknown; they are not Hannover.
     """
-    if place.locality == "Hannover":
+    locality = _LOCALITY_SPELLINGS.get(place.locality, place.locality)
+    if locality == "Hannover":
         return "city", "Hannover"
-    if place.locality in REGION_HANNOVER_MUNICIPALITIES:
-        return "region", place.locality
+    if locality in REGION_HANNOVER_MUNICIPALITIES:
+        return "region", locality
     return None
 
 

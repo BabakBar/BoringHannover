@@ -364,6 +364,15 @@ def test_every_labelled_locality_passes_discovery(locality: str) -> None:
     assert SOURCE._is_publishable(occasion)
 
 
+def test_an_abbreviated_municipality_is_still_a_day_trip() -> None:
+    """The Ort row of Schloss Landestrost, read on hannover.de on 2026-12-23."""
+    place = Place(
+        "Schlossstraße 1", "31535", "Neustadt a. Rbge.", "Schloss Landestrost"
+    )
+
+    assert occasion_area(place) == ("region", "Neustadt am Rübenberge")
+
+
 def test_a_teaser_mentioning_the_region_hides_no_single_place() -> None:
     occasion = _summary("Hof Müller", "Das älteste Hoffest der Region Hannover.")
 
