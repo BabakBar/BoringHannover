@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import logging
 import pkgutil
+import re
 from pathlib import Path
 
 from boringhannover.sources.base import (
@@ -18,6 +19,7 @@ from boringhannover.sources.base import (
 __all__ = [
     "IMPORT_FAILURES",
     "BaseSource",
+    "declared_sources",
     "discover_sources",
     "get_all_sources",
     "get_import_failures",
@@ -88,6 +90,21 @@ def discover_sources() -> int:
 def get_import_failures() -> dict[str, Exception]:
     """Return the source modules that failed to import, by relative name."""
     return dict(IMPORT_FAILURES)
+
+
+def declared_sources(module: str) -> list[str]:
+    """Return the names a source module registers, read from its text.
+
+    A module that failed to import registered nothing, so its file is the only
+    record of which sources were not read. ``module`` is relative to this
+    package, as in IMPORT_FAILURES.
+    """
+    path = Path(__file__).parent.joinpath(*module.split(".")).with_suffix(".py")
+    return re.findall(
+        r"""^@register_source\(\s*["']([^"']+)["']""",
+        path.read_text(encoding="utf-8", errors="replace"),
+        re.MULTILINE,
+    )
 
 
 # Auto-discover sources on package import

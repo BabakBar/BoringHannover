@@ -46,9 +46,11 @@ if TYPE_CHECKING:
 
 __all__ = [
     "archive_weekly_data",
+    "display_date",
     "export_web_json",
     "format_web_event",
     "log_occasion_inventory",
+    "movie_day",
     "occasion_programme_item",
 ]
 
@@ -84,6 +86,27 @@ _GERMAN_MONTHS = [
 ]
 
 
+def display_date(day: date, year: int) -> str:
+    """Return the German display date; a date outside ``year`` states its own."""
+    text = f"{day.day} {_GERMAN_MONTHS[day.month]}"
+    return f"{text} {day.year}" if day.year != year else text
+
+
+def movie_day(day: date, movies: Sequence[object]) -> dict[str, object]:
+    """One day group of the movie listing."""
+    return {
+        "day": _DAY_ABBREVS[day.weekday()],
+        "date": day.strftime("%d.%m"),
+        "movies": movies,
+    }
+
+
+def _attribution(event: Event) -> dict[str, str]:
+    """Name the source that listed a row, so a later run can carry it."""
+    source = event.metadata.get("source_id")
+    return {"sourceId": str(source)} if source else {}
+
+
 def format_web_event(
     event: Event,
     year: int,
@@ -97,12 +120,6 @@ def format_web_event(
     """
     dt = event.date
     day_name = _GERMAN_DAYS[dt.weekday()]
-    month_name = _GERMAN_MONTHS[dt.month]
-    date_display = (
-        f"{dt.day} {month_name} {dt.year}"
-        if dt.year != year
-        else f"{dt.day} {month_name}"
-    )
 
     event_type = event.metadata.get("event_type", "concert")
     raw_genre = event.metadata.get("genre")
@@ -116,7 +133,7 @@ def format_web_event(
 
     formatted_event: dict[str, object] = {
         "title": to_plain_text(event.title, MAX_TITLE_LENGTH),
-        "date": date_display,
+        "date": display_date(dt, year),
         "dateISO": dt.date().isoformat(),
         "day": day_name,
         "time": get_display_time(event),
@@ -144,6 +161,7 @@ def format_web_event(
             or "event_type" not in event.metadata,
             genre=str(genre or ""),
         )
+        formatted_event |= _attribution(event)
         if source_name:
             formatted_event["sourceName"] = to_plain_text(
                 str(source_name),
@@ -378,6 +396,7 @@ def export_web_json(
                 "rating": f"FSK{rating}" if rating is not None else None,
                 "genre": to_plain_text(primary_genre, 50) if primary_genre else None,
                 "url": sanitize_url(event.url),
+                **_attribution(event),
             }
         )
 
@@ -392,13 +411,7 @@ def export_web_json(
             date_movies,
             key=lambda m: str(m.get("time", "")) if isinstance(m, dict) else "",
         )
-        movies_list.append(
-            {
-                "day": _DAY_ABBREVS[dt.weekday()],
-                "date": dt.strftime("%d.%m"),
-                "movies": sorted_movies,
-            }
-        )
+        movies_list.append(movie_day(dt, sorted_movies))
 
     regular_concerts, occasion_bundles = build_occasion_bundles(
         concerts,

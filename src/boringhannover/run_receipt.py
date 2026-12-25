@@ -12,6 +12,9 @@ commit to master. ``scripts/check_freshness.py`` reads it from outside the serve
 - ``contentChangedAt``: the last time that led to a commit on master.
 - ``revision``: the master commit that holds the published data.
 - ``release``: the image that ran, which confirms its deployment.
+- ``degraded``: the sources not fully read, each with its ``state`` (failed,
+  partial or empty) and ``since`` when, without interruption. An empty source
+  counts only while published listings of it are carried forward.
 
 The repository is public: only these fields are written, never an error text.
 A receipt that cannot be written is logged and stays old, which the check
@@ -24,7 +27,7 @@ import json
 import logging
 import os
 from datetime import datetime
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 import httpx
 
@@ -38,6 +41,10 @@ from boringhannover.github_sync import (
 from boringhannover.snapshot import Record, as_object, as_sha, decode_json
 
 
+if TYPE_CHECKING:
+    from collections.abc import Collection, Mapping
+
+
 __all__ = ["RunReceipt"]
 
 logger = logging.getLogger(__name__)
@@ -45,11 +52,39 @@ logger = logging.getLogger(__name__)
 RECEIPT_REF: Final[str] = "scraper/last-run"
 RECEIPT_FILE: Final[str] = "receipt.json"
 # What a new run keeps from the previous receipt until it has its own answer.
-_CARRIED: Final[tuple[str, ...]] = ("observedAt", "contentChangedAt", "revision")
+_CARRIED: Final[tuple[str, ...]] = (
+    "observedAt",
+    "contentChangedAt",
+    "revision",
+    "degraded",
+)
 
 
 def _now() -> str:
     return datetime.now(BERLIN_TZ).isoformat()
+
+
+def _degraded(
+    previous: object,
+    unread: Mapping[str, str],
+    carried: Collection[str] | None,
+    started: object,
+) -> list[Record]:
+    """This run's degraded sources, keeping since when each has been one.
+
+    ``carried`` is None when nothing was published, which cannot tell whether
+    an empty source still has listings to carry: it then stays as it was.
+    """
+    since = {
+        row.get("source"): row.get("since")
+        for row in (previous if isinstance(previous, list) else [])
+        if isinstance(row, dict)
+    }
+    return [
+        {"source": source, "state": state, "since": since.get(source) or started}
+        for source, state in sorted(unread.items())
+        if state != "empty" or source in (since if carried is None else carried)
+    ]
 
 
 class RunReceipt:
@@ -58,6 +93,8 @@ class RunReceipt:
     def __init__(self, *, local: bool = False) -> None:
         self._enabled = not local and should_sync()
         self._problem = "stopped by an unexpected error"
+        self._unread: Mapping[str, str] | None = None
+        self._carried: Collection[str] | None = None
         self._fields: Record = {
             "version": 1,
             "status": "running",
@@ -73,7 +110,17 @@ class RunReceipt:
     def observed(self) -> None:
         self._fields["observedAt"] = _now()
 
-    def published(self, revision: str | None, *, changed: bool) -> None:
+    def sources_unread(self, unread: Mapping[str, str]) -> None:
+        self._unread = unread
+
+    def published(
+        self,
+        revision: str | None,
+        *,
+        changed: bool,
+        carried: Collection[str] = (),
+    ) -> None:
+        self._carried = carried
         self._fields["revision"] = revision
         if changed:
             self._fields["contentChangedAt"] = _now()
@@ -88,6 +135,14 @@ class RunReceipt:
         self._fields["finishedAt"] = _now()
         if not succeeded:
             self._fields["problem"] = self._problem
+        # A run that read no source leaves the previous list in place.
+        if self._unread is not None:
+            self._fields["degraded"] = _degraded(
+                self._fields.get("degraded"),
+                self._unread,
+                self._carried,
+                self._fields["startedAt"],
+            )
         if self._enabled:
             self._write()
 

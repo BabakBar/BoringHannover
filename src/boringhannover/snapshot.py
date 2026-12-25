@@ -60,7 +60,8 @@ class PublishedState:
     """The branch head one run reconciles against and commits on top of.
 
     `files` maps each published path to its Git blob SHA; `blobs` holds the
-    verified bytes already read, by that SHA.
+    verified bytes already read, by that SHA. `manifest` is empty before the
+    first publication.
     """
 
     branch: str
@@ -69,6 +70,7 @@ class PublishedState:
     files: dict[str, str]
     occasions: dict[str, Record]
     blobs: dict[str, bytes] = field(default_factory=dict)
+    manifest: Record = field(default_factory=dict)
 
 
 # Bound decoding and the complete read, rather than trust remote Content-Length.
@@ -145,6 +147,7 @@ def validate_events(value: object) -> list[Record]:
             "programmeCategory",
             "description",
             "sourceName",
+            "sourceId",
             "status",
             "imageUrl",
         ):
@@ -376,7 +379,7 @@ def read_publication(client: httpx.Client, repo: str) -> PublishedState:
     logger.info(
         "Validated prior publication %s (%d occasions)", revision, len(occasions)
     )
-    return PublishedState(branch, revision, tree_sha, files, occasions, blobs)
+    return PublishedState(branch, revision, tree_sha, files, occasions, blobs, manifest)
 
 
 def git_blob_sha(raw: bytes) -> str:

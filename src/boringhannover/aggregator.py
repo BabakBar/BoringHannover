@@ -19,7 +19,11 @@ from typing import TYPE_CHECKING
 
 from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
 from boringhannover.source_outcomes import IncompleteDiscoveryError, SourceOutcome
-from boringhannover.sources import get_all_sources, get_import_failures
+from boringhannover.sources import (
+    declared_sources,
+    get_all_sources,
+    get_import_failures,
+)
 from boringhannover.sources.base import BaseSource
 
 
@@ -55,7 +59,9 @@ def fetch_all_events(
     no discovery outcome. A disabled source records nothing, except that a
     disabled discovering source records a "disabled" discovery outcome so the
     publication gate can tell it from a missing one. Reading the registry also
-    reports each source module that failed to import.
+    reports each source module that failed to import, and a failed fetch for
+    each source it declares, so their published listings are carried forward.
+    Every event names its source in ``metadata["source_id"]``.
 
     Args:
         sources: Sources to fetch from; defaults to every registered source.
@@ -79,10 +85,13 @@ def fetch_all_events(
 
     if sources is None:
         sources = get_all_sources()
-        outcomes.extend(
-            SourceOutcome.failed(module, "import", exc)
-            for module, exc in sorted(get_import_failures().items())
-        )
+        for module, exc in sorted(get_import_failures().items()):
+            outcomes.append(SourceOutcome.failed(module, "import", exc))
+            outcomes.extend(
+                SourceOutcome.failed(name, "fetch", exc)
+                for name in declared_sources(module)
+                if name not in sources
+            )
     logger.info("Found %d registered sources", len(sources))
     # First, so a source's own definition outranks a calendar's listing of it.
     city_occasions = _own_occasions(sources)
@@ -110,6 +119,7 @@ def fetch_all_events(
         outcomes.append(outcome)
         # Categorize events by type
         for event in events:
+            event.metadata["source_id"] = name
             if event.category == "movie":
                 all_movies.append(event)
             else:
