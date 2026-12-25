@@ -60,6 +60,8 @@ jobs:
     outputs:
       backend: ${{ steps.plan.outputs.backend }}
       frontend: ${{ steps.plan.outputs.frontend }}
+      backend_base: ${{ steps.plan.outputs.backend_base }}
+      frontend_base: ${{ steps.plan.outputs.frontend_base }}
       data_revision: ${{ steps.plan.outputs.data_revision }}
 
     steps:
@@ -218,6 +220,10 @@ jobs:
           FRONTEND_REF: ${{ env.FRONTEND_IMAGE }}@${{ steps.build-frontend.outputs.digest }}
           DO_BACKEND: ${{ needs.changes.outputs.backend }}
           DO_FRONTEND: ${{ needs.changes.outputs.frontend }}
+          # From the last confirmed rollout, not the pushed range: a push can
+          # ship code whose own release this scan blocked.
+          SCAN_BASE_backend: ${{ needs.changes.outputs.backend_base }}
+          SCAN_BASE_frontend: ${{ needs.changes.outputs.frontend_base }}
           # GHCR packages are private by default; Trivy pulls with the push credentials.
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

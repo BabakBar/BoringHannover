@@ -355,3 +355,37 @@ def test_a_manual_release_deploys_exactly_what_was_chosen(
     assert "::warning::backend is left out" in capsys.readouterr().out
     # Leaving it out does not make it disappear.
     assert released.plan() == {"backend"}
+
+
+def test_the_image_scan_compares_with_what_is_confirmed_to_run(
+    released: World,
+) -> None:
+    """A release whose scan blocked it leaves no rollout; a data push ships it."""
+    running = released.git("rev-parse", "HEAD")
+    released.push("src/app.py", "two")
+    released.push("web/output/web_events.json", '{"occasions": [], "n": 2}')
+
+    _, outputs = released.command("plan")
+
+    assert outputs["backend"] == outputs["frontend"] == "true"
+    assert outputs["backend_base"] == outputs["frontend_base"] == running
+
+
+def test_the_scan_base_advances_with_each_confirmed_data_release(
+    released: World,
+) -> None:
+    data = released.push("web/output/web_events.json", '{"occasions": [], "n": 2}')
+    assert released.deploy("frontend") == 0
+    released.push("web/output/web_events.json", '{"occasions": [], "n": 3}')
+    # Requested but never confirmed: it says nothing about what passed and ran.
+    assert released.deploy("frontend", runs=False) == 1
+
+    _, outputs = released.command("plan")
+
+    assert outputs["frontend_base"] == data
+
+
+def test_nothing_confirmed_gives_the_image_scan_no_base(world: World) -> None:
+    _, outputs = world.command("plan")
+
+    assert outputs["backend_base"] == outputs["frontend_base"] == ""

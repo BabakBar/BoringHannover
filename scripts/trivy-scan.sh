@@ -4,10 +4,16 @@
 # Usage: scripts/trivy-scan.sh <name>=<image-ref> [...]
 #
 # Every image is scanned before failing, so one run reports all findings.
-# Trivy exits 2 on a finding and 1 when it could not scan at all (bad
-# reference, registry auth, network): both fail, but they need different
-# fixes, so they are reported separately. TRIVY_USERNAME/TRIVY_PASSWORD are
-# passed through for private registry pulls.
+# A finding exits 10, which no crash does (a Go panic exits 2); anything else
+# non-zero means Trivy could not scan at all (bad reference, registry auth,
+# network). Both fail, but they need different fixes, so they are reported
+# separately. TRIVY_USERNAME/TRIVY_PASSWORD are passed through for private
+# registry pulls.
+#
+# SCAN_BASE_<name> names a revision whose <name> image passed this gate. While
+# nothing but web/output differs from it, findings only warn: the same code is
+# already accepted, and failing would hold back event data without reducing
+# exposure. Run from the repository root; without a base, findings fail.
 #
 # Trivy runs from its image pinned by digest: the trivy-action tags were
 # force-pushed in a March 2026 supply-chain attack.
@@ -43,10 +49,19 @@ for arg in "$@"; do
     --db-repository ghcr.io/aquasecurity/trivy-db:2 \
     --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
     ${ignore_flag[@]+"${ignore_flag[@]}"} \
-    --ignore-unfixed --exit-code 2 --no-progress "${ref}" || rc=$?
+    --ignore-unfixed --exit-code 10 --no-progress "${ref}" || rc=$?
+  base="SCAN_BASE_${name}"
+  base="${!base:-}"
   case "${rc}" in
     0) echo "${name}: clean (${ref})" ;;
-    2) vulnerable="${vulnerable} ${name}" ;;
+    10)
+      if [ -n "${base}" ] && bash "${root}/scripts/dependencies-unchanged.sh" \
+        "${base}" ':/' ':(top,exclude)web/output'; then
+        echo "::warning::HIGH/CRITICAL vulnerabilities in ${name}, not blocking: only web/output differs from ${base}"
+      else
+        vulnerable="${vulnerable} ${name}"
+      fi
+      ;;
     *) errored="${errored} ${name}" ;;
   esac
 done

@@ -149,6 +149,11 @@ production lifecycle acceptance is tracked in
 Deployments require successful same-revision CI, including data-only changes and manual
 runs. Scanned images are promoted only after a second CI/current-master check.
 
+A fixable HIGH/CRITICAL image finding fails CI and Deploy. It only warns when nothing but
+`web/output/` differs from the last revision that passed: in CI the last successful push,
+in Deploy each component's last confirmed rollout. Event data is then not held back by an
+advisory against code that was already accepted. The weekly Security Audit still fails.
+
 `scripts/rollout.py` keeps a history per component in the GitHub environments
 `rollout-backend` and `rollout-frontend`: built, requested (`in_progress`), confirmed
 (`success`), accepted but unverified (`pending`) or `failure`. A push deploys every
