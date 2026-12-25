@@ -405,11 +405,13 @@ def names_occasion(event: Event, name: str, locations: Sequence[str]) -> bool:
         return False
     if not _GENERIC_OCCASION_WORDS.issuperset(wanted):
         return True
-    venue = _name_words(event.venue)
-    return any(
-        _contains_name(location, venue) or _contains_name(venue, location)
-        for location in map(_name_words, locations)
-    )
+    return any(same_place(event.venue, location) for location in locations)
+
+
+def same_place(one: str, other: str) -> bool:
+    """Whether one venue name spells the other, such as "Capitol Hannover"."""
+    left, right = _name_words(one), _name_words(other)
+    return _contains_name(left, right) or _contains_name(right, left)
 
 
 def _date_ranges_overlap(

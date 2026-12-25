@@ -42,6 +42,9 @@ PUBLISH_LIMIT = timedelta(minutes=90)
 # Deploy refuses data older than this (web/src/data/resolve.ts).
 DEPLOY_LIMIT = timedelta(days=10)
 AGE_WARNING = timedelta(days=7)
+# A source still degraded after this has missed two runs, and the listings
+# carried for it run out with the lookahead window.
+DEGRADED_LIMIT = timedelta(days=3)
 
 
 @dataclass(frozen=True)
@@ -109,6 +112,22 @@ def check_run(
     )
 
 
+def check_sources(receipt: dict[str, Any] | None, *, now: datetime) -> list[Finding]:
+    """Report sources a run could not read; their listings are only carried."""
+    findings = []
+    for row in (receipt or {}).get("degraded", []):
+        since = datetime.fromisoformat(row["since"])
+        level = "error" if now - since > DEGRADED_LIMIT else "warning"
+        findings.append(
+            Finding(
+                level,
+                "degraded",
+                f"{row['source']} has been {row['state']} since {since:%a %d %b %H:%M}",
+            )
+        )
+    return findings
+
+
 def check_site(
     served: str | None, expected: str, *, committed: datetime, now: datetime
 ) -> Finding:
@@ -174,8 +193,10 @@ def main() -> int:
             check=True,
         ).stdout.strip()
     )
+    receipt = scraper_receipt()
     findings = [
-        check_run(scraper_receipt(), content=content, now=now),
+        check_run(receipt, content=content, now=now),
+        *check_sources(receipt, now=now),
         check_site(
             served_revision(os.environ["SITE"]),
             data_revision(),

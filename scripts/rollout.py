@@ -268,7 +268,14 @@ def plan() -> None:
             if needed and not chosen:
                 print(f"::warning::{component} is left out, but {reason}")
             reason = f"manual choice; {reason}"
-        output(**{component: str(chosen).lower()})
+        # What the image scan may compare with: a revision that passed it and ran.
+        confirmed = next((item for item in rollouts if item.confirmed), None)
+        output(
+            **{
+                component: str(chosen).lower(),
+                f"{component}_base": confirmed.sha if confirmed else "",
+            }
+        )
         lines.append(f"| {component} | {'yes' if chosen else 'no'} | {reason} |")
     output(data_revision=data_revision())
     summarise(*lines)

@@ -116,6 +116,12 @@ skip this read. Newly fetched programme events join their carried occasion rathe
 appearing twice in Radar and the programme. Carried facts retain their original checked
 timestamp.
 
+A venue whose fetch failed, stopped short or came back empty has not shown that its events
+are gone. Its upcoming movie and Radar rows from the prior publication stay published, next
+to whatever was read, for at most the 14-day window after it was last read. Rows name their
+source (`sourceId`); rows published before that field existed are not carried. Carried rows
+never make an otherwise empty run publishable.
+
 A run lands as one commit on the revision it reconciled against: the manifest, its
 programmes and the removal of programmes it no longer references. If another commit gets
 there first, the run reconciles again on top of it. Nothing changed means no commit.
@@ -142,6 +148,11 @@ production lifecycle acceptance is tracked in
 
 Deployments require successful same-revision CI, including data-only changes and manual
 runs. Scanned images are promoted only after a second CI/current-master check.
+
+A fixable HIGH/CRITICAL image finding fails CI and Deploy. It only warns when nothing but
+`web/output/` differs from the last revision that passed: in CI the last successful push,
+in Deploy each component's last confirmed rollout. Event data is then not held back by an
+advisory against code that was already accepted. The weekly Security Audit still fails.
 
 `scripts/rollout.py` keeps a history per component in the GitHub environments
 `rollout-backend` and `rollout-frontend`: built, requested (`in_progress`), confirmed
@@ -171,11 +182,13 @@ fresh data removes the notice.
 Every production run writes a receipt to the ref `refs/scraper/last-run`, when it starts
 and when it ends: status, when the sources were read, when the content last changed, the
 published revision and the image that ran. A run that finds nothing new makes no commit,
-so only the receipt shows that it happened.
+so only the receipt shows that it happened. It also names each degraded source (failed,
+partial, or empty with rows carried over) and since when.
 
 The Freshness workflow runs on GitHub, daily and after the Sunday run. It fails, and so
 notifies its owner, when a scheduled run is missing, hung or failed, when the homepage is
-unreachable, or when it does not serve master's data. It fails again every day until the
+unreachable, when it does not serve master's data, or when a source has been degraded for
+more than three days (a newly degraded one is a warning). It fails again every day until the
 cause is gone. Data older than seven days is a warning before Deploy refuses it at ten.
 A change to the scraper's schedule in Coolify also belongs in
 `scripts/check_freshness.py`.

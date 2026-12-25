@@ -275,7 +275,18 @@ def test_the_whole_check_against_a_server(
         ),
         f"/repos/test/events/contents/receipt.json?ref={'e' * 40}": (
             200,
-            json.dumps(_receipt(now - timedelta(minutes=30))),
+            json.dumps(
+                _receipt(
+                    now - timedelta(minutes=30),
+                    degraded=[
+                        {
+                            "source": "lux",
+                            "state": "partial",
+                            "since": (now - timedelta(minutes=30)).isoformat(),
+                        }
+                    ],
+                )
+            ),
         ),
     }
     monkeypatch.chdir(tmp_path)
@@ -293,3 +304,28 @@ def test_the_whole_check_against_a_server(
     out = capsys.readouterr().out
     assert "::notice title=healthy::" in out
     assert f"title={served}::" in out
+    assert "::warning title=degraded::lux has been partial since" in out
+
+
+@pytest.mark.parametrize(
+    ("fields", "levels"),
+    [
+        pytest.param({}, [], id="receipt-without-the-field"),
+        pytest.param({"degraded": []}, [], id="all-read"),
+        pytest.param(timedelta(0), ["warning"], id="newly-degraded"),
+        pytest.param(timedelta(days=3), ["warning"], id="three-days"),
+        pytest.param(timedelta(days=3, seconds=1), ["error"], id="over-three-days"),
+    ],
+)
+def test_a_degraded_source_warns_and_then_fails_the_check(
+    fields: dict[str, object] | timedelta, levels: list[str]
+) -> None:
+    if isinstance(fields, timedelta):
+        since = (NOW - fields).isoformat()
+        fields = {"degraded": [{"source": "lux", "state": "failed", "since": since}]}
+
+    findings = check.check_sources(_receipt(**fields), now=NOW)
+
+    assert [finding.level for finding in findings] == levels
+    assert all("lux has been failed since" in item.message for item in findings)
+    assert check.check_sources(None, now=NOW) == []

@@ -20,6 +20,7 @@ from urllib.parse import quote
 
 import httpx
 
+from boringhannover.carry_forward import carry_listings
 from boringhannover.publication import reconcile_occasions
 from boringhannover.snapshot import (
     PublishedState,
@@ -35,7 +36,7 @@ from boringhannover.snapshot import (
 
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Collection, Sequence
     from datetime import datetime
 
     from boringhannover.models import Event
@@ -78,13 +79,15 @@ class Publication(NamedTuple):
     """What a run left on the branch.
 
     `published` is also true when nothing changed. `revision` is the commit that
-    holds the data, `quarantined` the occasions held at their published record.
+    holds the data, `quarantined` the occasions held at their published record,
+    `carried` the unread sources whose published listings it still holds.
     """
 
     published: bool
     quarantined: list[str]
     changed: bool = False
     revision: str | None = None
+    carried: frozenset[str] = frozenset()
 
 
 def github_client() -> httpx.Client:
@@ -154,6 +157,7 @@ def publish_web_data(
     definitions: Sequence[OccasionDefinition],
     now: datetime,
     events: Sequence[Event] = (),
+    unread: Collection[str] = (),
     client: httpx.Client | None = None,
     repo: str | None = None,
 ) -> Publication:
@@ -161,6 +165,7 @@ def publish_web_data(
 
     `refresh` rewrites the run's unreconciled export, so a retry after another
     writer moved the branch reconciles the fresh candidate against its commit.
+    Published listings of the `unread` sources are carried from that commit.
     Unreadable prior state or an incoherent candidate raises before anything
     is written.
     """
@@ -179,6 +184,7 @@ def publish_web_data(
                 now=now,
                 events=events,
             )
+            carried = carry_listings(output, state.manifest, unread, now=now)
             try:
                 commit = _commit_snapshot(github, repository, output, state)
             except BranchMovedError as moved:
@@ -197,7 +203,11 @@ def publish_web_data(
                 logger.error("GitHub publication failed: %s", type(exc).__name__)
                 return Publication(False, quarantined)
             return Publication(
-                True, quarantined, commit is not None, commit or state.revision
+                True,
+                quarantined,
+                commit is not None,
+                commit or state.revision,
+                carried,
             )
     logger.error("The branch kept moving; this run published nothing")
     return Publication(False, quarantined)

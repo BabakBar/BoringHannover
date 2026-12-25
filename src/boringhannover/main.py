@@ -22,6 +22,7 @@ from dotenv import load_dotenv
 
 from boringhannover.aggregator import fetch_all_events
 from boringhannover.backup import backup_run
+from boringhannover.carry_forward import unread_sources
 from boringhannover.constants import BERLIN_TZ
 from boringhannover.github_sync import publish_web_data, should_sync
 from boringhannover.output import export_run, record_source_outcomes
@@ -57,7 +58,8 @@ def run(*, local: bool = False) -> bool:
     3. Exports the web snapshot and the weekly archive
     4. Checks the run's source outcomes allow replacing the public site
     5. Validates prior publication, carries forward omitted known occasions
-       and publishes the result to GitHub as one commit
+       and unread sources' upcoming listings, and publishes the result to
+       GitHub as one commit
     6. Backs up the reconciled output
 
     Args:
@@ -105,6 +107,8 @@ def _run(receipt: RunReceipt, *, local: bool) -> bool:
         # Step 1: One clock for the run: 14 days for movies/Radar, 30 for occasions.
         now = datetime.now(BERLIN_TZ)
         events_data = fetch_all_events(now=now)
+        unread = unread_sources(events_data["source_outcomes"])
+        receipt.sources_unread(unread)
 
         # Log summary
         movies_count = len(events_data.get("movies_this_week", []))
@@ -156,9 +160,14 @@ def _run(receipt: RunReceipt, *, local: bool) -> bool:
                 definitions=events_data.get("city_occasions", []),
                 now=now,
                 events=events_data["big_events_radar"],
+                unread=unread,
             )
             if publication.published:
-                receipt.published(publication.revision, changed=publication.changed)
+                receipt.published(
+                    publication.revision,
+                    changed=publication.changed,
+                    carried=publication.carried,
+                )
             backed_up = backup_run("output")
 
             if not publication.published:

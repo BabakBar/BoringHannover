@@ -307,6 +307,10 @@ jobs:
     name: Docker Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # The image scan compares with the last revision that passed.
+      actions: read
 
     steps:
       - name: Checkout code
@@ -371,5 +375,14 @@ jobs:
           docker run --rm --entrypoint printenv boringhannover-backend:test \
             BORINGHANNOVER_RELEASE | grep -Fx ci-test
 
+      # The base is the last push that passed, not the pushed range: a data
+      # commit on top of code that failed here must still fail.
       - name: Scan images for vulnerabilities
-        run: ./scripts/trivy-scan.sh backend=boringhannover-backend:test frontend=boringhannover-frontend:test
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          base="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=master&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')" || base=""
+          SCAN_BASE_backend="${base}" SCAN_BASE_frontend="${base}" ./scripts/trivy-scan.sh \
+            backend=boringhannover-backend:test frontend=boringhannover-frontend:test
