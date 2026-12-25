@@ -1,38 +1,23 @@
 {
   "meta": {
-    "updatedAt": "Tue 24 Nov 10:00"
+    "updatedAt": "Fri 25 Dec 10:00"
   },
   "occasion": {
     "id": "hannover-festivals:weihnachtsdorf-am-hauptbahnhof",
     "slug": "weihnachtsdorf-am-hauptbahnhof",
     "name": "Weihnachtsdorf am Hauptbahnhof",
     "kind": "festival",
-    "startDate": "2026-11-23",
+    "startDate": "2026-12-26",
     "endDate": "2026-12-30",
     "location": "Ernst-August-Platz",
     "description": "Weihnachtsdorf am Hauptbahnhof at Ernst-August-Platz. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weih­nachts­dorf-am-Haupt­bahnhof",
-    "status": "happening_now",
+    "status": "upcoming",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-22",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-12-23",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-12-24",
-        "startTime": "11:00",
-        "endTime": "14:00"
-      },
       {
         "date": "2026-12-26",
         "startTime": "11:00",
@@ -59,7 +44,7 @@
         "endTime": "21:00"
       }
     ],
-    "scheduleConfidence": "discrete",
+    "scheduleConfidence": "continuous",
     "place": {
       "venue": "Ernst-August-Platz",
       "street": "Ernst-August-Platz",
@@ -67,7 +52,19 @@
       "locality": "Hannover",
       "municipality": "Hannover"
     },
-    "area": "city"
+    "area": "city",
+    "deadlines": {
+      "closesAt": 1798660800000,
+      "endedAt": 1798671600000,
+      "expiresAt": 1799276400000,
+      "calendar": {
+        "2026-12-26": 1798315200000,
+        "2026-12-27": 1798401600000,
+        "2026-12-28": 1798488000000,
+        "2026-12-29": 1798574400000,
+        "2026-12-30": 1798660800000
+      }
+    }
   },
   "programme": []
 }

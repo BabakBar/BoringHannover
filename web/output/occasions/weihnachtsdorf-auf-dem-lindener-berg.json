@@ -37,7 +37,15 @@
       {
         "price": "free"
       }
-    ]
+    ],
+    "deadlines": {
+      "closesAt": 1797793200000,
+      "endedAt": 1797807600000,
+      "expiresAt": 1798412400000,
+      "calendar": {
+        "2026-12-20": 1797793200000
+      }
+    }
   },
   "programme": []
 }

@@ -4,7 +4,8 @@
   },
   "occasion": {
     "id": "hannover-festivals:weihnachtspyramide-am-kropcke",
-    "slug": "weihnachtspyramide-am-kropcke",
+    "slug": "weihnachtspyramide-am-kroepcke",
+    "formerSlug": "weihnachtspyramide-am-kropcke",
     "name": "Weihnachtspyramide am Kröpcke",
     "kind": "festival",
     "startDate": "2026-11-23",
@@ -15,19 +16,9 @@
     "status": "happening_now",
     "programmeCount": 0,
     "locationCount": 0,
-    "programmePath": "occasions/weihnachtspyramide-am-kropcke.json",
+    "programmePath": "occasions/weihnachtspyramide-am-kroepcke.json",
     "preview": [],
     "occurrences": [
-      {
-        "date": "2026-12-22",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-12-23",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
       {
         "date": "2026-12-25",
         "startTime": "13:00",
@@ -82,7 +73,23 @@
       "locality": "Hannover",
       "municipality": "Hannover"
     },
-    "area": "city"
+    "area": "city",
+    "deadlines": {
+      "closesAt": 1799006400000,
+      "endedAt": 1799017200000,
+      "expiresAt": 1799622000000,
+      "calendar": {
+        "2026-12-25": 1798218000000,
+        "2026-12-26": 1798304400000,
+        "2026-12-27": 1798401600000,
+        "2026-12-28": 1798488000000,
+        "2026-12-29": 1798574400000,
+        "2026-12-30": 1798660800000,
+        "2026-12-31": 1798725600000,
+        "2027-01-02": 1798920000000,
+        "2027-01-03": 1799006400000
+      }
+    }
   },
   "programme": []
 }

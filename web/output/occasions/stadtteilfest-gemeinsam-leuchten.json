@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "updatedAt": "Fri 25 Dec 10:00"
+  },
+  "occasion": {
+    "id": "hannover-festivals:stadtteilfest-gemeinsam-leuchten",
+    "slug": "stadtteilfest-gemeinsam-leuchten",
+    "name": "Stadtteilfest | Gemeinsam leuchten",
+    "kind": "festival",
+    "startDate": "2027-01-22",
+    "endDate": "2027-01-22",
+    "location": "Freizeitheim Vahrenwald",
+    "description": "Stadtteilfest | Gemeinsam leuchten at Freizeitheim Vahrenwald. See the source for details.",
+    "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Stadtteilfest-|-Gemeinsam-leuchten",
+    "status": "upcoming",
+    "programmeCount": 0,
+    "locationCount": 0,
+    "programmePath": "occasions/stadtteilfest-gemeinsam-leuchten.json",
+    "preview": [],
+    "occurrences": [
+      {
+        "date": "2027-01-22",
+        "startTime": "15:00",
+        "endTime": "18:00"
+      }
+    ],
+    "scheduleConfidence": "continuous",
+    "place": {
+      "venue": "Freizeitheim Vahrenwald",
+      "street": "Vahrenwalder Straße 92",
+      "postalCode": "30165",
+      "locality": "Hannover",
+      "municipality": "Hannover"
+    },
+    "area": "city",
+    "admission": [
+      {
+        "price": "free"
+      }
+    ],
+    "deadlines": {
+      "closesAt": 1800637200000,
+      "endedAt": 1800658800000,
+      "expiresAt": 1801263600000,
+      "calendar": {
+        "2027-01-22": 1800637200000
+      }
+    }
+  },
+  "programme": []
+}

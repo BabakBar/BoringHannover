@@ -12,7 +12,7 @@
     "location": "Wintergarten am Reimanns Eck",
     "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Winterwald-am-Weißekreuzplatz",
-    "status": "happening_now",
+    "status": "ended",
     "programmeCount": 0,
     "locationCount": 0,
     "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
@@ -32,7 +32,15 @@
       "locality": "Hannover",
       "municipality": "Hannover"
     },
-    "area": "city"
+    "area": "city",
+    "deadlines": {
+      "closesAt": 1797973200000,
+      "endedAt": 1797980400000,
+      "expiresAt": 1798585200000,
+      "calendar": {
+        "2026-12-22": 1797973200000
+      }
+    }
   },
   "programme": []
 }

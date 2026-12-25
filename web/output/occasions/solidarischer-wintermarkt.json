@@ -32,7 +32,15 @@
       "locality": "Hannover",
       "municipality": "Hannover"
     },
-    "area": "city"
+    "area": "city",
+    "deadlines": {
+      "closesAt": 1797706800000,
+      "endedAt": 1797721200000,
+      "expiresAt": 1798326000000,
+      "calendar": {
+        "2026-12-19": 1797706800000
+      }
+    }
   },
   "programme": []
 }

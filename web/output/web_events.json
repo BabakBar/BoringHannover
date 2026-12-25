@@ -2,220 +2,10 @@
   "meta": {
     "week": 52,
     "year": 2026,
-    "updatedAt": "Tue 22 Dec 10:00",
-    "updatedAtISO": "2026-12-22T10:00:14.631038+01:00"
+    "updatedAt": "Fri 25 Dec 10:00",
+    "updatedAtISO": "2026-12-25T10:00:19.270386+01:00"
   },
   "movies": [
-    {
-      "day": "TUE",
-      "date": "22.12",
-      "movies": [
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "12:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "16:20",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "16:25",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:05",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:20",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        }
-      ]
-    },
-    {
-      "day": "WED",
-      "date": "23.12",
-      "movies": [
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "16:20",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "You Can See Everything",
-          "year": 2026,
-          "time": "16:25",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h54m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/you-can-see-everything"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "16:35",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "19:25",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:05",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        }
-      ]
-    },
-    {
-      "day": "THU",
-      "date": "24.12",
-      "movies": [
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "11:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "11:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "14:15",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "14:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        }
-      ]
-    },
     {
       "day": "FRI",
       "date": "25.12",
@@ -598,8 +388,8 @@
           "time": "22:45",
           "venue": "Apollokino Hannover",
           "duration": "1h36m",
-          "language": null,
-          "subtitles": "DE",
+          "language": "DE",
+          "subtitles": "EN",
           "rating": null,
           "genre": null,
           "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU"
@@ -875,40 +665,57 @@
           "url": "https://hannover.premiumkino.de/film/everest-the-other-side"
         }
       ]
+    },
+    {
+      "day": "THU",
+      "date": "07.01",
+      "movies": [
+        {
+          "title": "PRIMETIME",
+          "year": 2026,
+          "time": "22:30",
+          "venue": "Apollokino Hannover",
+          "duration": "1h51m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK12",
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/00005523&anmerk=OmU-Nachtstudio"
+        }
+      ]
+    },
+    {
+      "day": "FRI",
+      "date": "08.01",
+      "movies": [
+        {
+          "title": "NAZA",
+          "year": 2026,
+          "time": "23:00",
+          "venue": "Apollokino Hannover",
+          "duration": "1h20m",
+          "language": null,
+          "subtitles": "DE",
+          "rating": "FSK16",
+          "genre": null,
+          "url": "https://www.apollokino.de/?v=&film=filme/00005504&anmerk=OmU-Nachtstudio"
+        }
+      ]
     }
   ],
   "concerts": [
     {
-      "title": "Stecklingsverkauf Hemp Heaven Hannover",
-      "date": "22 Dez",
-      "dateISO": "2026-12-22",
-      "day": "Di",
-      "time": "15:00",
+      "title": "Club mit Luise",
+      "date": "25 Dez",
+      "dateISO": "2026-12-25",
+      "day": "Fr",
+      "time": "21:00",
       "timeConfidence": "confirmed",
-      "endTime": "19:00",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-4/2026-12-22/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Market",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Captain Kaiser",
-      "date": "22 Dez",
-      "dateISO": "2026-12-22",
-      "day": "Di",
-      "time": null,
-      "timeConfidence": "fallback",
       "endTime": null,
-      "venue": "Cafe Glocksee",
-      "url": "https://www.cafe-glocksee.de/#/event/ruby-tuesday--captain-kaiser",
+      "venue": "Broncos",
+      "url": "https://www.stadtkind-kalender.de/event/club-luise?date=2026-12-25",
       "eventType": "concert",
-      "genre": "Punk / Hardcore",
+      "genre": "Electronic",
       "programmeCategory": null,
       "description": null,
       "imageUrl": null,
@@ -916,57 +723,38 @@
       "radarCategory": "Live Music"
     },
     {
-      "title": "Weihnachten nicht allein 💛 Ein Abend für alle, die nicht allein sein wollen",
-      "date": "24 Dez",
-      "dateISO": "2026-12-24",
-      "day": "Do",
-      "time": "16:30",
-      "timeConfidence": "confirmed",
-      "endTime": "18:30",
-      "venue": "PLATZprojekt",
-      "url": "https://platzprojekt.de/programm/weihnachten-nicht-allein-%f0%9f%92%9b-ein-abend-fuer-alle-die-nicht-allein-sein-wollen/",
-      "eventType": "event",
-      "genre": null,
-      "programmeCategory": null,
-      "description": "Heiligabend, das klingt nach einem vollen Tisch, nach Lichterglanz und Familie. Für einige von uns sieht der 24. Dezember aber anders aus. Man ist gerade erst nach Hannover gezogen, die Familie ist…",
-      "imageUrl": "https://platzprojekt.de/wp-content/uploads/2026/11/IMG_9529.jpeg",
-      "status": "unknown",
-      "radarCategory": "Culture & Community",
-      "sourceName": "PLATZprojekt"
-    },
-    {
-      "title": "Basic X-Mas Rave",
-      "date": "24 Dez",
-      "dateISO": "2026-12-24",
-      "day": "Do",
-      "time": "24:00",
+      "title": "SLAYYYNACHTEN",
+      "date": "25 Dez",
+      "dateISO": "2026-12-25",
+      "day": "Fr",
+      "time": "23:00",
       "timeConfidence": "confirmed",
       "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/241226-basic-x-mas-rave.html",
-      "eventType": "party",
+      "venue": "Glocksee",
+      "url": "https://cafe-glocksee.de#/event/slayyynachten",
+      "eventType": "Party",
       "genre": null,
       "programmeCategory": null,
       "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=basic_xmas_rave_6.jpg",
+      "imageUrl": "https://images.prismic.io/cafe-glocksee/LtNtWUq4lLw8Wl5F_Slaynachten-1-1.jpg?auto=format%2Ccompress&rect=0%2C0%2C1683%2C1050&w=1683&h=1050",
       "status": "unknown",
       "radarCategory": "Party"
     },
     {
-      "title": "Forever Young – Das Original",
+      "title": "Margiela und Dieseradrian",
       "date": "26 Dez",
       "dateISO": "2026-12-26",
       "day": "Sa",
-      "time": null,
-      "timeConfidence": "fallback",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
       "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/forever-young-das-original-capitol-hannover-1986a47bbd37/",
+      "venue": "Broncos",
+      "url": "https://www.stadtkind-kalender.de/event/margiela-dieseradrian?date=2026-12-26",
       "eventType": "concert",
-      "genre": null,
+      "genre": "Electronic",
       "programmeCategory": null,
       "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
+      "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Live Music"
     },
@@ -987,6 +775,24 @@
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2025/10/20261226luxw-360x203.jpeg",
       "status": "unknown",
       "radarCategory": "Party"
+    },
+    {
+      "title": "Forever Young – Das Original",
+      "date": "26 Dez",
+      "dateISO": "2026-12-26",
+      "day": "Sa",
+      "time": "21:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Capitol Hannover",
+      "url": "https://www.capitol-hannover.de/events/forever-young-das-original-capitol-hannover-1986a47bbd37/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
+      "status": "unknown",
+      "radarCategory": "Live Music"
     },
     {
       "title": "Rewind",
@@ -1065,8 +871,8 @@
       "date": "28 Dez",
       "dateISO": "2026-12-28",
       "day": "Mo",
-      "time": null,
-      "timeConfidence": "fallback",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
       "endTime": null,
       "venue": "Béi Chéz Heinz",
       "url": "https://www.beichezheinz.de/programm/2026-12-28/6388",
@@ -1083,8 +889,8 @@
       "date": "28 Dez",
       "dateISO": "2026-12-28",
       "day": "Mo",
-      "time": null,
-      "timeConfidence": "fallback",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
       "endTime": null,
       "venue": "Capitol Hannover",
       "url": "https://www.capitol-hannover.de/events/extrabreit-capitol-hannover-5ac822af5391/",
@@ -1189,24 +995,6 @@
       "sourceName": "PLATZprojekt"
     },
     {
-      "title": "KÖBRA | AFTER-SHOW-PARTY",
-      "date": "29 Dez",
-      "dateISO": "2026-12-29",
-      "day": "Di",
-      "time": "18:03",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Glocksee",
-      "url": "https://cafe-glocksee.de#/event/kobra--after-show-party-2026",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://images.prismic.io/cafe-glocksee/FTikbpQEyEdgqw_k_K%C3%B6nigliche_Braut_2019_Foto_von_MalteRogosinski.jpg?auto=format%2Ccompress&rect=0%2C465%2C3543%2C2124&w=3543&h=2124",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
       "title": "KÖNIGLICHE BRAUT",
       "date": "29 Dez",
       "dateISO": "2026-12-29",
@@ -1261,6 +1049,62 @@
       "radarCategory": "Live Music"
     },
     {
+      "title": "KÖBRA | AFTER-SHOW-PARTY",
+      "date": "29 Dez",
+      "dateISO": "2026-12-29",
+      "day": "Di",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Glocksee",
+      "url": "https://cafe-glocksee.de#/event/kobra--after-show-party-2026",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://images.prismic.io/cafe-glocksee/FTikbpQEyEdgqw_k_K%C3%B6nigliche_Braut_2019_Foto_von_MalteRogosinski.jpg?auto=format%2Ccompress&rect=0%2C465%2C3543%2C2124&w=3543&h=2124",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Stecklingsverkauf Hemp Heaven Hannover",
+      "date": "31 Dez",
+      "dateISO": "2026-12-31",
+      "day": "Do",
+      "time": "10:00",
+      "timeConfidence": "confirmed",
+      "endTime": "13:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-4-2/2026-12-31/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Market",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Stecklingsverkauf Hemp Heaven Hannover",
+      "date": "31 Dez",
+      "dateISO": "2026-12-31",
+      "day": "Do",
+      "time": "15:00",
+      "timeConfidence": "confirmed",
+      "endTime": "19:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-4/2026-12-31/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Market",
+      "sourceName": "PLATZprojekt"
+    },
+    {
       "title": "FEUERWERK DER TURNKUNST",
       "date": "31 Dez",
       "dateISO": "2026-12-31",
@@ -1283,8 +1127,8 @@
       "date": "31 Dez",
       "dateISO": "2026-12-31",
       "day": "Do",
-      "time": null,
-      "timeConfidence": "fallback",
+      "time": "21:00",
+      "timeConfidence": "confirmed",
       "endTime": null,
       "venue": "Capitol Hannover",
       "url": "https://www.capitol-hannover.de/events/silvesterparty-2026-capitol-hannover-9ebc94835d0d/",
@@ -1333,6 +1177,24 @@
       "radarCategory": "Party"
     },
     {
+      "title": "NYE",
+      "date": "31 Dez",
+      "dateISO": "2026-12-31",
+      "day": "Do",
+      "time": "23:59",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Glocksee",
+      "url": "https://cafe-glocksee.de#/event/nye-2026-27",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://images.prismic.io/cafe-glocksee/vX4qTRnMH4YatOCU_TeaserNYE2026-27neu.jpg?auto=format,compress",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
       "title": "FEUERWERK DER TURNKUNST",
       "date": "2 Jan 2027",
       "dateISO": "2027-01-02",
@@ -1367,6 +1229,244 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Live Music"
+    },
+    {
+      "title": "Ruby Tuesday | MIGHT",
+      "date": "5 Jan 2027",
+      "dateISO": "2027-01-05",
+      "day": "Di",
+      "time": "21:15",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Glocksee",
+      "url": "https://cafe-glocksee.de#/event/ruby-tuesday-might-2027",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://images.prismic.io/cafe-glocksee/5NNQvLTqzQJzx_tJ_MIGHT_2026.jpg?auto=format%2Ccompress&rect=0%2C247%2C1200%2C720&w=1200&h=720",
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "POPULAR MUSIC SESSION",
+      "date": "6 Jan 2027",
+      "dateISO": "2027-01-06",
+      "day": "Mi",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Kulturpalast Linden",
+      "url": "https://kulturpalast-hannover.de/event/popular-music-session-37/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Stecklingsverkauf Hemp Heaven Hannover",
+      "date": "7 Jan 2027",
+      "dateISO": "2027-01-07",
+      "day": "Do",
+      "time": "10:00",
+      "timeConfidence": "confirmed",
+      "endTime": "13:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-4-2/2027-01-07/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Market",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Stecklingsverkauf Hemp Heaven Hannover",
+      "date": "7 Jan 2027",
+      "dateISO": "2027-01-07",
+      "day": "Do",
+      "time": "15:00",
+      "timeConfidence": "confirmed",
+      "endTime": "19:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover-4/2027-01-07/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Market",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Offenes Krökeln",
+      "date": "7 Jan 2027",
+      "dateISO": "2027-01-07",
+      "day": "Do",
+      "time": "20:00",
+      "timeConfidence": "confirmed",
+      "endTime": "23:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/offenes-kroekeln/2027-01-07/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Jeden Donnerstag lädt der TFC Lokomotive Hannover – kurz: LOK – zum offenen Krökeln ein. Alle die Lust haben sind herzlich willkommen!",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Sport",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "LINDEN JAZZ SESSION",
+      "date": "7 Jan 2027",
+      "dateISO": "2027-01-07",
+      "day": "Do",
+      "time": "20:30",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Kulturpalast Linden",
+      "url": "https://kulturpalast-hannover.de/event/linden-jazz-session-66/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "bei gutem Wetter: Bierausschank und -verkauf an der Braukiste",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": "18:00",
+      "timeConfidence": "confirmed",
+      "endTime": "20:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/bierverkauf-an-der-braukiste-3/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wenn das Wetter am 8. Januar zu ungemütlich ist, lassen wir den Bierverkauf ausfallen. Frisch gezapftes Bier von der Braukiste: Probiere unsere wechselnden Biere direkt vom Fass. Jeden Freitag ab 18…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Food & Drink",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "Rat Hole + Rimini Express",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Vereinsgaststätte des SV Arminia",
+      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Buster Shuffle",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Musikzentrum",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/buster-shuffle-und-gaeste/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "Es war Mord + Mørsch + Ok Nein + Trieste",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Sturmglocke",
+      "url": "https://www.punkrock-konzerte.de/gigs-termine-osnabrueck/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music"
+    },
+    {
+      "title": "RUB A DUB FRIDAYS",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": "21:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Kulturpalast Linden",
+      "url": "https://kulturpalast-hannover.de/event/rub-a-dub-fridays/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Culture & Community"
+    },
+    {
+      "title": "Antonella mags schneller",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": "22:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/januar/080127-antonella-mags-schneller.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=antonella_mags_schneller_tb.jpg",
+      "status": "unknown",
+      "radarCategory": "Party"
+    },
+    {
+      "title": "Haus-Party",
+      "date": "8 Jan 2027",
+      "dateISO": "2027-01-08",
+      "day": "Fr",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/januar/080127-haus-party.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=haus_party_tb.jpg",
+      "status": "unknown",
+      "radarCategory": "Party"
     }
   ],
   "occasions": [
@@ -1387,20 +1487,8 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-22",
-          "startTime": "16:00"
-        },
-        {
-          "date": "2026-12-23",
-          "startTime": "16:00"
-        },
-        {
           "date": "2026-12-25",
           "startTime": "16:00"
-        },
-        {
-          "date": "2026-12-26",
-          "startTime": "14:00"
         },
         {
           "date": "2026-12-27",
@@ -1416,10 +1504,6 @@
         },
         {
           "date": "2026-12-30",
-          "startTime": "16:00"
-        },
-        {
-          "date": "2027-01-01",
           "startTime": "16:00"
         },
         {
@@ -1501,6 +1585,18 @@
         {
           "date": "2027-01-21",
           "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-22",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-23",
+          "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-24",
+          "startTime": "12:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -1511,11 +1607,47 @@
         "locality": "Hannover",
         "municipality": "Hannover"
       },
-      "area": "city"
+      "area": "city",
+      "deadlines": {
+        "closesAt": 1801436400000,
+        "endedAt": 1801436400000,
+        "expiresAt": 1802041200000,
+        "calendar": {
+          "2026-12-25": 1798239600000,
+          "2026-12-27": 1798412400000,
+          "2026-12-28": 1798498800000,
+          "2026-12-29": 1798585200000,
+          "2026-12-30": 1798671600000,
+          "2027-01-02": 1798930800000,
+          "2027-01-03": 1799017200000,
+          "2027-01-04": 1799103600000,
+          "2027-01-05": 1799190000000,
+          "2027-01-06": 1799276400000,
+          "2027-01-07": 1799362800000,
+          "2027-01-08": 1799449200000,
+          "2027-01-09": 1799535600000,
+          "2027-01-10": 1799622000000,
+          "2027-01-11": 1799708400000,
+          "2027-01-12": 1799794800000,
+          "2027-01-13": 1799881200000,
+          "2027-01-14": 1799967600000,
+          "2027-01-15": 1800054000000,
+          "2027-01-16": 1800140400000,
+          "2027-01-17": 1800226800000,
+          "2027-01-18": 1800313200000,
+          "2027-01-19": 1800399600000,
+          "2027-01-20": 1800486000000,
+          "2027-01-21": 1800572400000,
+          "2027-01-22": 1800658800000,
+          "2027-01-23": 1800745200000,
+          "2027-01-24": 1800831600000
+        }
+      }
     },
     {
       "id": "hannover-festivals:winterzauber-am-dohrener-turm",
-      "slug": "winterzauber-am-dohrener-turm",
+      "slug": "winterzauber-am-doehrener-turm",
+      "formerSlug": "winterzauber-am-dohrener-turm",
       "name": "Winterzauber am Döhrener Turm",
       "kind": "festival",
       "startDate": "2026-11-12",
@@ -1526,17 +1658,9 @@
       "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
-      "programmePath": "occasions/winterzauber-am-dohrener-turm.json",
+      "programmePath": "occasions/winterzauber-am-doehrener-turm.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-22",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2026-12-23",
-          "startTime": "17:00"
-        },
         {
           "date": "2026-12-25",
           "startTime": "17:00"
@@ -1559,10 +1683,6 @@
         },
         {
           "date": "2026-12-30",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2027-01-01",
           "startTime": "17:00"
         },
         {
@@ -1644,6 +1764,18 @@
         {
           "date": "2027-01-21",
           "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-22",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-23",
+          "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-24",
+          "startTime": "14:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -1654,7 +1786,43 @@
         "locality": "Hannover",
         "municipality": "Hannover"
       },
-      "area": "city"
+      "area": "city",
+      "deadlines": {
+        "closesAt": 1801436400000,
+        "endedAt": 1801436400000,
+        "expiresAt": 1802041200000,
+        "calendar": {
+          "2026-12-25": 1798239600000,
+          "2026-12-26": 1798326000000,
+          "2026-12-27": 1798412400000,
+          "2026-12-28": 1798498800000,
+          "2026-12-29": 1798585200000,
+          "2026-12-30": 1798671600000,
+          "2027-01-02": 1798930800000,
+          "2027-01-03": 1799017200000,
+          "2027-01-04": 1799103600000,
+          "2027-01-05": 1799190000000,
+          "2027-01-06": 1799276400000,
+          "2027-01-07": 1799362800000,
+          "2027-01-08": 1799449200000,
+          "2027-01-09": 1799535600000,
+          "2027-01-10": 1799622000000,
+          "2027-01-11": 1799708400000,
+          "2027-01-12": 1799794800000,
+          "2027-01-13": 1799881200000,
+          "2027-01-14": 1799967600000,
+          "2027-01-15": 1800054000000,
+          "2027-01-16": 1800140400000,
+          "2027-01-17": 1800226800000,
+          "2027-01-18": 1800313200000,
+          "2027-01-19": 1800399600000,
+          "2027-01-20": 1800486000000,
+          "2027-01-21": 1800572400000,
+          "2027-01-22": 1800658800000,
+          "2027-01-23": 1800745200000,
+          "2027-01-24": 1800831600000
+        }
+      }
     },
     {
       "id": "hannover-festivals:magische-lichterwelten-im-zoo",
@@ -1673,16 +1841,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-22",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-23",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
           "date": "2026-12-25",
           "startTime": "17:00",
           "endTime": "22:00"
@@ -1774,6 +1932,21 @@
         },
         {
           "date": "2027-01-17",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-22",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-23",
+          "startTime": "17:00",
+          "endTime": "22:00"
+        },
+        {
+          "date": "2027-01-24",
           "startTime": "17:00",
           "endTime": "22:00"
         }
@@ -1798,78 +1971,41 @@
           "price": "€14.80",
           "isFrom": true
         }
-      ]
-    },
-    {
-      "id": "hannover-festivals:weihnachtsdorf-am-hauptbahnhof",
-      "slug": "weihnachtsdorf-am-hauptbahnhof",
-      "name": "Weihnachtsdorf am Hauptbahnhof",
-      "kind": "festival",
-      "startDate": "2026-11-23",
-      "endDate": "2026-12-30",
-      "location": "Ernst-August-Platz",
-      "description": "Weihnachtsdorf am Hauptbahnhof at Ernst-August-Platz. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weih­nachts­dorf-am-Haupt­bahnhof",
-      "status": "happening_now",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-22",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-23",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-24",
-          "startTime": "11:00",
-          "endTime": "14:00"
-        },
-        {
-          "date": "2026-12-26",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-27",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-28",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-29",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-30",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        }
       ],
-      "scheduleConfidence": "discrete",
-      "place": {
-        "venue": "Ernst-August-Platz",
-        "street": "Ernst-August-Platz",
-        "postalCode": "30159",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city"
+      "deadlines": {
+        "closesAt": 1801609200000,
+        "endedAt": 1801609200000,
+        "expiresAt": 1802214000000,
+        "calendar": {
+          "2026-12-25": 1798232400000,
+          "2026-12-26": 1798318800000,
+          "2026-12-27": 1798405200000,
+          "2026-12-28": 1798491600000,
+          "2026-12-29": 1798578000000,
+          "2026-12-30": 1798664400000,
+          "2027-01-01": 1798837200000,
+          "2027-01-02": 1798923600000,
+          "2027-01-03": 1799010000000,
+          "2027-01-04": 1799096400000,
+          "2027-01-05": 1799182800000,
+          "2027-01-06": 1799269200000,
+          "2027-01-07": 1799355600000,
+          "2027-01-08": 1799442000000,
+          "2027-01-09": 1799528400000,
+          "2027-01-10": 1799614800000,
+          "2027-01-15": 1800046800000,
+          "2027-01-16": 1800133200000,
+          "2027-01-17": 1800219600000,
+          "2027-01-22": 1800651600000,
+          "2027-01-23": 1800738000000,
+          "2027-01-24": 1800824400000
+        }
+      }
     },
     {
       "id": "hannover-festivals:weihnachtspyramide-am-kropcke",
-      "slug": "weihnachtspyramide-am-kropcke",
+      "slug": "weihnachtspyramide-am-kroepcke",
+      "formerSlug": "weihnachtspyramide-am-kropcke",
       "name": "Weihnachtspyramide am Kröpcke",
       "kind": "festival",
       "startDate": "2026-11-23",
@@ -1880,19 +2016,9 @@
       "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
-      "programmePath": "occasions/weihnachtspyramide-am-kropcke.json",
+      "programmePath": "occasions/weihnachtspyramide-am-kroepcke.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-22",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
-        {
-          "date": "2026-12-23",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-25",
           "startTime": "13:00",
@@ -1947,7 +2073,23 @@
         "locality": "Hannover",
         "municipality": "Hannover"
       },
-      "area": "city"
+      "area": "city",
+      "deadlines": {
+        "closesAt": 1799006400000,
+        "endedAt": 1799017200000,
+        "expiresAt": 1799622000000,
+        "calendar": {
+          "2026-12-25": 1798218000000,
+          "2026-12-26": 1798304400000,
+          "2026-12-27": 1798401600000,
+          "2026-12-28": 1798488000000,
+          "2026-12-29": 1798574400000,
+          "2026-12-30": 1798660800000,
+          "2026-12-31": 1798725600000,
+          "2027-01-02": 1798920000000,
+          "2027-01-03": 1799006400000
+        }
+      }
     },
     {
       "id": "hannover-festivals:weihnachtsmarkt-hannover",
@@ -1959,7 +2101,7 @@
       "location": "Weihnachtsmarkt an der Marktkirche",
       "description": "Weihnachtsmarkt Hannover at Weihnachtsmarkt an der Marktkirche. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-Hannover",
-      "status": "happening_now",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/weihnachtsmarkt-hannover.json",
@@ -1984,7 +2126,15 @@
         {
           "price": "free"
         }
-      ]
+      ],
+      "deadlines": {
+        "closesAt": 1797969600000,
+        "endedAt": 1797980400000,
+        "expiresAt": 1798585200000,
+        "calendar": {
+          "2026-12-22": 1797969600000
+        }
+      }
     },
     {
       "id": "hannover-festivals:weihnachtsmarkt-lister-meile",
@@ -1996,7 +2146,7 @@
       "location": "Weihnachtsmarkt Lister Meile",
       "description": "Weihnachtsmarkt Lister Meile at Weihnachtsmarkt Lister Meile. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtsmarkt-Lister-Meile",
-      "status": "happening_now",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/weihnachtsmarkt-lister-meile.json",
@@ -2021,7 +2171,15 @@
         {
           "price": "free"
         }
-      ]
+      ],
+      "deadlines": {
+        "closesAt": 1797969600000,
+        "endedAt": 1797980400000,
+        "expiresAt": 1798585200000,
+        "calendar": {
+          "2026-12-22": 1797969600000
+        }
+      }
     },
     {
       "id": "hannover-festivals:winterwald-am-weiekreuzplatz",
@@ -2033,7 +2191,7 @@
       "location": "Wintergarten am Reimanns Eck",
       "description": "Winterwald am Weißekreuzplatz at Wintergarten am Reimanns Eck. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Winterwald-am-Weißekreuzplatz",
-      "status": "happening_now",
+      "status": "ended",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/winterwald-am-weiekreuzplatz.json",
@@ -2053,7 +2211,15 @@
         "locality": "Hannover",
         "municipality": "Hannover"
       },
-      "area": "city"
+      "area": "city",
+      "deadlines": {
+        "closesAt": 1797973200000,
+        "endedAt": 1797980400000,
+        "expiresAt": 1798585200000,
+        "calendar": {
+          "2026-12-22": 1797973200000
+        }
+      }
     },
     {
       "id": "hannover-festivals:solidarischer-wintermarkt",
@@ -2085,7 +2251,15 @@
         "locality": "Hannover",
         "municipality": "Hannover"
       },
-      "area": "city"
+      "area": "city",
+      "deadlines": {
+        "closesAt": 1797706800000,
+        "endedAt": 1797721200000,
+        "expiresAt": 1798326000000,
+        "calendar": {
+          "2026-12-19": 1797706800000
+        }
+      }
     },
     {
       "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
@@ -2122,7 +2296,124 @@
         {
           "price": "free"
         }
-      ]
+      ],
+      "deadlines": {
+        "closesAt": 1797793200000,
+        "endedAt": 1797807600000,
+        "expiresAt": 1798412400000,
+        "calendar": {
+          "2026-12-20": 1797793200000
+        }
+      }
+    },
+    {
+      "id": "hannover-festivals:weihnachtsdorf-am-hauptbahnhof",
+      "slug": "weihnachtsdorf-am-hauptbahnhof",
+      "name": "Weihnachtsdorf am Hauptbahnhof",
+      "kind": "festival",
+      "startDate": "2026-12-26",
+      "endDate": "2026-12-30",
+      "location": "Ernst-August-Platz",
+      "description": "Weihnachtsdorf am Hauptbahnhof at Ernst-August-Platz. See the source for details.",
+      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weih­nachts­dorf-am-Haupt­bahnhof",
+      "status": "upcoming",
+      "programmeCount": 0,
+      "locationCount": 0,
+      "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
+      "preview": [],
+      "occurrences": [
+        {
+          "date": "2026-12-26",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-27",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-28",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-29",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        },
+        {
+          "date": "2026-12-30",
+          "startTime": "11:00",
+          "endTime": "21:00"
+        }
+      ],
+      "scheduleConfidence": "continuous",
+      "place": {
+        "venue": "Ernst-August-Platz",
+        "street": "Ernst-August-Platz",
+        "postalCode": "30159",
+        "locality": "Hannover",
+        "municipality": "Hannover"
+      },
+      "area": "city",
+      "deadlines": {
+        "closesAt": 1798660800000,
+        "endedAt": 1798671600000,
+        "expiresAt": 1799276400000,
+        "calendar": {
+          "2026-12-26": 1798315200000,
+          "2026-12-27": 1798401600000,
+          "2026-12-28": 1798488000000,
+          "2026-12-29": 1798574400000,
+          "2026-12-30": 1798660800000
+        }
+      }
+    },
+    {
+      "id": "hannover-festivals:stadtteilfest-gemeinsam-leuchten",
+      "slug": "stadtteilfest-gemeinsam-leuchten",
+      "name": "Stadtteilfest | Gemeinsam leuchten",
+      "kind": "festival",
+      "startDate": "2027-01-22",
+      "endDate": "2027-01-22",
+      "location": "Freizeitheim Vahrenwald",
+      "description": "Stadtteilfest | Gemeinsam leuchten at Freizeitheim Vahrenwald. See the source for details.",
+      "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Stadtteilfest-|-Gemeinsam-leuchten",
+      "status": "upcoming",
+      "programmeCount": 0,
+      "locationCount": 0,
+      "programmePath": "occasions/stadtteilfest-gemeinsam-leuchten.json",
+      "preview": [],
+      "occurrences": [
+        {
+          "date": "2027-01-22",
+          "startTime": "15:00",
+          "endTime": "18:00"
+        }
+      ],
+      "scheduleConfidence": "continuous",
+      "place": {
+        "venue": "Freizeitheim Vahrenwald",
+        "street": "Vahrenwalder Straße 92",
+        "postalCode": "30165",
+        "locality": "Hannover",
+        "municipality": "Hannover"
+      },
+      "area": "city",
+      "admission": [
+        {
+          "price": "free"
+        }
+      ],
+      "deadlines": {
+        "closesAt": 1800637200000,
+        "endedAt": 1800658800000,
+        "expiresAt": 1801263600000,
+        "calendar": {
+          "2027-01-22": 1800637200000
+        }
+      }
     }
   ]
 }
