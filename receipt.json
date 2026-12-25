@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "status": "succeeded",
+  "startedAt": "2026-12-25T10:00:15.762800+01:00",
+  "release": "ca4215d53724f8e486c0b8ecb64346d191dadb8f-51419271056-1",
+  "observedAt": "2026-12-25T10:00:54.441454+01:00",
+  "revision": "887fa5236073424a2fa9da1710ce3d639234c306",
+  "contentChangedAt": "2026-12-25T10:01:05.299430+01:00",
+  "finishedAt": "2026-12-25T10:01:06.745515+01:00"
+}
