@@ -754,5 +754,11 @@
     "timestamp": "2026-12-24T00:00:00Z",
     "count": 9,
     "uniques": 4
+  },
+  {
+    "date": "2026-12-25",
+    "timestamp": "2026-12-25T00:00:00Z",
+    "count": 102,
+    "uniques": 27
   }
 ]
