@@ -2,183 +2,15 @@
   "meta": {
     "week": 52,
     "year": 2026,
-    "updatedAt": "Fri 25 Dec 10:00",
-    "updatedAtISO": "2026-12-25T10:00:19.270386+01:00"
+    "updatedAt": "Sun 27 Dec 19:00",
+    "updatedAtISO": "2026-12-27T19:00:17.673920+01:00"
   },
   "movies": [
-    {
-      "day": "FRI",
-      "date": "25.12",
-      "movies": [
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "16:50",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:20",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "20:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "22:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        }
-      ]
-    },
-    {
-      "day": "SAT",
-      "date": "26.12",
-      "movies": [
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "16:50",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "19:30",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "20:25",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
-          "title": "TEENAGE SEX AND DEATH AT CAMP MIASMA - engl. OmU",
-          "year": 2026,
-          "time": "22:30",
-          "venue": "Apollokino Hannover",
-          "duration": "1h52m",
-          "language": "EN",
-          "subtitles": "DE",
-          "rating": "FSK16",
-          "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005479&anmerk=OmU-Nachtstudio%20%96"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "23:05",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        }
-      ]
-    },
     {
       "day": "SUN",
       "date": "27.12",
       "movies": [
         {
-          "title": "Dune: Part Three",
-          "year": 2026,
-          "time": "16:50",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "17:00",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
-        },
-        {
           "title": "Avengers: Doomsday",
           "year": 2026,
           "time": "20:20",
@@ -188,7 +20,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -200,7 +33,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -212,7 +46,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "OBSESSION - Du sollst mich lieben",
@@ -224,7 +59,8 @@
           "subtitles": "DE",
           "rating": "FSK16",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/01001196&anmerk=OmU-Nachtstudio%20%96%20engl.%20OmU"
+          "url": "https://www.apollokino.de/?v=&film=filme/01001196&anmerk=OmU-Nachtstudio%20%96%20engl.%20OmU",
+          "sourceId": "apollokino"
         }
       ]
     },
@@ -242,7 +78,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -254,7 +91,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Sneak Preview (OV)",
@@ -266,7 +104,8 @@
           "subtitles": null,
           "rating": "FSK18",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/sneak-preview-ov"
+          "url": "https://hannover.premiumkino.de/film/sneak-preview-ov",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -278,7 +117,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -290,7 +130,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "DIGGER",
@@ -302,7 +143,8 @@
           "subtitles": "DE",
           "rating": "FSK16",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005455&anmerk=OmU-Nachtstudio%20%96"
+          "url": "https://www.apollokino.de/?v=&film=filme/00005455&anmerk=OmU-Nachtstudio%20%96",
+          "sourceId": "apollokino"
         },
         {
           "title": "Avengers: Doomsday",
@@ -314,7 +156,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         }
       ]
     },
@@ -332,7 +175,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -344,7 +188,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -356,7 +201,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -368,7 +214,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -380,7 +227,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "KitKatClub - Kinks of Berlin",
@@ -392,7 +240,8 @@
           "subtitles": "EN",
           "rating": null,
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU"
+          "url": "https://www.apollokino.de/?v=&film=filme/01001191&anmerk=OmU-Nachtstudio%20%96%20dtOmeU",
+          "sourceId": "apollokino"
         }
       ]
     },
@@ -410,7 +259,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -422,7 +272,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -434,7 +285,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -446,7 +298,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "TEENAGE SEX AND DEATH AT CAMP MIASMA - engl. OmU",
@@ -458,7 +311,8 @@
           "subtitles": "DE",
           "rating": "FSK16",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005479&anmerk=OmU-Nachtstudio%20%96"
+          "url": "https://www.apollokino.de/?v=&film=filme/00005479&anmerk=OmU-Nachtstudio%20%96",
+          "sourceId": "apollokino"
         },
         {
           "title": "Avengers: Doomsday",
@@ -470,7 +324,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -482,7 +337,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         }
       ]
     },
@@ -500,7 +356,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -512,7 +369,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -524,7 +382,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -536,7 +395,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -548,7 +408,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         }
       ]
     },
@@ -566,7 +427,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -578,7 +440,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Dune: Part Three",
@@ -590,7 +453,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/dune-part-three"
+          "url": "https://hannover.premiumkino.de/film/dune-part-three",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "Avengers: Doomsday",
@@ -602,7 +466,8 @@
           "subtitles": null,
           "rating": "FSK12",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://hannover.premiumkino.de/film/avengers-doomsday",
+          "sourceId": "astor_hannover"
         },
         {
           "title": "HAROLD AND MAUDE",
@@ -614,19 +479,8 @@
           "subtitles": "DE",
           "rating": "FSK12",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00001083&anmerk=OmU-Nachtstudio"
-        },
-        {
-          "title": "Avengers: Doomsday",
-          "year": 2026,
-          "time": "22:45",
-          "venue": "Astor Grand Cinema",
-          "duration": "2h30m",
-          "language": "EN",
-          "subtitles": null,
-          "rating": "FSK12",
-          "genre": null,
-          "url": "https://hannover.premiumkino.de/film/avengers-doomsday"
+          "url": "https://www.apollokino.de/?v=&film=filme/00001083&anmerk=OmU-Nachtstudio",
+          "sourceId": "apollokino"
         }
       ]
     },
@@ -644,7 +498,8 @@
           "subtitles": "DE",
           "rating": "FSK12",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005043&anmerk=OmU-Nachtstudio%20%96%20franz.%20OmU"
+          "url": "https://www.apollokino.de/?v=&film=filme/00005043&anmerk=OmU-Nachtstudio%20%96%20franz.%20OmU",
+          "sourceId": "apollokino"
         }
       ]
     },
@@ -662,7 +517,8 @@
           "subtitles": "DE",
           "rating": "FSK6",
           "genre": null,
-          "url": "https://hannover.premiumkino.de/film/everest-the-other-side"
+          "url": "https://hannover.premiumkino.de/film/everest-the-other-side",
+          "sourceId": "astor_hannover"
         }
       ]
     },
@@ -680,7 +536,8 @@
           "subtitles": "DE",
           "rating": "FSK12",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005523&anmerk=OmU-Nachtstudio"
+          "url": "https://www.apollokino.de/?v=&film=filme/00005523&anmerk=OmU-Nachtstudio",
+          "sourceId": "apollokino"
         }
       ]
     },
@@ -698,138 +555,32 @@
           "subtitles": "DE",
           "rating": "FSK16",
           "genre": null,
-          "url": "https://www.apollokino.de/?v=&film=filme/00005504&anmerk=OmU-Nachtstudio"
+          "url": "https://www.apollokino.de/?v=&film=filme/00005504&anmerk=OmU-Nachtstudio",
+          "sourceId": "apollokino"
+        }
+      ]
+    },
+    {
+      "day": "SUN",
+      "date": "10.01",
+      "movies": [
+        {
+          "title": "Everest: The Other Side",
+          "year": 2026,
+          "time": "19:30",
+          "venue": "Astor Grand Cinema",
+          "duration": "1h59m",
+          "language": "EN",
+          "subtitles": "DE",
+          "rating": "FSK6",
+          "genre": null,
+          "url": "https://hannover.premiumkino.de/film/everest-the-other-side",
+          "sourceId": "astor_hannover"
         }
       ]
     }
   ],
   "concerts": [
-    {
-      "title": "Club mit Luise",
-      "date": "25 Dez",
-      "dateISO": "2026-12-25",
-      "day": "Fr",
-      "time": "21:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Broncos",
-      "url": "https://www.stadtkind-kalender.de/event/club-luise?date=2026-12-25",
-      "eventType": "concert",
-      "genre": "Electronic",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "SLAYYYNACHTEN",
-      "date": "25 Dez",
-      "dateISO": "2026-12-25",
-      "day": "Fr",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Glocksee",
-      "url": "https://cafe-glocksee.de#/event/slayyynachten",
-      "eventType": "Party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://images.prismic.io/cafe-glocksee/LtNtWUq4lLw8Wl5F_Slaynachten-1-1.jpg?auto=format%2Ccompress&rect=0%2C0%2C1683%2C1050&w=1683&h=1050",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Margiela und Dieseradrian",
-      "date": "26 Dez",
-      "dateISO": "2026-12-26",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Broncos",
-      "url": "https://www.stadtkind-kalender.de/event/margiela-dieseradrian?date=2026-12-26",
-      "eventType": "concert",
-      "genre": "Electronic",
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": null,
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "DEPECHE MODE PARTY MIT DJ LO-RENZ",
-      "date": "26 Dez",
-      "dateISO": "2026-12-26",
-      "day": "Sa",
-      "time": "20:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "LUX",
-      "url": "https://www.lux-linden.de/clubnight/depeche-mode-party-6/",
-      "eventType": "party",
-      "genre": "Rock",
-      "programmeCategory": null,
-      "description": "Tradionell nach Weihnachten legt DJ Lo-Renz ** Depeche Mode – aber auch vieles „Passendes“ auf. Ein munteres Programm von Nostalgie bishin zu aktuellem (manchmal auch dürsterem) Indie. Songs die man…",
-      "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2025/10/20261226luxw-360x203.jpeg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Forever Young – Das Original",
-      "date": "26 Dez",
-      "dateISO": "2026-12-26",
-      "day": "Sa",
-      "time": "21:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Capitol Hannover",
-      "url": "https://www.capitol-hannover.de/events/forever-young-das-original-capitol-hannover-1986a47bbd37/",
-      "eventType": "concert",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/capitol_test.jpg",
-      "status": "unknown",
-      "radarCategory": "Live Music"
-    },
-    {
-      "title": "Rewind",
-      "date": "26 Dez",
-      "dateISO": "2026-12-26",
-      "day": "Sa",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/261226-rewind.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=rewind_2.jpg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
-    {
-      "title": "Alaçati Nights",
-      "date": "26 Dez",
-      "dateISO": "2026-12-26",
-      "day": "Sa",
-      "time": "23:00",
-      "timeConfidence": "confirmed",
-      "endTime": null,
-      "venue": "Faust",
-      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/dezember/261226-alacati-nights.html",
-      "eventType": "party",
-      "genre": null,
-      "programmeCategory": null,
-      "description": null,
-      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=alacati_nights_header.jpg",
-      "status": "unknown",
-      "radarCategory": "Party"
-    },
     {
       "title": "PAGALÀTI",
       "date": "27 Dez",
@@ -846,7 +597,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Culture & Community"
+      "radarCategory": "Culture & Community",
+      "sourceId": "kulturpalast_linden"
     },
     {
       "title": "Monika Roscher Bigband",
@@ -864,7 +616,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "pavillon"
     },
     {
       "title": "HAMMERHAI (Ska-Punk-Freistil / H)",
@@ -882,7 +635,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "bei_chez_heinz"
     },
     {
       "title": "Extrabreit",
@@ -900,7 +654,8 @@
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/01/20261228_Extrabreit_1_c_Daniel_Pilar.jpg",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "capitol_hannover"
     },
     {
       "title": "LALGR PRÄSENTIERT: BIERTOIFEL, UNDERDOGZ, SMART ATTITUDE",
@@ -918,7 +673,8 @@
       "description": "Die Weihnachtsmänner schmelzen im Supermarkt, die Amazonfahrer schieben Überstunden um Eure Weihnachtsgeschenke rechtzeitig zu liefern und die lieben LALGR-Jungs kümmern sich um Euren…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/09/2026-12-28-Banner-1-360x188.jpg",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "lux"
     },
     {
       "title": "Extrabreit",
@@ -936,7 +692,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "punkrock_konzerte"
     },
     {
       "title": "Hammerhai + Kaak",
@@ -954,7 +711,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "punkrock_konzerte"
     },
     {
       "title": "Stecklingsverkauf Hemp Heaven Hannover",
@@ -973,6 +731,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Market",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -992,6 +751,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Market",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1010,7 +770,8 @@
       "description": null,
       "imageUrl": "https://images.prismic.io/cafe-glocksee/ZzTxqK8jQArT01aw_K%C3%96NIGLICHEBRAUTFotof%C3%BCrDez2025.JPG?auto=format,compress",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "glocksee"
     },
     {
       "title": "FAT BELLY",
@@ -1028,7 +789,8 @@
       "description": "Fat Belly aus Hannover machen melodischen Punkrock, der tief in den 90ern und frühen 2000ern verwurzelt ist – aber mit genug Lebenserfahrung, Humor und Bauchgefühl, um 2026 völlig eigenständig zu…",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/04/Fat-Belly-Promophoto1-by-Hanna-Hindemith-348x268.jpeg",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "lux"
     },
     {
       "title": "Caliban – Support: Vicious Rain, Luther, Tag My Heart",
@@ -1046,7 +808,8 @@
       "description": null,
       "imageUrl": "https://musikzentrum-hannover.de/wp-content/uploads/2026/11/Caliban.png",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "musikzentrum"
     },
     {
       "title": "KÖBRA | AFTER-SHOW-PARTY",
@@ -1064,7 +827,8 @@
       "description": null,
       "imageUrl": "https://images.prismic.io/cafe-glocksee/FTikbpQEyEdgqw_k_K%C3%B6nigliche_Braut_2019_Foto_von_MalteRogosinski.jpg?auto=format%2Ccompress&rect=0%2C465%2C3543%2C2124&w=3543&h=2124",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "glocksee"
     },
     {
       "title": "Stecklingsverkauf Hemp Heaven Hannover",
@@ -1083,6 +847,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Market",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1102,6 +867,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Market",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1120,7 +886,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "zag_arena"
     },
     {
       "title": "Silvesterparty 2026",
@@ -1138,7 +905,8 @@
       "description": null,
       "imageUrl": "https://www.capitol-hannover.de/wp-content/uploads/2026/10/Silvesterparty_2026_Backend_Beitragsbild.jpg",
       "status": "unknown",
-      "radarCategory": "Party"
+      "radarCategory": "Party",
+      "sourceId": "capitol_hannover"
     },
     {
       "title": "Faust auf Faust",
@@ -1156,7 +924,8 @@
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=faust_auf_faust_tb_3.jpg",
       "status": "unknown",
-      "radarCategory": "Party"
+      "radarCategory": "Party",
+      "sourceId": "faust_hannover"
     },
     {
       "title": "LUXUS-KNALL",
@@ -1174,7 +943,8 @@
       "description": "by Daniel Ortega Support by Tillmann",
       "imageUrl": "https://www.lux-linden.de/wp-content/uploads/2026/11/Luxusknall_Insta_FB_4zu5-214x268.jpg",
       "status": "unknown",
-      "radarCategory": "Party"
+      "radarCategory": "Party",
+      "sourceId": "lux"
     },
     {
       "title": "NYE",
@@ -1192,7 +962,8 @@
       "description": null,
       "imageUrl": "https://images.prismic.io/cafe-glocksee/vX4qTRnMH4YatOCU_TeaserNYE2026-27neu.jpg?auto=format,compress",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "glocksee"
     },
     {
       "title": "FEUERWERK DER TURNKUNST",
@@ -1210,7 +981,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "zag_arena"
     },
     {
       "title": "FEUERWERK DER TURNKUNST",
@@ -1228,7 +1000,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "zag_arena"
     },
     {
       "title": "Ruby Tuesday | MIGHT",
@@ -1246,7 +1019,8 @@
       "description": null,
       "imageUrl": "https://images.prismic.io/cafe-glocksee/5NNQvLTqzQJzx_tJ_MIGHT_2026.jpg?auto=format%2Ccompress&rect=0%2C247%2C1200%2C720&w=1200&h=720",
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "glocksee"
     },
     {
       "title": "POPULAR MUSIC SESSION",
@@ -1264,7 +1038,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "kulturpalast_linden"
     },
     {
       "title": "Stecklingsverkauf Hemp Heaven Hannover",
@@ -1283,6 +1058,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Market",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1302,6 +1078,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Market",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1321,6 +1098,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Sport",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1339,7 +1117,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "kulturpalast_linden"
     },
     {
       "title": "bei gutem Wetter: Bierausschank und -verkauf an der Braukiste",
@@ -1358,6 +1137,7 @@
       "imageUrl": null,
       "status": "unknown",
       "radarCategory": "Food & Drink",
+      "sourceId": "platzprojekt",
       "sourceName": "PLATZprojekt"
     },
     {
@@ -1376,7 +1156,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "punkrock_konzerte"
     },
     {
       "title": "Buster Shuffle",
@@ -1394,7 +1175,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "punkrock_konzerte"
     },
     {
       "title": "Es war Mord + Mørsch + Ok Nein + Trieste",
@@ -1412,7 +1194,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Live Music"
+      "radarCategory": "Live Music",
+      "sourceId": "punkrock_konzerte"
     },
     {
       "title": "RUB A DUB FRIDAYS",
@@ -1430,7 +1213,8 @@
       "description": null,
       "imageUrl": null,
       "status": "unknown",
-      "radarCategory": "Culture & Community"
+      "radarCategory": "Culture & Community",
+      "sourceId": "kulturpalast_linden"
     },
     {
       "title": "Antonella mags schneller",
@@ -1448,7 +1232,8 @@
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=antonella_mags_schneller_tb.jpg",
       "status": "unknown",
-      "radarCategory": "Party"
+      "radarCategory": "Party",
+      "sourceId": "faust_hannover"
     },
     {
       "title": "Haus-Party",
@@ -1466,7 +1251,161 @@
       "description": null,
       "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=haus_party_tb.jpg",
       "status": "unknown",
-      "radarCategory": "Party"
+      "radarCategory": "Party",
+      "sourceId": "faust_hannover"
+    },
+    {
+      "title": "Stecklingsverkauf Hemp Heaven Hannover",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": "10:00",
+      "timeConfidence": "confirmed",
+      "endTime": "15:00",
+      "venue": "PLATZprojekt",
+      "url": "https://platzprojekt.de/programm/stecklingsverkauf-hemp-heaven-hannover/2027-01-09/",
+      "eventType": "event",
+      "genre": null,
+      "programmeCategory": null,
+      "description": "Wir vom Hemp Heaven Hannover e.V. verkaufen unsere Stecklinge an alle Personen ab 18 Jahren (zwischen 18 und 21 Jahren nur Sorten unter 10 % THC). Eine Vereinsmitgliedschaft ist nicht erforderlich…",
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Market",
+      "sourceId": "platzprojekt",
+      "sourceName": "PLATZprojekt"
+    },
+    {
+      "title": "CAVALLUNA – DIE FARBEN DES LEBENS",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": "14:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "ZAG Arena",
+      "url": "https://www.zag-arena-hannover.de/veranstaltung/cavalluna-die-farben-des-lebens/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music",
+      "sourceId": "zag_arena"
+    },
+    {
+      "title": "Der frühe Vogel ...tanzt am besten",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": "18:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/januar/090127-der-fruehe-vogel-tanzt-am-besten.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=der_fruehe_vogel_tanzt_am_besten_tb.jpg",
+      "status": "unknown",
+      "radarCategory": "Party",
+      "sourceId": "faust_hannover"
+    },
+    {
+      "title": "CAVALLUNA – DIE FARBEN DES LEBENS",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": "19:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "ZAG Arena",
+      "url": "https://www.zag-arena-hannover.de/veranstaltung/cavalluna-die-farben-des-lebens-2/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music",
+      "sourceId": "zag_arena"
+    },
+    {
+      "title": "Offbeat Affair",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": null,
+      "timeConfidence": "fallback",
+      "endTime": null,
+      "venue": "Nexus",
+      "url": "https://www.dasnexus.de/2027/01/09/offbeat-affair/",
+      "eventType": "concert",
+      "genre": "Punk / Hardcore",
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music",
+      "sourceId": "punkrock_konzerte"
+    },
+    {
+      "title": "Die 90er-Party",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/januar/090127-die-90er-party.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=90er_party_1.jpg",
+      "status": "unknown",
+      "radarCategory": "Party",
+      "sourceId": "faust_hannover"
+    },
+    {
+      "title": "Disco Deluxe",
+      "date": "9 Jan 2027",
+      "dateISO": "2027-01-09",
+      "day": "Sa",
+      "time": "23:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "Faust",
+      "url": "https://www.kulturzentrum-faust.de/veranstaltungen/januar/090127-disco-deluxe.html",
+      "eventType": "party",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": "https://www.kulturzentrum-faust.deindex.php?rex_media_type=img_teaser_h&rex_media_file=disco_deluxe_1.jpg",
+      "status": "unknown",
+      "radarCategory": "Party",
+      "sourceId": "faust_hannover"
+    },
+    {
+      "title": "CAVALLUNA – DIE FARBEN DES LEBENS",
+      "date": "10 Jan 2027",
+      "dateISO": "2027-01-10",
+      "day": "So",
+      "time": "13:00",
+      "timeConfidence": "confirmed",
+      "endTime": null,
+      "venue": "ZAG Arena",
+      "url": "https://www.zag-arena-hannover.de/veranstaltung/cavalluna-die-farben-des-lebens-3/",
+      "eventType": "concert",
+      "genre": null,
+      "programmeCategory": null,
+      "description": null,
+      "imageUrl": null,
+      "status": "unknown",
+      "radarCategory": "Live Music",
+      "sourceId": "zag_arena"
     }
   ],
   "occasions": [
@@ -1486,10 +1425,6 @@
       "programmePath": "occasions/lister-turm-aus-biergarten-wird-winterdorf.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-25",
-          "startTime": "16:00"
-        },
         {
           "date": "2026-12-27",
           "startTime": "12:00"
@@ -1597,6 +1532,14 @@
         {
           "date": "2027-01-24",
           "startTime": "12:00"
+        },
+        {
+          "date": "2027-01-25",
+          "startTime": "16:00"
+        },
+        {
+          "date": "2027-01-26",
+          "startTime": "16:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -1613,7 +1556,6 @@
         "endedAt": 1801436400000,
         "expiresAt": 1802041200000,
         "calendar": {
-          "2026-12-25": 1798239600000,
           "2026-12-27": 1798412400000,
           "2026-12-28": 1798498800000,
           "2026-12-29": 1798585200000,
@@ -1640,7 +1582,9 @@
           "2027-01-21": 1800572400000,
           "2027-01-22": 1800658800000,
           "2027-01-23": 1800745200000,
-          "2027-01-24": 1800831600000
+          "2027-01-24": 1800831600000,
+          "2027-01-25": 1800918000000,
+          "2027-01-26": 1801004400000
         }
       }
     },
@@ -1662,14 +1606,6 @@
       "preview": [],
       "occurrences": [
         {
-          "date": "2026-12-25",
-          "startTime": "17:00"
-        },
-        {
-          "date": "2026-12-26",
-          "startTime": "14:00"
-        },
-        {
           "date": "2026-12-27",
           "startTime": "14:00"
         },
@@ -1776,6 +1712,14 @@
         {
           "date": "2027-01-24",
           "startTime": "14:00"
+        },
+        {
+          "date": "2027-01-25",
+          "startTime": "17:00"
+        },
+        {
+          "date": "2027-01-26",
+          "startTime": "17:00"
         }
       ],
       "scheduleConfidence": "discrete",
@@ -1792,8 +1736,6 @@
         "endedAt": 1801436400000,
         "expiresAt": 1802041200000,
         "calendar": {
-          "2026-12-25": 1798239600000,
-          "2026-12-26": 1798326000000,
           "2026-12-27": 1798412400000,
           "2026-12-28": 1798498800000,
           "2026-12-29": 1798585200000,
@@ -1820,7 +1762,9 @@
           "2027-01-21": 1800572400000,
           "2027-01-22": 1800658800000,
           "2027-01-23": 1800745200000,
-          "2027-01-24": 1800831600000
+          "2027-01-24": 1800831600000,
+          "2027-01-25": 1800918000000,
+          "2027-01-26": 1801004400000
         }
       }
     },
@@ -1840,16 +1784,6 @@
       "programmePath": "occasions/magische-lichterwelten-im-zoo.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-25",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
-        {
-          "date": "2026-12-26",
-          "startTime": "17:00",
-          "endTime": "22:00"
-        },
         {
           "date": "2026-12-27",
           "startTime": "17:00",
@@ -1977,8 +1911,6 @@
         "endedAt": 1801609200000,
         "expiresAt": 1802214000000,
         "calendar": {
-          "2026-12-25": 1798232400000,
-          "2026-12-26": 1798318800000,
           "2026-12-27": 1798405200000,
           "2026-12-28": 1798491600000,
           "2026-12-29": 1798578000000,
@@ -2019,16 +1951,6 @@
       "programmePath": "occasions/weihnachtspyramide-am-kroepcke.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-25",
-          "startTime": "13:00",
-          "endTime": "18:00"
-        },
-        {
-          "date": "2026-12-26",
-          "startTime": "13:00",
-          "endTime": "18:00"
-        },
         {
           "date": "2026-12-27",
           "startTime": "11:00",
@@ -2079,8 +2001,6 @@
         "endedAt": 1799017200000,
         "expiresAt": 1799622000000,
         "calendar": {
-          "2026-12-25": 1798218000000,
-          "2026-12-26": 1798304400000,
           "2026-12-27": 1798401600000,
           "2026-12-28": 1798488000000,
           "2026-12-29": 1798574400000,
@@ -2222,46 +2142,6 @@
       }
     },
     {
-      "id": "hannover-festivals:solidarischer-wintermarkt",
-      "slug": "solidarischer-wintermarkt",
-      "name": "Solidarischer Wintermarkt",
-      "kind": "festival",
-      "startDate": "2026-12-19",
-      "endDate": "2026-12-19",
-      "location": "Weißekreuzplatz",
-      "description": "Solidarischer Wintermarkt at Weißekreuzplatz. See the source for details.",
-      "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Solidarischer-Wintermarkt",
-      "status": "ended",
-      "programmeCount": 0,
-      "locationCount": 0,
-      "programmePath": "occasions/solidarischer-wintermarkt.json",
-      "preview": [],
-      "occurrences": [
-        {
-          "date": "2026-12-19",
-          "startTime": "14:00",
-          "endTime": "20:00"
-        }
-      ],
-      "scheduleConfidence": "continuous",
-      "place": {
-        "venue": "Weißekreuzplatz",
-        "street": "Weißekreuzstraße",
-        "postalCode": "30161",
-        "locality": "Hannover",
-        "municipality": "Hannover"
-      },
-      "area": "city",
-      "deadlines": {
-        "closesAt": 1797706800000,
-        "endedAt": 1797721200000,
-        "expiresAt": 1798326000000,
-        "calendar": {
-          "2026-12-19": 1797706800000
-        }
-      }
-    },
-    {
       "id": "hannover-festivals:weihnachtsdorf-auf-dem-lindener-berg",
       "slug": "weihnachtsdorf-auf-dem-lindener-berg",
       "name": "Weihnachtsdorf auf dem Lindener Berg",
@@ -2316,17 +2196,12 @@
       "location": "Ernst-August-Platz",
       "description": "Weihnachtsdorf am Hauptbahnhof at Ernst-August-Platz. See the source for details.",
       "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weih­nachts­dorf-am-Haupt­bahnhof",
-      "status": "upcoming",
+      "status": "happening_now",
       "programmeCount": 0,
       "locationCount": 0,
       "programmePath": "occasions/weihnachtsdorf-am-hauptbahnhof.json",
       "preview": [],
       "occurrences": [
-        {
-          "date": "2026-12-26",
-          "startTime": "11:00",
-          "endTime": "21:00"
-        },
         {
           "date": "2026-12-27",
           "startTime": "11:00",
@@ -2362,7 +2237,6 @@
         "endedAt": 1798671600000,
         "expiresAt": 1799276400000,
         "calendar": {
-          "2026-12-26": 1798315200000,
           "2026-12-27": 1798401600000,
           "2026-12-28": 1798488000000,
           "2026-12-29": 1798574400000,
