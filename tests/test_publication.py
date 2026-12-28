@@ -1181,6 +1181,9 @@ def test_weekday_schedule_upgrade_requires_unchanged_prior_source_evidence(
     "change",
     [
         "rolling-start",
+        "rolling-start-lagging",
+        "rolling-over-a-closed-day",
+        "delayed-opening",
         "rolling-sparse",
         "rolling-sparse-extended",
         "cancelled",
@@ -1212,6 +1215,34 @@ def test_current_source_evidence_wins_without_reinventing_old_facts(
     definitions = []
     if change == "rolling-start":
         current = replace(prior, start_date=today)
+    elif change in (
+        "rolling-start-lagging",
+        "rolling-over-a-closed-day",
+        "delayed-opening",
+    ):
+        # hannover.de drops past days from a running market, sometimes a day late.
+        first_open, confidence, start = {
+            "rolling-start-lagging": (0, "continuous", today - timedelta(days=1)),
+            "rolling-over-a-closed-day": (1, "discrete", today + timedelta(days=1)),
+            "delayed-opening": (0, "continuous", today + timedelta(days=2)),
+        }[change]
+        end = today + timedelta(days=5)
+        ahead = [today + timedelta(days=n) for n in range(first_open, 6)]
+        manifest = json.loads(files["web/output/web_events.json"])
+        programme = json.loads(files["web/output/occasions/known.json"])
+        for row in (manifest["occasions"][0], programme["occasion"]):
+            row["endDate"] = end.isoformat()
+            row["scheduleConfidence"] = confidence
+            row["occurrences"] = [{"date": day.isoformat()} for day in ahead]
+        files["web/output/web_events.json"] = json.dumps(manifest).encode()
+        files["web/output/occasions/known.json"] = json.dumps(programme).encode()
+        current = replace(
+            prior,
+            start_date=start,
+            end_date=end,
+            schedule_confidence="continuous",
+            occurrences=tuple(Occurrence(day) for day in ahead if day >= start),
+        )
     elif change in ("rolling-sparse", "rolling-sparse-extended"):
         dates = [prior.start_date, today + timedelta(days=4), today + timedelta(days=5)]
         manifest = json.loads(files["web/output/web_events.json"])
@@ -1326,10 +1357,19 @@ def test_current_source_evidence_wins_without_reinventing_old_facts(
         summary["startDate"]
         == (
             current.start_date
-            if change in ("rescheduled", "cancelled-with-new-date", "unexplained-shift")
+            if change
+            in (
+                "rescheduled",
+                "cancelled-with-new-date",
+                "unexplained-shift",
+                "delayed-opening",
+            )
             else prior.start_date
         ).isoformat()
     )
+    if change == "rolling-over-a-closed-day":
+        # The remaining block is continuous; the whole run was not.
+        assert summary["scheduleConfidence"] == "discrete"
     if change in ("cancelled", "postponed", "rescheduled"):
         assert summary["sourceStatus"] == change
     if change == "cancelled-with-new-date":

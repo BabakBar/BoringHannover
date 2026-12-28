@@ -126,6 +126,21 @@ def _retains_sparse_appointments(previous: Record, fresh: Record, today: date) -
     )
 
 
+def _only_drops_past_dates(previous: Record, fresh: Record, today: date) -> bool:
+    """Every confirmed date still ahead stands, so the same run continues.
+
+    A delayed opening differs: it removes dates that are still ahead.
+    """
+    ahead = {
+        text_field(item, "date")
+        for item in as_rows(previous.get("occurrences", []))
+        if as_date(item["date"]) >= today
+    }
+    return bool(ahead) and ahead <= {
+        text_field(item, "date") for item in as_rows(fresh.get("occurrences", []))
+    }
+
+
 def _event_key(item: Record) -> tuple[str, ...]:
     return tuple(
         text_field(item, key) if item.get(key) is not None else ""
@@ -338,10 +353,14 @@ def reconcile_occasions(
                 and not _refines_unknown_schedule(previous, definition)
                 and (
                     (new_start == today and fresh["endDate"] == previous["endDate"])
+                    or _only_drops_past_dates(previous, fresh, today)
                     or _retains_sparse_appointments(previous, fresh, today)
                 )
             ):
                 fresh["startDate"] = previous["startDate"]
+                if previous.get("scheduleConfidence") == "discrete":
+                    # The days left may be gapless; the whole run was not.
+                    fresh["scheduleConfidence"] = "discrete"
                 retained_evidence = True
             if "sourceStatus" not in fresh and "sourceStatus" in previous:
                 fresh["sourceStatus"] = previous["sourceStatus"]
