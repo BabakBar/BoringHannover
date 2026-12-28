@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withDeadlines } from './deadlines.fixture';
 import { addDays, berlinClock } from '../utils/occasionStatus';
 
 const web = fileURLToPath(new URL('../../', import.meta.url));
@@ -30,7 +31,7 @@ test.skipIf(docker.status !== 0 && !process.env.CI)('nginx expires stale occasio
       ['active', today], ['ending', today], ['transition', today], ['expired', addDays(today, -8)],
       ['spring-dst', '2026-03-21'], ['spring-dst-week', '2026-03-22'],
       ['autumn-dst', '2026-10-17'], ['autumn-dst-week', '2026-10-18'], ['new-year', '2026-12-24'],
-    ].map(([slug, endDate]) => ({
+    ].map(([slug, endDate]) => withDeadlines({
       id: `expiry:${slug}`, slug, name: slug, kind: 'festival',
       startDate: endDate, endDate, location: 'Hannover', description: 'Expiry fixture.',
       sourceUrl: 'https://example.com/festival', status: 'happening_now',

@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page } from 'playwright-core';
+import { withDeadlines } from '../data/deadlines.fixture';
+import type { OccasionSummary } from '../data/types';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 const executablePath = process.env.CHROME_BIN;
@@ -23,38 +25,37 @@ test.skipIf(!executablePath && !process.env.CI)(
       new Date(Date.parse(`${today}T12:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
     const hoursText = 'Geöffnet nach Vereinbarung. '.repeat(14) + 'Geschlossen am 25.12.2026.';
     const meta = { week: 45, year: 2026, updatedAt: 'Sheet fixture', updatedAtISO: new Date().toISOString() };
-    const base = {
+    const occasion = (slug: string, extra: Partial<OccasionSummary>): OccasionSummary => withDeadlines({
+      id: `sheet:${slug}`, slug, programmePath: `occasions/${slug}.json`,
       kind: 'festival', name: 'Weihnachtsdorf auf dem Lindener Berg',
       startDate: day(1), endDate: day(8), location: 'Lindener Turm',
       description: 'See the source for details.', sourceUrl: 'https://www.hannover.de/occasion',
-      status: 'upcoming', programmeCount: 0, locationCount: 0, preview: [],
-    };
+      status: 'upcoming', programmeCount: 0, locationCount: 0, preview: [], ...extra,
+    });
     const occasions = [
-      { ...base, slug: 'many-dates', startDate: day(-2), scheduleConfidence: 'discrete',
+      occasion('many-dates', { startDate: day(-2), scheduleConfidence: 'discrete',
         occurrences: [-2, -1, 1, 2, 3, 4, 5, 6, 7, 8].map(offset => ({ date: day(offset), startTime: '17:00', endTime: '22:00' })),
-        admission: [{ label: 'Erwachsene', price: '€23.80', isFrom: true }, { label: 'Kinder (5-17 Jahre)', price: '€14.80', isFrom: true }] },
-      { ...base, slug: 'unknown-hours', scheduleConfidence: 'unknown', hoursText },
-      { ...base, slug: 'partial-hours', scheduleConfidence: 'continuous',
-        occurrences: [1, 2, 3].map(offset => ({ date: day(offset), startTime: '11:00', endTime: '21:00' })) },
-      { ...base, slug: 'daily-hours', endDate: day(3), scheduleConfidence: 'continuous',
-        occurrences: [1, 2, 3].map(offset => ({ date: day(offset), startTime: '11:00', endTime: '21:00' })) },
-      ...['cancelled', 'postponed', 'rescheduled'].map(sourceStatus => ({
-        ...base, slug: sourceStatus, sourceStatus, scheduleConfidence: 'discrete',
+        admission: [{ label: 'Erwachsene', price: '€23.80', isFrom: true }, { label: 'Kinder (5-17 Jahre)', price: '€14.80', isFrom: true }] }),
+      occasion('unknown-hours', { scheduleConfidence: 'unknown', hoursText }),
+      occasion('partial-hours', { scheduleConfidence: 'continuous',
+        occurrences: [1, 2, 3].map(offset => ({ date: day(offset), startTime: '11:00', endTime: '21:00' })) }),
+      occasion('daily-hours', { endDate: day(3), scheduleConfidence: 'continuous',
+        occurrences: [1, 2, 3].map(offset => ({ date: day(offset), startTime: '11:00', endTime: '21:00' })) }),
+      ...(['cancelled', 'postponed', 'rescheduled'] as const).map(sourceStatus => occasion(sourceStatus, {
+        sourceStatus, scheduleConfidence: 'discrete',
         occurrences: [{ date: day(1), startTime: '17:00' }],
       })),
-      { ...base, slug: 'date-only', startDate: day(1), endDate: day(1), scheduleConfidence: 'unknown' },
-      { ...base, slug: 'exhausted-dates', startDate: day(-2), scheduleConfidence: 'discrete',
-        occurrences: [{ date: day(-1), startTime: '17:00' }] },
-      ...[30, 31].map(offset => ({
-        ...base, slug: `day-${offset}`, startDate: day(offset), endDate: day(offset),
-        scheduleConfidence: 'continuous', occurrences: [{ date: day(offset), startTime: '17:00' }],
-      })),
-      { ...base, slug: 'ended-dates', startDate: day(-8), endDate: day(-1),
+      occasion('date-only', { startDate: day(1), endDate: day(1), scheduleConfidence: 'unknown' }),
+      occasion('exhausted-dates', { startDate: day(-2), scheduleConfidence: 'discrete',
+        occurrences: [{ date: day(-1), startTime: '17:00' }] }),
+      ...[30, 31].map(offset => occasion(`day-${offset}`, { startDate: day(offset), endDate: day(offset),
+        scheduleConfidence: 'continuous', occurrences: [{ date: day(offset), startTime: '17:00' }] })),
+      occasion('ended-dates', { startDate: day(-8), endDate: day(-1),
         status: 'ended', scheduleConfidence: 'discrete',
-        occurrences: Array.from({ length: 8 }, (_, index) => ({ date: day(index - 8), startTime: '17:00' })) },
-    ].map(item => ({ ...item, id: `sheet:${item.slug}`, programmePath: `occasions/${item.slug}.json` }));
-    for (const occasion of occasions) {
-      writeFileSync(join(data, occasion.programmePath), JSON.stringify({ meta, occasion, programme: [] }));
+        occurrences: Array.from({ length: 8 }, (_, index) => ({ date: day(index - 8), startTime: '17:00' })) }),
+    ];
+    for (const item of occasions) {
+      writeFileSync(join(data, item.programmePath), JSON.stringify({ meta, occasion: item, programme: [] }));
     }
     writeFileSync(join(data, 'web_events.json'), JSON.stringify({ meta, movies: [], concerts: [], occasions }));
     const env = { ...process.env };

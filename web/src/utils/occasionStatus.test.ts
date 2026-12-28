@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { withDeadlines, type OccasionDeadlines } from '../data/deadlines';
+import { withDeadlines } from '../data/deadlines.fixture';
 import type { OccasionSchedule } from './occasionStatus';
 import {
   berlinClock,
@@ -48,8 +48,8 @@ describe('shared occasion clock fixture', () => {
   }
 });
 
-describe('deadlines of a snapshot published before the exporter wrote them', () => {
-  test.each(deadlines)('$name', ({ occasion, expected }) => {
+describe('occasion deadlines', () => {
+  test.each(deadlines)('the test helper matches the export: $name', ({ occasion, expected }) => {
     expect(withDeadlines(occasion).deadlines).toEqual({
       closesAt: Date.parse(expected.closesAt),
       endedAt: Date.parse(expected.endedAt),
@@ -61,9 +61,7 @@ describe('deadlines of a snapshot published before the exporter wrote them', () 
   });
 
   test('exported deadlines are used as they are', () => {
-    const exported: OccasionDeadlines = { closesAt: 1, endedAt: 2, expiresAt: 3, calendar: {} };
-    const occasion = withDeadlines({ startDate: '2026-10-10', endDate: '2026-10-10', deadlines: exported });
-    expect(occasion.deadlines).toBe(exported);
+    const occasion = { startDate: '2026-10-10', endDate: '2026-10-10', deadlines: { closesAt: 1, endedAt: 2 } };
     expect(occasionHasEnded(occasion, new Date(1))).toBe(true);
   });
 });

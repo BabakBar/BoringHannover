@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { withDeadlines } from './deadlines.fixture';
 import { titleDates } from '../utils/occasionSearch';
 import { dayHeading } from '../utils/occasionIndex';
 import { sheetDateLine } from '../utils/occasionSheet';
@@ -31,7 +32,7 @@ test('sitemap omits unsupported modification dates across unrelated Radar update
   }
   const now = new Date();
   const today = berlinClock(now).date;
-  const occasion = {
+  const occasion = withDeadlines({
     id: 'sitemap:unchanged',
     slug: 'unchanged-festival',
     name: 'Unchanged festival',
@@ -46,7 +47,7 @@ test('sitemap omits unsupported modification dates across unrelated Radar update
     locationCount: 0,
     programmePath: 'occasions/unchanged-festival.json',
     preview: [],
-  };
+  });
   try {
     mkdirSync(join(data, 'occasions'), { recursive: true });
     // The occasion and its checked time stay unchanged when Radar changes.
@@ -110,7 +111,7 @@ test('homepage always links to the occasion index, including small and empty inv
   }
   const meta = { week: 45, year: 2026, updatedAt: 'Navigation fixture', updatedAtISO: new Date().toISOString() };
   const today = berlinClock(new Date()).date;
-  const occasions = Array.from({ length: 3 }, (_, index) => ({
+  const occasions = Array.from({ length: 3 }, (_, index) => withDeadlines({
     id: `navigation:${index}`,
     slug: `occasion-${index}`,
     name: `Occasion ${index}`,
@@ -126,7 +127,7 @@ test('homepage always links to the occasion index, including small and empty inv
     programmePath: `occasions/occasion-${index}.json`,
     preview: [],
   }));
-  const expired = { ...occasions[0], id: 'expired', slug: 'expired', name: 'Expired festival', startDate: addDays(today, -2), endDate: addDays(today, -1), programmePath: 'occasions/expired.json' };
+  const expired = withDeadlines({ ...occasions[0], id: 'expired', slug: 'expired', name: 'Expired festival', startDate: addDays(today, -2), endDate: addDays(today, -1), programmePath: 'occasions/expired.json' });
   try {
     for (const occasion of [...occasions, expired]) {
       writeFileSync(join(data, occasion.programmePath), JSON.stringify({ meta, occasion, programme: [] }));
@@ -326,7 +327,7 @@ test('occasion pages render source status, sparse dates and source hours without
   const outDir = join(root, 'dist');
   const start = addDays(berlinClock(new Date()).date, 1);
   const later = addDays(start, 7);
-  const occasion = (slug: string, extra: Record<string, unknown>) => ({
+  const occasion = (slug: string, extra: Record<string, unknown>) => withDeadlines({
     id: `hannover-festivals:${slug}`,
     slug,
     name: slug,
@@ -442,7 +443,7 @@ test('occasion pages share owned imagery, truthful source labels and English cop
   const data = join(root, 'data');
   const outDir = join(root, 'dist');
   const today = berlinClock(new Date()).date;
-  const occasion = (slug: string, extra: Record<string, unknown>) => ({
+  const occasion = (slug: string, extra: Record<string, unknown>) => withDeadlines({
     id: `hannover-festivals:${slug}`,
     slug,
     name: slug,
@@ -637,7 +638,7 @@ test('the occasion sheet puts About before practical facts and works without JS 
     new Date(Date.parse(`${berlinToday}T12:00:00Z`) + offset * 86400000)
       .toISOString()
       .slice(0, 10);
-  const occasion = (slug: string, extra: Record<string, unknown>) => ({
+  const occasion = (slug: string, extra: Record<string, unknown>) => withDeadlines({
     id: `hannover-festivals:${slug}`,
     slug,
     name: slug,
@@ -999,7 +1000,7 @@ test('the occasion index supports weekly browsing, truthful admission and no-JS 
     new Date(Date.parse(`${berlinToday}T12:00:00Z`) + offset * 86400000)
       .toISOString()
       .slice(0, 10);
-  const occasion = (slug: string, offset: number, extra: Record<string, unknown> = {}) => ({
+  const occasion = (slug: string, offset: number, extra: Record<string, unknown> = {}) => withDeadlines({
     id: `hannover-festivals:${slug}`,
     slug,
     name: slug,
