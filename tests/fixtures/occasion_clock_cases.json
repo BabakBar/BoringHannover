@@ -1,5 +1,5 @@
 {
-  "description": "Shared clock expectations for #59/#26. `lifecycle` is the publishable Python OccasionDefinition lifecycle at the Berlin date of `now` (null: outside discovery and ended retention). `label` is the browser label at `now`; `staticLabel` is the conservative build-time label. Occurrence dates in these schedules come from the regression strings and captures in HANNOVER_CAPTURES.md. `deadlines` are the instants src/boringhannover/deadlines.py must export and the temporary TypeScript fallback must match (#150).",
+  "description": "Shared clock expectations for #59/#26. `lifecycle` is the publishable Python OccasionDefinition lifecycle at the Berlin date of `now` (null: outside discovery and ended retention). `label` is the browser label at `now`; `staticLabel` is the conservative build-time label. Occurrence dates in these schedules come from the regression strings and captures in HANNOVER_CAPTURES.md. `deadlines` are the instants src/boringhannover/deadlines.py must export and the frontend's test helper must match (#150).",
   "cases": [
     {
       "name": "one-day event later today says Today, not On now or Final weekend",

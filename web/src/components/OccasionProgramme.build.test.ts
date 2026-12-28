@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright-core';
+import { withDeadlines } from '../data/deadlines.fixture';
 import { addDays, berlinClock } from '../utils/occasionStatus';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -46,7 +47,7 @@ describe.skipIf(!executablePath && !process.env.CI)('occasion programme', () => 
       event('fallback-time', saturday, { timeConfidence: 'fallback' }),
       event('sunday-one', sunday, { programmeCategory: 'Talk' }),
     ];
-    const occasion = {
+    const occasion = withDeadlines({
       id: 'programme:fixture', slug: 'programme-fixture', name: 'Programme fixture',
       kind: 'festival', startDate: friday, endDate: sunday,
       location: 'Hannover', description: 'See the source for details.',
@@ -54,7 +55,7 @@ describe.skipIf(!executablePath && !process.env.CI)('occasion programme', () => 
       programmeCount: programme.length, locationCount: 2,
       programmePath: 'occasions/programme-fixture.json', preview: [],
       scheduleConfidence: 'continuous',
-    };
+    });
     const meta = { week: 31, year: 2026, updatedAt: 'Programme fixture', updatedAtISO: new Date().toISOString() };
     writeFileSync(join(data, occasion.programmePath), JSON.stringify({ meta, occasion, programme }));
     writeFileSync(join(data, 'web_events.json'), JSON.stringify({ meta, movies: [], concerts: [], occasions: [occasion] }));

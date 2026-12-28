@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { withDeadlines } from './deadlines';
 
 // This checks only the fields the UI reads. z.object() strips unknown keys on
 // purpose, so the exporter can add a field before the site uses it.
@@ -83,7 +82,8 @@ export const occasionAdmissionSchema = z.object({
 }).refine(item => !(item.isFrom && item.price === 'free'), {
   message: 'A minimum price cannot establish free entry',
 });
-// Computed at export; withDeadlines fills it for an older snapshot.
+// Unix milliseconds, computed once at export (src/boringhannover/deadlines.py
+// documents each value). The build, the browser and nginx only compare a clock with them.
 export const occasionDeadlinesSchema = z.object({
   closesAt: z.number().int(),
   endedAt: z.number().int(),
@@ -119,7 +119,7 @@ export const occasionSummarySchema = z.object({
   place: occasionPlaceSchema.optional(),
   area: z.enum(['city', 'region']).optional(),
   admission: z.array(occasionAdmissionSchema).optional(),
-  deadlines: occasionDeadlinesSchema.optional(),
+  deadlines: occasionDeadlinesSchema,
 }).refine(
   (occasion) =>
     !occasion.occurrences?.length ||
@@ -129,7 +129,7 @@ export const occasionSummarySchema = z.object({
     message: 'occurrences are confirmed dates and need a parsed schedule',
     path: ['occurrences'],
   },
-).transform(withDeadlines);
+);
 export const occasionProgrammeSchema = z.object({
   meta: z.object({ updatedAt: z.string() }),
   occasion: occasionSummarySchema,

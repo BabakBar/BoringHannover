@@ -1,38 +1,21 @@
 import { addDays, berlinInstants } from '../utils/occasionStatus';
-import type { OccasionOccurrence, SourceStatus } from './types';
+import type { OccasionOccurrence, OccasionSummary } from './types';
+
+type Dated = Pick<OccasionSummary,
+  'startDate' | 'endDate' | 'occurrences' | 'scheduleConfidence' | 'sourceStatus'>;
 
 /**
- * When an occasion closes, ends and expires, in Unix milliseconds. Python
- * computes these once at export (src/boringhannover/deadlines.py documents each
- * value); the build, the browser and nginx only compare a clock with them.
+ * Test fixtures only: gives an occasion the deadlines Python would export, so a
+ * fixture can use dates relative to today. The site never computes them. The
+ * shared clock fixture holds this to src/boringhannover/deadlines.py.
  */
-export interface OccasionDeadlines {
-  closesAt: number;
-  endedAt: number;
-  expiresAt: number;
-  calendar: Record<string, number>;
+export function withDeadlines<T extends Dated>(
+  occasion: T,
+): T & Pick<OccasionSummary, 'deadlines'> {
+  return { ...occasion, deadlines: exportedDeadlines(occasion) };
 }
 
-interface Dated {
-  startDate: string;
-  endDate: string;
-  occurrences?: OccasionOccurrence[];
-  scheduleConfidence?: 'continuous' | 'discrete' | 'unknown';
-  sourceStatus?: SourceStatus;
-  deadlines?: OccasionDeadlines;
-}
-
-/**
- * TEMPORARY: deadlines for a snapshot published before the exporter wrote them,
- * so a frontend release does not have to wait for a scraper run. The shared
- * fixture holds it to the Python values. Once every published record carries
- * `deadlines`, delete the fallback and make the schema field required (#150).
- */
-export function withDeadlines<T extends Dated>(occasion: T): T & { deadlines: OccasionDeadlines } {
-  return { ...occasion, deadlines: occasion.deadlines ?? legacyDeadlines(occasion) };
-}
-
-function legacyDeadlines(occasion: Dated): OccasionDeadlines {
+function exportedDeadlines(occasion: Dated): OccasionSummary['deadlines'] {
   const { startDate, endDate, occurrences = [], scheduleConfidence, sourceStatus } = occasion;
   const midnightAfter = (date: string) => berlinInstants(addDays(date, 1), '00:00')[0];
   const endedAt = midnightAfter(endDate);

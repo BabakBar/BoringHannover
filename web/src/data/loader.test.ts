@@ -5,12 +5,14 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
   rmSync,
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { withDeadlines } from './deadlines.fixture';
 import { resolveDataConfig } from './resolve';
 import { readSnapshot, sameJson } from './loader';
 import { publicProvenance } from './provenance';
@@ -44,7 +46,7 @@ function setup(mode = 'production') {
       ),
   };
 }
-const occasion = {
+const occasion = withDeadlines({
   id: 'source:festival',
   slug: 'festival',
   name: 'Festival',
@@ -59,7 +61,7 @@ const occasion = {
   locationCount: 0,
   programmePath: 'occasions/festival.json',
   preview: [],
-};
+});
 afterEach(() => {
   for (const root of roots.splice(0))
     rmSync(root, { recursive: true, force: true });
@@ -266,7 +268,8 @@ test('fixture mode builds from stale files', () => {
 });
 
 // Minimal single-occasion snapshots taken verbatim from the 24 Nov 2026 scrape
-// replay (#136). See fixtures/publication/README.md for their provenance.
+// replay (#136). See fixtures/publication/README.md for their provenance. They
+// predate exported deadlines (#150), so the copy under test gets them added.
 const historical = join(import.meta.dir, 'fixtures/publication');
 // Inside the 10-day freshness window of every fixture, so a failure below can
 // only come from the consistency rule under test, never from staleness.
@@ -274,10 +277,19 @@ const replayClock = Date.parse('2026-11-24T12:00:00Z');
 function historicalSnapshot(name: string, mode = 'production') {
   const root = mkdtempSync(join(tmpdir(), 'replay-'));
   roots.push(root);
-  cpSync(join(historical, name), join(root, 'output'), { recursive: true });
+  const output = join(root, 'output');
+  cpSync(join(historical, name), output, { recursive: true });
+  const manifest = readJson(join(output, 'web_events.json'));
+  manifest.occasions = manifest.occasions.map(withDeadlines);
+  writeFileSync(join(output, 'web_events.json'), JSON.stringify(manifest));
+  for (const file of readdirSync(join(output, 'occasions'))) {
+    const path = join(output, 'occasions', file);
+    const programme = readJson(path);
+    writeFileSync(path, JSON.stringify({ ...programme, occasion: withDeadlines(programme.occasion) }));
+  }
   return {
     config: resolveDataConfig({ WEB_DATA_MODE: mode }, root),
-    dataRoot: join(root, 'output'),
+    dataRoot: output,
   };
 }
 const readJson = (path: string) => JSON.parse(readFileSync(path, 'utf8'));

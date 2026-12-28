@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { withDeadlines } from '../data/deadlines';
+import { withDeadlines } from '../data/deadlines.fixture';
 import type { OccasionOccurrence, OccasionSummary } from '../data/types';
 import { occasionIndex, occasionWeeks, relativeDay, type IndexWindow } from './occasionIndex';
 import { berlinClock } from './occasionStatus';

@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { withDeadlines } from '../data/deadlines.fixture';
 import { addDays, berlinClock } from '../utils/occasionStatus';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -58,7 +59,7 @@ function buildSite(root: string, destination: string): string {
   const data = join(root, 'data');
   mkdirSync(join(data, 'occasions'), { recursive: true });
   const berlinTomorrow = addDays(berlinClock(today).date, 1);
-  const occasion = {
+  const occasion = withDeadlines({
     id: 'fixture:calendar', slug: 'calendar-fixture', name: 'Calendar fixture',
     kind: 'festival', startDate: berlinTomorrow, endDate: berlinTomorrow,
     location: 'Hannover', description: 'Calendar fixture.', status: 'upcoming',
@@ -67,7 +68,7 @@ function buildSite(root: string, destination: string): string {
     occurrences: [{ date: berlinTomorrow, startTime: '13:00', endTime: '16:00' }],
     programmeCount: 0, locationCount: 0, preview: [],
     programmePath: 'occasions/calendar-fixture.json',
-  };
+  });
   const meta = { week: 42, year: 2026, updatedAt: 'Analytics fixture', updatedAtISO: today.toISOString() };
   writeFileSync(join(data, occasion.programmePath), JSON.stringify({ meta, occasion, programme: [] }));
   writeFileSync(

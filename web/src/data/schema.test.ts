@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withDeadlines } from './deadlines.fixture';
 import {
   eventDataSchema,
   occasionProgrammeSchema,
@@ -12,7 +13,7 @@ const outputRoot = fileURLToPath(new URL('../../output/', import.meta.url));
 const readJson = (path: string): unknown =>
   JSON.parse(readFileSync(path, 'utf8'));
 
-const legacyOccasion = {
+const legacyOccasion = withDeadlines({
   id: 'hannover-festivals:tiergartenfest-hannover',
   slug: 'tiergartenfest-hannover',
   name: 'Tiergartenfest Hannover',
@@ -29,7 +30,7 @@ const legacyOccasion = {
   locationCount: 0,
   programmePath: 'occasions/tiergartenfest-hannover.json',
   preview: [],
-};
+});
 
 describe('committed export snapshots', () => {
   test('the published manifest and every programme still parse', () => {
@@ -54,6 +55,13 @@ describe('committed export snapshots', () => {
       expect(files).toContain(occasion.programmePath.replace('occasions/', ''));
     }
   });
+});
+
+test('an occasion without exported deadlines is rejected (#150)', () => {
+  const { deadlines: _omitted, ...undated } = legacyOccasion;
+
+  expect(occasionSummarySchema.safeParse(legacyOccasion).success).toBe(true);
+  expect(occasionSummarySchema.safeParse(undated).success).toBe(false);
 });
 
 describe('occasion imagery (#60)', () => {
