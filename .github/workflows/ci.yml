@@ -23,7 +23,7 @@ concurrency:
 env:
   SITE: https://boringhannover.de
   # Toolchain pins; the `pins` job below asserts the container images agree.
-  UV_VERSION: "0.13.14"
+  UV_VERSION: "0.14.0"
   PYTHON_PRODUCTION: "3.15"
   ZIZMOR_VERSION: "1.33.1"
 
