@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "updatedAt": "Tue 29 Dec 10:00"
+  },
+  "occasion": {
+    "id": "hannover-festivals:real-dance-festival",
+    "slug": "real-dance-festival",
+    "name": "Real Dance Festival",
+    "kind": "festival",
+    "startDate": "2027-01-27",
+    "endDate": "2027-01-31",
+    "location": "Verschiedene Veranstaltungsorte in Hannover",
+    "description": "Real Dance Festival at Verschiedene Veranstaltungsorte in Hannover. See the source for details.",
+    "sourceUrl": "https://www.hannover.de/Veranstaltungskalender/Feste-Festivals/Real-Dance-Festival",
+    "status": "upcoming",
+    "programmeCount": 0,
+    "locationCount": 0,
+    "programmePath": "occasions/real-dance-festival.json",
+    "preview": [],
+    "occurrences": [
+      {
+        "date": "2027-01-27",
+        "startTime": "18:00"
+      },
+      {
+        "date": "2027-01-28",
+        "startTime": "18:00"
+      }
+    ],
+    "scheduleConfidence": "continuous",
+    "deadlines": {
+      "closesAt": 1801436400000,
+      "endedAt": 1801436400000,
+      "expiresAt": 1802041200000,
+      "calendar": {
+        "2027-01-27": 1801090800000,
+        "2027-01-28": 1801177200000
+      }
+    }
+  },
+  "programme": []
+}
