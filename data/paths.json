@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-29",
+  "last_updated": "2026-12-30",
   "snapshots": [
     {
       "date": "2026-09-04",
@@ -6060,6 +6060,54 @@
           "uniques": 1
         }
       ]
+    },
+    {
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30T00:00:00Z",
+      "paths": [
+        {
+          "path": "/BabakBar/BoringHannover/pulls",
+          "title": "/pulls",
+          "count": 2,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover",
+          "title": "Overview",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/issues",
+          "title": "/issues",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/issues/137",
+          "title": "/issues/137",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/issues/4",
+          "title": "/issues/4",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/pull/179",
+          "title": "/pull/179",
+          "count": 1,
+          "uniques": 1
+        },
+        {
+          "path": "/BabakBar/BoringHannover/pull/180",
+          "title": "/pull/180",
+          "count": 1,
+          "uniques": 1
+        }
+      ]
     }
   ],
   "all_time": [
@@ -6071,7 +6119,7 @@
       "max_count": 27,
       "max_uniques": 1,
       "first_seen": "2026-09-18",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     },
     {
       "path": "/BabakBar/BoringHannover",
@@ -6081,7 +6129,7 @@
       "max_count": 23,
       "max_uniques": 2,
       "first_seen": "2026-09-04",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     },
     {
       "path": "/BabakBar/BoringHannover/issues",
@@ -6091,7 +6139,7 @@
       "max_count": 15,
       "max_uniques": 1,
       "first_seen": "2026-10-16",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     },
     {
       "path": "/BabakBar/BoringHannover/actions/workflows/deploy.yml",
@@ -6491,7 +6539,7 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-17",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     },
     {
       "path": "/BabakBar/BoringHannover/pull/180",
@@ -6501,7 +6549,7 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-17",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     },
     {
       "path": "/BabakBar/BoringHannover/issues/137",
@@ -6511,7 +6559,7 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     },
     {
       "path": "/BabakBar/BoringHannover/issues/4",
@@ -6521,7 +6569,7 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-28",
-      "last_seen": "2026-12-29"
+      "last_seen": "2026-12-30"
     }
   ]
 }
