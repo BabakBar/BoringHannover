@@ -36,7 +36,10 @@ const schedule = { name, ...occasionSchedule(occasion) };
           ? <span class="board-row__venue">{dayTrip}</span>
           : <span class="board-row__venue" lang="de">{occasion.place?.venue ?? occasion.location}</span>}
       </span>
-      <span class="board-row__end" data-board-end>{row?.end}</span>
+      <span class="board-row__end">
+        {/* A bare dash is not read as "until". */}
+        <span data-board-until hidden={coming || !row?.end}><span class="sr-only">until </span><span aria-hidden="true">–</span></span><span data-board-end>{row?.end}</span>
+      </span>
     </a>
   </li>
 </ActiveOccasion>

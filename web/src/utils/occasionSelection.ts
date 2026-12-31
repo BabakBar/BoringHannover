@@ -22,7 +22,7 @@ export interface BoardRow<T extends BoardOccasion> {
   appointment: OccasionOccurrence;
   /** Left column: On now, From 14:00, 14:00, Today, or "Sun 22" coming up. */
   when: string;
-  /** Right column: the confirmed end today, the start time coming up. */
+  /** Right column: the confirmed end today, which the row marks as such; the start time coming up. */
   end: string | null;
   now: boolean;
   /** A season-long occasion opening in the coming week. */
@@ -85,7 +85,7 @@ export function boardSelection<T extends BoardOccasion>(
     const appointment = appointmentOn(occasion, today, now) ?? (next!.date === today ? next : null);
     if (appointment) {
       const { when, now: on } = todayLabel(appointment, minutes, live);
-      todayRows.push({ occasion, appointment, when, end: appointment.endTime ? `–${appointment.endTime}` : null, now: on, opens: false });
+      todayRows.push({ occasion, appointment, when, end: appointment.endTime ?? null, now: on, opens: false });
       continue;
     }
     const season = isSeasonLong(occasion);

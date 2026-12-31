@@ -42,9 +42,9 @@ const rows = (items: OccasionSummary[], now = afternoon, live = true) => {
 
 describe('boardSelection rows', () => {
   test.each([
-    { id: 'inside a confirmed interval: On now', item: timed('2026-11-22', '14:00', '20:00'), expected: ['today', 'On now', '–20:00', true, false] },
+    { id: 'inside a confirmed interval: On now', item: timed('2026-11-22', '14:00', '20:00'), expected: ['today', 'On now', '20:00', true, false] },
     { id: 'start-only and begun: From, never On now', item: timed('2026-11-22', '14:00'), expected: ['today', 'From 14:00', null, false, false] },
-    { id: 'later today: the start time', item: timed('2026-11-22', '17:00', '22:00'), expected: ['today', '17:00', '–22:00', false, false] },
+    { id: 'later today: the start time', item: timed('2026-11-22', '17:00', '22:00'), expected: ['today', '17:00', '22:00', false, false] },
     { id: 'untimed today', item: { startDate: '2026-11-22', endDate: '2026-11-22' }, expected: ['today', 'Today', null, false, false] },
     { id: 'closed for today, single day: gone', item: timed('2026-11-22', '10:00', '12:00'), expected: undefined },
     { id: 'unparsed run starting today', item: { startDate: '2026-11-22', endDate: '2026-11-29', scheduleConfidence: 'unknown' as const }, expected: ['today', 'Today', null, false, false] },
@@ -72,7 +72,7 @@ describe('boardSelection rows', () => {
       occasion('untimed'),
       occasion('tomorrow', timed('2026-11-23', '16:00')),
     ], afternoon, false)).toEqual({
-      on: ['today', '14:00', '–20:00', false, false],
+      on: ['today', '14:00', '20:00', false, false],
       from: ['today', '14:00', null, false, false],
       untimed: ['today', 'Sun 22', null, false, false],
       tomorrow: ['coming', 'Mon 23', '16:00', false, false],

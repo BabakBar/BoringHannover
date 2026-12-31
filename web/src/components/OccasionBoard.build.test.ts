@@ -108,7 +108,7 @@ test('the homepage board and day lists follow the reader clock, and start today'
       await plain.goto(origin);
       expect(await rows(plain, 'today')).toEqual([
         ['fruehschoppen', '12:00', '', '/special/fruehschoppen/'],
-        ['abendmarkt', '14:00', '–24:00', '/special/abendmarkt/'],
+        ['abendmarkt', '14:00', '24:00', '/special/abendmarkt/'],
         ['nachtkonzert', '17:00', '', '/special/nachtkonzert/'],
         ['adventsbasar', short(0), '', '/special/adventsbasar/'],
       ]);
@@ -127,6 +127,7 @@ test('the homepage board and day lists follow the reader clock, and start today'
       expect(await plain.locator('[data-board-fallback]').isVisible()).toBe(false);
       // Every day stays without JS.
       expect(await plain.getByText('Film -1').isVisible()).toBe(true);
+      expect(await plain.locator('[data-radar-filter]').first().innerText()).toContain('35');
       await plain.close();
 
       const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
@@ -135,11 +136,16 @@ test('the homepage board and day lists follow the reader clock, and start today'
       await page.locator('[data-board-today-label]').filter({ hasText: /^Today$/ }).waitFor();
       expect(await rows(page, 'today')).toEqual([
         ['fruehschoppen', 'From 12:00', '', '/special/fruehschoppen/'],
-        ['abendmarkt', 'On now', '–24:00', '/special/abendmarkt/'],
+        ['abendmarkt', 'On now', '24:00', '/special/abendmarkt/'],
         ['nachtkonzert', '17:00', '', '/special/nachtkonzert/'],
         ['adventsbasar', 'Today', '', '/special/adventsbasar/'],
       ]);
       expect(await page.locator('[data-board-row="abendmarkt"] a').getAttribute('class')).toContain('board-row--now');
+      // Spoken, a closing time says "until"; a coming row's time is its start (#37).
+      const spoken = (slug: string) => page.locator(`[data-board-row="${slug}"]`).ariaSnapshot();
+      expect(await spoken('abendmarkt')).toMatch(/link "On now abendmarkt .* until 24:00"/);
+      expect(await spoken('eisbahn')).toMatch(/link ".* 10:00"/);
+      expect(await spoken('eisbahn')).not.toContain('until');
       expect(await page.locator('[data-board-more]').innerText()).toBe('+1 MORE TODAY');
 
       // Movies and Radar start today, refilled from the overflow.
@@ -157,6 +163,10 @@ test('the homepage board and day lists follow the reader clock, and start today'
       expect(await page.locator(`#events-visible > [data-day-date="${day(0)}"] [data-event-item]`).count()).toBe(4);
       const radarToggle = page.locator('#radar-toggle');
       expect(await radarToggle.innerText()).toContain('+2 MORE');
+      // Yesterday's 14 events count for the build and for no-JS readers only.
+      const filters = (from: import('playwright-core').Page) =>
+        from.locator('[data-radar-filter]:visible').evaluateAll(items => items.map(item => item.textContent!.trim().replace(/\s+/g, ' ')));
+      expect(await filters(page)).toEqual(['All 21', 'Live Music 15', 'Market 6']);
       // A category filter keeps the toggle hidden across refreshes.
       await page.getByRole('button', { name: /^Market/ }).click();
       await page.clock.runFor(60_000);
@@ -184,6 +194,11 @@ test('the homepage board and day lists follow the reader clock, and start today'
       expect((await rows(page, 'coming')).map(([slug]) => slug)).toEqual(['eisbahn', 'laternen', 'spaeter']);
       expect(await page.locator('[data-board-date]').innerText()).toBe(dayHeading(day(1)).toUpperCase());
       expect(await page.locator('[data-board-more]').isVisible()).toBe(false);
+
+      // Once the only market day is past, its filter goes.
+      await page.clock.setSystemTime(new Date(`${day(2)}T09:00:00Z`));
+      await page.clock.runFor(60_000);
+      expect(await filters(page)).toEqual(['All 11', 'Live Music 11']);
 
       // Later: the edition is past and the occasions are over.
       await page.clock.setSystemTime(new Date(`${day(40)}T12:00:00Z`));
