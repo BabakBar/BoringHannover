@@ -6114,20 +6114,14 @@
       "timestamp": "2026-12-31T00:00:00Z",
       "paths": [
         {
-          "path": "/BabakBar/BoringHannover/pulls",
-          "title": "/pulls",
-          "count": 2,
-          "uniques": 1
-        },
-        {
           "path": "/BabakBar/BoringHannover",
           "title": "Overview",
           "count": 1,
           "uniques": 1
         },
         {
-          "path": "/BabakBar/BoringHannover/issues",
-          "title": "/issues",
+          "path": "/BabakBar/BoringHannover/commits",
+          "title": "/commits",
           "count": 1,
           "uniques": 1
         },
@@ -6140,18 +6134,6 @@
         {
           "path": "/BabakBar/BoringHannover/issues/4",
           "title": "/issues/4",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pull/179",
-          "title": "/pull/179",
-          "count": 1,
-          "uniques": 1
-        },
-        {
-          "path": "/BabakBar/BoringHannover/pull/180",
-          "title": "/pull/180",
           "count": 1,
           "uniques": 1
         }
@@ -6617,6 +6599,16 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-28",
+      "last_seen": "2026-12-31"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/commits",
+      "title": "/commits",
+      "latest_count": 1,
+      "latest_uniques": 1,
+      "max_count": 1,
+      "max_uniques": 1,
+      "first_seen": "2026-12-31",
       "last_seen": "2026-12-31"
     }
   ]
