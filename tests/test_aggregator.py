@@ -230,3 +230,65 @@ def test_fetch_and_discovery_outcomes_stay_distinct() -> None:
         "(ValueError: bad config)",
     ]
     assert result.get("city_occasions") == [fest, fest]
+
+
+def test_a_venues_own_listing_replaces_the_same_gig_from_a_second_source() -> None:
+    """Punkrock-Konzerte lists other venues' gigs, so they appeared twice."""
+    now = berlin(2026, 12, 27, 9, 0)
+
+    def listing(rows: list[tuple[str, str, int]], *, second: bool) -> type[BaseSource]:
+        class Listing(BaseSource):
+            source_name = "Listing"
+            source_type = "concert"
+            lists_other_venues = second
+
+            def fetch(self, *, now: datetime) -> list[Event]:
+                return [
+                    Event(
+                        title=title,
+                        date=berlin(2026, 12, day, 20, 0),
+                        venue=venue,
+                        url="https://example.com",
+                        category="radar",
+                    )
+                    for title, venue, day in rows
+                ]
+
+        return Listing
+
+    # Published pairs from 28 December, 17 November, 21 November and 4 December.
+    second = listing(
+        [
+            ("Hammerhai + Kaak", "Bei Chez Heinz", 28),
+            ("Extrabreit", "Capitol", 28),
+            ("Keele", "Café Glocksee", 28),
+            ("Saturday′s Heroes", "Cafe Glocksee", 28),  # noqa: RUF001
+            ("Peter And The Test Tube Babies + Kann Karate", "Faust", 28),
+            ("Extrabreit", "Capitol", 29),
+            ("Extrabreit", "Stumpf", 28),
+        ],
+        second=True,
+    )
+    venues = listing(
+        [
+            ("HAMMERHAI (Ska-Punk-Freistil / H)", "Béi Chéz Heinz", 28),
+            ("Extrabreit", "Capitol Hannover", 28),
+            ("Ruby Tuesday | KEELE", "Glocksee", 28),
+            ("PETER & THE TEST TUBE BABIES", "Faust", 28),
+        ],
+        second=False,
+    )
+
+    result = fetch_all_events(sources={"second": second, "venues": venues}, now=now)
+
+    kept = [
+        (event.title, event.venue, event.date.day)
+        for event in result["big_events_radar"]
+        if event.metadata["source_id"] == "second"
+    ]
+    assert kept == [
+        ("Saturday′s Heroes", "Cafe Glocksee", 28),  # noqa: RUF001
+        ("Extrabreit", "Stumpf", 28),
+        ("Extrabreit", "Capitol", 29),
+    ]
+    assert len(result["big_events_radar"]) == len(kept) + 4

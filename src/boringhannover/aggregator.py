@@ -18,6 +18,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from boringhannover.constants import BERLIN_TZ, EVENT_LOOKAHEAD_DAYS
+from boringhannover.occasions import same_place, shares_act
 from boringhannover.source_outcomes import IncompleteDiscoveryError, SourceOutcome
 from boringhannover.sources import (
     declared_sources,
@@ -143,6 +144,10 @@ def fetch_all_events(
         key=lambda e: e.date,
     )
 
+    radar_events = _without_repeats(
+        radar_events,
+        {name for name, source_cls in sources.items() if source_cls.lists_other_venues},
+    )
     # Filter concerts to the same lookahead window as movies
     big_events_radar = sorted(
         (
@@ -166,6 +171,26 @@ def fetch_all_events(
         "city_occasions": city_occasions,
         "source_outcomes": outcomes,
     }
+
+
+def _without_repeats(events: list[Event], secondary: set[str]) -> list[Event]:
+    """Drop a secondary source's row when the venue lists the same act that day.
+
+    The venue's own row has the start time and links to its page. A gig the
+    venue does not list stays: for some, the secondary source is the only one.
+    """
+    own = [event for event in events if event.metadata["source_id"] not in secondary]
+    return [
+        event
+        for event in events
+        if event.metadata["source_id"] not in secondary
+        or not any(
+            event.date.date() == other.date.date()
+            and same_place(event.venue, other.venue)
+            and shares_act(event.title, other.title)
+            for other in own
+        )
+    ]
 
 
 def _fetch(

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
@@ -44,6 +45,8 @@ __all__ = [
     "occasion_area",
     "occasion_lifecycle",
     "occasion_status_on",
+    "same_place",
+    "shares_act",
 ]
 
 logger = logging.getLogger(__name__)
@@ -374,8 +377,13 @@ _GENERIC_OCCASION_WORDS: frozenset[str] = frozenset(
 
 
 def _name_words(text: str) -> list[str]:
-    """Split a name into comparable words, without its year and the city."""
-    words = re.findall(r"\w+", text.replace("\N{SOFT HYPHEN}", "").casefold())
+    """Split a name into comparable words, without accents, its year and the city."""
+    plain = "".join(
+        char
+        for char in unicodedata.normalize("NFKD", text.replace("\N{SOFT HYPHEN}", ""))
+        if not unicodedata.combining(char)
+    )
+    words = re.findall(r"\w+", plain.casefold())
     return [
         word
         for word in words
@@ -412,6 +420,19 @@ def same_place(one: str, other: str) -> bool:
     """Whether one venue name spells the other, such as "Capitol Hannover"."""
     left, right = _name_words(one), _name_words(other)
     return _contains_name(left, right) or _contains_name(right, left)
+
+
+def shares_act(lineup: str, title: str) -> bool:
+    """Whether a title names one of a line-up's acts ("Slope + Don't Try")."""
+    words = _act_words(title)
+    return any(
+        _contains_name(words, _act_words(act)) for act in re.split(r"\s\+\s|,", lineup)
+    )
+
+
+def _act_words(text: str) -> list[str]:
+    """Comparable words, however "and" is written."""
+    return [word for word in _name_words(text) if word not in {"and", "und"}]
 
 
 def _date_ranges_overlap(

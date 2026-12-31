@@ -40,12 +40,12 @@ from boringhannover.sources.concerts.kulturpalast_linden import (
     KulturpalastLindenSource,
 )
 from boringhannover.sources.concerts.lux import LuxSource
+from boringhannover.sources.concerts.musikzentrum import MusikZentrumSource
 from boringhannover.sources.concerts.pavillon import PavillonSource
 from boringhannover.sources.concerts.platzprojekt import PlatzprojektSource
 from boringhannover.sources.concerts.punkrock_konzerte import (
     PunkrockKonzerteSource,
 )
-from boringhannover.sources.concerts.weltspiele import WeltspieleSource
 from boringhannover.sources.concerts.zag_arena import ZAGArenaSource
 from boringhannover.sources.sports.hannover_96 import Hannover96Source
 from conftest import serve_christmas_calendar
@@ -1009,80 +1009,76 @@ class TestKulturpalastLinden:
         assert self._fetch(local_site, "not valid ics data at all") == []
 
 
-class TestWeltspiele:
-    def test_fetch_reads_event_pages_and_falls_back_without_them(
-        self, local_site: LocalSite
-    ) -> None:
-        local_site.pages["/programm/"] = (
-            200,
-            """
-            <div class="program-month">
-              <div class="program-month-title">Januar</div>
-              <a href="/event/confirmed"><li class="program-event">
-                <div class="program-event-header"><span class="in-brackets">Fr 23</span></div>
-                <span class="program-event-tag">Party</span>
-                <div class="underline underline-rich-text-box">Support Act</div>
-                <div class="underline">Listing Title</div>
-                <div class="program-event-place">
-                  <span class="underline-rich-text-box">DJ One</span>
-                  <span class="underline-rich-text-box">DJ Two</span>
-                </div>
-              </li></a>
-              <a href="/event/no-time"><li class="program-event">
-                <div class="program-event-header"><span class="in-brackets">Sa 24</span></div>
-                <span class="program-event-tag">Club</span>
-                <div class="underline">No Time</div>
-              </li></a>
-              <a href="/event/broken"><li class="program-event">
-                <div class="program-event-header"><span class="in-brackets">So 25</span></div>
-                <div class="underline">Broken Page</div>
-              </li></a>
-              <li class="program-event">
-                <div class="program-event-header"><span class="in-brackets">Mo 26</span></div>
-                <div class="underline">Orphan Event</div>
-              </li>
-            </div>
-            """,
-        )
-        local_site.pages["/event/confirmed"] = (
-            200,
-            '<h1 class="event-title">Page Title</h1>'
-            '<div class="show-date">Fr 23 Januar 23:30-06:00</div>',
-        )
-        local_site.pages["/event/no-time"] = (200, "<p>No show-date here</p>")
+def test_musikzentrum_reads_past_the_end_of_the_month(local_site: LocalSite) -> None:
+    """The listing page stops at the month's end, which hid every January gig
+    from the 29 December run."""
+    payload = (FIXTURES / "musikzentrum_events.json").read_text(encoding="utf-8")
+    local_site.pages["/events"] = (200, payload)
 
-        class LocalWeltspiele(WeltspieleSource):
-            PROGRAM_URL = f"{local_site.url}/programm/"
-            BASE_URL = local_site.url
+    class LocalMusikZentrum(MusikZentrumSource):
+        API_URL = f"{local_site.url}/events"
 
-        events = LocalWeltspiele().fetch(now=NOW)
+    source = LocalMusikZentrum()
+    events = source.fetch(now=datetime(2026, 12, 29, 10, 0, tzinfo=BERLIN_TZ))
 
-        assert [(e.title, e.date.date(), get_display_time(e)) for e in events] == [
-            ("Page Title", date(2027, 1, 23), "23:30"),
-            ("No Time", date(2027, 1, 24), None),
-            ("Broken Page", date(2027, 1, 25), None),
-        ]
-        confirmed, no_time, broken = events
-        assert confirmed.metadata["time_confidence"] == CONFIRMED_TIME
-        assert confirmed.metadata["subtitle"] == "DJ One DJ Two"
-        assert confirmed.metadata["event_type"] == "Party"
-        assert no_time.metadata["time_confidence"] == FALLBACK_TIME
-        assert no_time.url == f"{local_site.url}/event/no-time"
-        assert broken.url == LocalWeltspiele.PROGRAM_URL
-        assert broken.metadata["event_type"] == "club"
+    assert local_site.requests == [
+        "/events?start_date=2026-12-29&end_date=2027-01-12&per_page=50"
+    ]
+    assert [(e.title, e.date, e.metadata.get("status")) for e in events] == [
+        (
+            "Buster Shuffle und Erection",
+            datetime(2027, 1, 8, 20, 0, tzinfo=BERLIN_TZ),
+            None,
+        ),
+        # Listed on its new date, so it is not "postponed".
+        (
+            "anaïs – VERSCHOBEN",  # noqa: RUF001
+            datetime(2027, 1, 11, 20, 0, tzinfo=BERLIN_TZ),
+            "rescheduled",
+        ),
+        # The export reads the cancellation from the title.
+        (
+            "REVEREND HARDY HARDON & THE CHURCH OF ELVIS – ABGESAGT",  # noqa: RUF001
+            datetime(2027, 1, 30, 20, 0, tzinfo=BERLIN_TZ),
+            None,
+        ),
+    ]
+    assert events[0].venue == "MusikZentrum"
+    assert events[0].url == (
+        "https://musikzentrum-hannover.de/veranstaltung/buster-shuffle-und-gaeste/"
+    )
+    assert events[0].metadata == {
+        "time": "20:00",
+        "time_confidence": CONFIRMED_TIME,
+        "image_url": (
+            "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/"
+            "Buster-Shuffle.png"
+        ),
+        "event_type": "concert",
+        "event_type_assumed": True,
+        "address": MusikZentrumSource.ADDRESS,
+    }
+    assert source.items == ItemCounts(3)
 
 
 class TestPunkrockKonzerte:
-    def test_skips_lux_and_past_gigs_but_keeps_tonight(self) -> None:
-        def gig(date_box: str, venue: str, title: str) -> str:
+    def test_skips_lux_other_cities_and_past_gigs_but_keeps_tonight(self) -> None:
+        def gig(
+            date_box: str,
+            venue: str,
+            title: str,
+            city: str = "Hannover",
+            link: str = "",
+        ) -> str:
             return f"""
             <div class="row bg_gig result" itemscope itemtype="http://schema.org/Event">
               <div class="dateBox">{date_box}</div>
               <span itemprop="location" itemscope itemtype="http://schema.org/MusicVenue">
-                <span itemprop="address">Hannover</span> - <span itemprop="name">{venue}</span>
+                <span itemprop="address">{city}</span> - <span itemprop="name">{venue}</span>
               </span>
               <span class="b" itemprop="name">{title}</span>
-              <div class="lnkBtn"><a class="info" href="https://example.com/event"></a></div>
+              <meta itemprop="url" content="https://example.com/gigs-termine-osnabrueck/" />
+              <div class="lnkBtn">{link}</div>
             </div>
             """
 
@@ -1094,7 +1090,13 @@ class TestPunkrockKonzerte:
                     "LUX",
                     "Test Band",
                 ),
-                gig("23.02.2099", "Bei Chez Heinz", "Another Band"),
+                gig(
+                    "23.02.2099",
+                    "Bei Chez Heinz",
+                    "Another Band",
+                    link='<a class="info" href="https://example.com/event"></a>',
+                ),
+                gig("24.02.2099", "Nexus", "Braunschweig Band", city="Braunschweig"),
                 gig(
                     '01.01.2000 <meta itemprop="startDate" content="2000-01-01" />',
                     "Faust",
@@ -1117,6 +1119,11 @@ class TestPunkrockKonzerte:
         assert [(e.title, e.venue) for e in events] == [
             ("Another Band", "Bei Chez Heinz"),
             ("Tonight Band", PunkrockKonzerteSource.STUMPF_VENUE),
+        ]
+        # A row without its own page states the listing of another city as its URL.
+        assert [e.url for e in events] == [
+            "https://example.com/event",
+            PunkrockKonzerteSource.URL,
         ]
         assert events[0].metadata["address"] == "Hannover"
         assert get_display_time(events[0]) is None

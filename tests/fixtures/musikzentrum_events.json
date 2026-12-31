@@ -1,0 +1,72 @@
+{
+  "events": [
+    {
+      "id": 27267,
+      "status": "publish",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/buster-shuffle-und-gaeste/",
+      "title": "Buster Shuffle und Erection",
+      "excerpt": "",
+      "image": {
+        "url": "https://musikzentrum-hannover.de/wp-content/uploads/2026/03/Buster-Shuffle.png"
+      },
+      "all_day": false,
+      "start_date": "2027-01-08 20:00:00",
+      "end_date": "2027-01-08 20:00:00",
+      "timezone": "Europe/Berlin",
+      "cost": "30€ zzgl. aller Gebühren",
+      "hide_from_listings": false,
+      "venue": {
+        "venue": "MusikZentrum Hannover",
+        "address": "Emil-Meyer-Str. 26",
+        "city": "Hannover",
+        "zip": "30165"
+      }
+    },
+    {
+      "id": 26537,
+      "status": "publish",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/anais/",
+      "title": "anaïs &#8211; VERSCHOBEN",
+      "excerpt": "",
+      "image": {
+        "url": "https://musikzentrum-hannover.de/wp-content/uploads/2025/11/anais-2.png"
+      },
+      "all_day": false,
+      "start_date": "2027-01-11 20:00:00",
+      "end_date": "2027-01-11 20:00:00",
+      "timezone": "Europe/Berlin",
+      "cost": "37,55€ zzgl. aller Gebühren",
+      "hide_from_listings": false,
+      "venue": {
+        "venue": "MusikZentrum Hannover",
+        "address": "Emil-Meyer-Str. 26",
+        "city": "Hannover",
+        "zip": "30165"
+      }
+    },
+    {
+      "id": 27510,
+      "status": "publish",
+      "url": "https://musikzentrum-hannover.de/veranstaltung/reverend-hardy-hardon-the-church-of-elvis/",
+      "title": "REVEREND HARDY HARDON &#038; THE CHURCH OF ELVIS &#8211; ABGESAGT",
+      "excerpt": "",
+      "image": {
+        "url": "https://musikzentrum-hannover.de/wp-content/uploads/2026/04/REVEREND-HARDY-HARDON-THE-CHURCH-OF-ELVIS.png"
+      },
+      "all_day": false,
+      "start_date": "2027-01-30 20:00:00",
+      "end_date": "2027-01-30 20:00:00",
+      "timezone": "",
+      "cost": "32,50 € zzgl. aller Gebühren",
+      "hide_from_listings": false,
+      "venue": {
+        "venue": "MusikZentrum Hannover",
+        "address": "Emil-Meyer-Str. 26",
+        "city": "Hannover",
+        "zip": "30165"
+      }
+    }
+  ],
+  "total": 3,
+  "total_pages": 1
+}

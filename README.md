@@ -17,7 +17,7 @@ Yet the Goethe Institut calls it "[probably the most underrated city in the worl
 - **Cinema:** Astor Grand (OV) and Apollokino Hannover (OmU-Nachtstudio)
 - **Concerts/events:** ZAG Arena, Swiss Life Hall, Capitol, Faust, Pavillon,
   MusikZentrum, Béi Chéz Heinz, Erhardt Café, Glocksee, Punkrock-Konzerte,
-  Kulturpalast Linden, Broncos, Weltspiele (Weidendamm), Platzprojekt, LUX,
+  Kulturpalast Linden, Broncos, Platzprojekt, LUX,
   SV Arminia, and Stumpf
 - **Sports:** Hannover 96 home matches
 - **City Occasions:** automatic discovery from Hannover's official festival
@@ -26,8 +26,8 @@ Yet the Goethe Institut calls it "[probably the most underrated city in the worl
 
 City Occasions include Berlin today through today + 30 days, inclusive. Movies and
 Radar keep their 14-day window. The full occasion index groups the month ahead by
-next confirmed appointment; the homepage shows up to two eligible occasions and
-replaces ended, cancelled, postponed or exhausted cards with remaining candidates.
+next confirmed appointment; the homepage board shows up to four occasions today and
+three in the coming week, never ended, cancelled or postponed ones.
 Selection runs at build time for no-JS readers and refreshes in the browser each
 minute and when the page becomes visible. A fresh backend scrape and frontend
 publication are needed to add newly discovered occasions to the public site.
