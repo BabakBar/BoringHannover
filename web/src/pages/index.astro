@@ -499,10 +499,25 @@ const hasPlatzprojektContext = (
     empty.hidden = shown().length + rest.length > 0 || visible.children.length === 0;
   }
 
+  // The filter counts follow the reader's date, as the lists do. A category
+  // with nothing left goes, like one the build found empty.
+  function countUpcoming() {
+    const upcoming = [...document.querySelectorAll('[data-event-item]')]
+      .filter(item => !item.closest('[data-day-date][hidden]'));
+    for (const button of document.querySelectorAll('[data-radar-filter]')) {
+      const count = upcoming.filter(item =>
+        matchesRadarCategory(item.dataset.radarCategory || null, button.dataset.radarFilter)).length;
+      const label = button.querySelector('span');
+      if (label.textContent !== String(count)) label.textContent = String(count);
+      button.hidden = count === 0 && button.getAttribute('aria-pressed') !== 'true';
+    }
+  }
+
   const eventCount = groups => groups.reduce((sum, group) => sum + group.querySelectorAll('[data-event-item]').length, 0);
   function hidePast() {
     hidePastDays('movies', { enough: groups => groups.length >= 3, moreText: rest => `+${rest.length} MORE DAYS` });
     hidePastDays('events', { enough: groups => eventCount(groups) >= 15, moreText: rest => `+${eventCount(rest)} MORE` });
+    countUpcoming();
   }
 
   hidePast();
