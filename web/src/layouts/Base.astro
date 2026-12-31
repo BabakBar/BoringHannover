@@ -114,6 +114,26 @@ const structuredData = siteUrl ? toJsonLd({
     }
   ]
 }) : undefined;
+
+// iOS shows a startup image only on an exact match, so every screen size needs its own.
+const startupScreens = [
+  [320, 568, 2],
+  [375, 667, 2],
+  [375, 812, 3],
+  [390, 844, 3],
+  [393, 852, 3],
+  [402, 874, 3],
+  [414, 896, 2],
+  [414, 896, 3],
+  [420, 912, 3],
+  [428, 926, 3],
+  [430, 932, 3],
+  [440, 956, 3],
+  [768, 1024, 2],
+  [834, 1112, 2],
+  [834, 1194, 2],
+  [1024, 1366, 2],
+] as const;
 ---
 
 <!doctype html>
@@ -168,61 +188,13 @@ const structuredData = siteUrl ? toJsonLd({
     <!-- Minimal PWA -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-640x1136.png"
-      media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-750x1334.png"
-      media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-828x1792.png"
-      media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1125x2436.png"
-      media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1170x2532.png"
-      media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1242x2688.png"
-      media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1284x2778.png"
-      media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1536x2048.png"
-      media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1668x2224.png"
-      media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-1668x2388.png"
-      media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="/brand/startup/apple-touch-startup-image-2048x2732.png"
-      media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)"
-    />
+    {startupScreens.map(([width, height, ratio]) => (
+      <link
+        rel="apple-touch-startup-image"
+        href={`/brand/startup/apple-touch-startup-image-${width * ratio}x${height * ratio}.png`}
+        media={`(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio})`}
+      />
+    ))}
 
     <title>{title}</title>
 
