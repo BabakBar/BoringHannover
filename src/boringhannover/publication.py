@@ -154,7 +154,7 @@ def _same_act(prior: Record, fresh: Record) -> bool:
     Venues announce a change by editing the row in place: ZAG Arena renamed
     "KONSTANTINOS ARGIROS" to "KONSTANTINOS ARGIROS - ABGESAGT", and a
     cancelled LUX card drops its start time. A shared listing URL alone is no
-    evidence (Weltspiele falls back to its programme URL for every act), so
+    evidence (a source may fall back to its programme URL for every act), so
     the titles must also agree once status notices are removed. Times must
     agree when both rows state one.
     """

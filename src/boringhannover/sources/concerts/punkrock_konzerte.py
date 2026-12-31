@@ -1,7 +1,7 @@
-"""Punkrock-Konzerte Hannover source.
+"""Punkrock-Konzerte source: punk and hardcore gigs in Hannover.
 
-Fetches upcoming punk/hardcore gigs from punkrock-konzerte.de for
-Hannover and surrounding areas.
+The listing reaches as far as Braunschweig and Hameln. Those gigs are left out:
+a row shows only its venue, so a reader would take it for one in Hannover.
 """
 
 from __future__ import annotations
@@ -42,6 +42,7 @@ class PunkrockKonzerteSource(BaseSource):
     source_name: ClassVar[str] = "Punkrock-Konzerte"
     source_type: ClassVar[str] = "concert"
     max_events: ClassVar[int | None] = None
+    lists_other_venues: ClassVar[bool] = True
 
     URL: ClassVar[str] = "https://www.ce.punkrock-konzerte.de/gigs-termine-hannover/"
     ARMINIA_VENUE: ClassVar[str] = "SV Arminia Vereinsgaststätte"
@@ -54,6 +55,7 @@ class PunkrockKonzerteSource(BaseSource):
             "sv arminia",
             "sv arminia vereinsgaststätte",
             "vereinsgaststätte sv arminia",
+            "vereinsgaststätte des sv arminia",
             "vereinskneipe des sv arminia",
         }
     )
@@ -139,6 +141,8 @@ class PunkrockKonzerteSource(BaseSource):
             if venue.casefold() in self._FIRST_PARTY_COVERED_VENUES:
                 return None
             city = self._extract_city(row)
+            if city != "Hannover":
+                return None
             address = self._VENUE_ADDRESSES.get(venue, city)
             url = self._extract_url(row) or self.URL
             if start.clock is None:
@@ -187,15 +191,9 @@ class PunkrockKonzerteSource(BaseSource):
         return city_elem.get_text(strip=True)
 
     def _extract_url(self, row: Tag) -> str:
-        meta_url = row.select_one("meta[itemprop='url']")
-        if meta_url and meta_url.get("content"):
-            return str(meta_url["content"])
-
+        """The gig's own page. A row without one states an unrelated listing."""
         link = row.select_one("a.info")
-        if link and link.get("href"):
-            return str(link["href"])
-
-        return ""
+        return str(link["href"]) if link and link.get("href") else ""
 
     def _extract_start(self, row: Tag) -> EventStart | None:
         start_meta = row.select_one("meta[itemprop='startDate']")

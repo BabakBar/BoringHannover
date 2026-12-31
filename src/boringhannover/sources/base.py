@@ -145,6 +145,9 @@ class BaseSource(ABC):
     # Optional configuration
     enabled: ClassVar[bool] = True
     max_events: ClassVar[int | None] = None
+    # A listing of other venues' events. When a venue's own source has the same
+    # act, that one is published.
+    lists_other_venues: ClassVar[bool] = False
     # City Occasions the source carries itself, such as a festival's editions.
     occasions: ClassVar[tuple[OccasionDefinition, ...]] = ()
     # Set on the instance by parse_items; None means the adapter does not count.

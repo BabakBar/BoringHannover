@@ -1558,7 +1558,7 @@ POSTPONED_GALA = "Known festival gala \u2013 VERSCHOBEN"
             [(GALA, "cancelled")],
             id="notice-without-start-time-replaces-the-performance",
         ),
-        # Weltspiele falls back to one programme URL for every act. A
+        # A source may fall back to one programme URL for every act. A
         # different act on the same date is not an edit of the cancelled one
         # (#165 review).
         pytest.param(
