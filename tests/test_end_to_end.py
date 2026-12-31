@@ -735,7 +735,7 @@ def test_cancelled_postponed_and_sold_out_rows_render_as_such(tmp_path: Path) ->
         lambda match: f"{now + timedelta(days=next(days)):%d.%m.%Y}{match.group(1)}",
         html,
     )
-    zag = ZAGArenaSource()._parse_events(BeautifulSoup(html, "html.parser"), now)
+    zag = ZAGArenaSource()._parse_events(BeautifulSoup(html, "html.parser"), now, {})
     sold_out = Event(
         title="Sold Out Pipeline Show",
         date=now + timedelta(days=2),

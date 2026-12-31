@@ -135,7 +135,7 @@ def test_zag_arena_reads_the_calendar_leaf_without_a_date_line() -> None:
         (
             lambda: (
                 ZAGArenaSource()._parse_events(
-                    BeautifulSoup(str(_zag_item("22", "Xyz")), "html.parser"), NOW
+                    BeautifulSoup(str(_zag_item("22", "Xyz")), "html.parser"), NOW, {}
                 )
                 or None
             ),

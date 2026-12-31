@@ -312,6 +312,18 @@ def test_astor_keeps_original_versions_and_drops_german_dubs(
     assert events[0].metadata["language"] == "Sprache: Englisch"
 
 
+def _local_zag(
+    site: LocalSite, listing: str, categories: list[dict[str, object]]
+) -> type[ZAGArenaSource]:
+    site.pages["/em-ajax/get_listings/"] = (200, json.dumps({"html": listing}))
+    site.pages["/wp-json/wp/v2/event_listing"] = (200, json.dumps(categories))
+
+    class LocalZAG(ZAGArenaSource):
+        BASE_URL = site.url
+
+    return LocalZAG
+
+
 def _zag_without_a_title(site: LocalSite) -> tuple[type[BaseSource], str]:
     soup = BeautifulSoup(
         (FIXTURES / "zag_arena_listing.html").read_text(encoding="utf-8"),
@@ -323,12 +335,7 @@ def _zag_without_a_title(site: LocalSite) -> tuple[type[BaseSource], str]:
         if title.get_text(strip=True) == "PUR"
     )
     title.decompose()
-    site.pages["/veranstaltungen/"] = (200, str(soup))
-
-    class LocalZAG(ZAGArenaSource):
-        URL = f"{site.url}/veranstaltungen/"
-
-    return LocalZAG, ""
+    return _local_zag(site, str(soup), []), ""
 
 
 def _faust_without_a_title_and_a_failed_page(
@@ -1020,6 +1027,38 @@ def test_musikzentrum_reads_past_the_end_of_the_month(local_site: LocalSite) -> 
         "address": MusikZentrumSource.ADDRESS,
     }
     assert source.items == ItemCounts(3)
+
+
+def test_zag_arena_uses_the_venues_own_category(local_site: LocalSite) -> None:
+    """Without it, horse shows and handball were published as live music."""
+    venue = "https://www.zag-arena-hannover.de/veranstaltung"
+    source = _local_zag(
+        local_site,
+        (FIXTURES / "zag_arena_listing.html").read_text(encoding="utf-8"),
+        [
+            {
+                "link": f"{venue}/{slug}/",
+                "class_list": ["event_listing", f"event_listing_category-{category}"],
+            }
+            for slug, category in (
+                ("night-of-the-proms-4", "show"),
+                ("konstantinos-argiros", "konzert"),
+                ("pur", "sport"),
+            )
+        ],
+    )()
+    events = source.fetch(now=datetime(2026, 7, 26, tzinfo=BERLIN_TZ))
+
+    assert [
+        (e.title, e.metadata["event_type"], e.metadata["event_type_assumed"])
+        for e in events
+    ] == [
+        ("NIGHT OF THE PROMS", "show", False),
+        ("KONSTANTINOS ARGIROS – ABGESAGT", "concert", False),  # noqa: RUF001
+        ("PUR", "sport", False),
+        # The venue's API does not name it.
+        ("TESTKONZERT – VERSCHOBEN", "concert", True),  # noqa: RUF001
+    ]
 
 
 class TestPunkrockKonzerte:

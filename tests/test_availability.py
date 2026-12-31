@@ -51,7 +51,9 @@ def test_listing_status(title: str, status: str | None, published: str) -> None:
 def test_zag_cancellation_in_the_title_publishes_as_cancelled(tmp_path: Path) -> None:
     html = (FIXTURES / "zag_arena_listing.html").read_text(encoding="utf-8")
     events = ZAGArenaSource()._parse_events(
-        BeautifulSoup(html, "html.parser"), datetime(2026, 7, 26, tzinfo=BERLIN_TZ)
+        BeautifulSoup(html, "html.parser"),
+        datetime(2026, 7, 26, tzinfo=BERLIN_TZ),
+        {},
     )
     assert [event.title for event in events] == [
         "NIGHT OF THE PROMS",

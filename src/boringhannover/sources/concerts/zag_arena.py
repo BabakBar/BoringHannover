@@ -33,25 +33,25 @@ logger = logging.getLogger(__name__)
 
 @register_source("zag_arena")
 class ZAGArenaSource(BaseSource):
-    """Scraper for ZAG Arena Hannover.
-
-    Fetches upcoming concerts and events from the venue website.
-    Uses WordPress Event Manager (WPEM) plugin selectors.
-
-    Website: https://www.zag-arena-hannover.de/veranstaltungen/
-
-    Attributes:
-        source_name: "ZAG Arena"
-        source_type: "concert"
-    """
+    """Fetch events from https://www.zag-arena-hannover.de/veranstaltungen/"""
 
     source_name: ClassVar[str] = "ZAG Arena"
     source_type: ClassVar[str] = "concert"
-    max_events: ClassVar[int | None] = 15
 
-    # Configuration
-    URL: ClassVar[str] = "https://www.zag-arena-hannover.de/veranstaltungen/"
     BASE_URL: ClassVar[str] = "https://www.zag-arena-hannover.de"
+    # What the page's "load more" button calls; the page itself shows nine cards.
+    LISTING_PATH: ClassVar[str] = (
+        "/em-ajax/get_listings/?per_page=50&orderby=event_start_date&order=ASC"
+    )
+    # The cards do not name the venue's category, its REST API does.
+    CATEGORY_PATH: ClassVar[str] = (
+        "/wp-json/wp/v2/event_listing?per_page=100&_fields=link,class_list"
+    )
+    CATEGORY_TYPES: ClassVar[dict[str, str]] = {
+        "event_listing_category-konzert": "concert",
+        "event_listing_category-show": "show",
+        "event_listing_category-sport": "sport",
+    }
     ADDRESS: ClassVar[str] = "Expo Plaza 7, 30539 Hannover"
 
     # CSS Selectors (WordPress Event Manager)
@@ -63,34 +63,34 @@ class ZAGArenaSource(BaseSource):
     SELECTOR_LINK: ClassVar[str] = "a.wpem-event-action-url"
 
     def fetch(self, *, now: datetime) -> list[Event]:
-        """Fetch concert events from ZAG Arena.
-
-        Returns:
-            List of Event objects with category="radar".
-
-        Raises:
-            httpx.RequestError: If the HTTP request fails.
-        """
-        logger.info("Fetching concerts from %s", self.source_name)
-
+        """Fetch the upcoming listing and the venue's category for each event."""
         with create_http_client() as client:
-            response = client.get(self.URL)
-            response.raise_for_status()
-            soup = BeautifulSoup(response.text, "html.parser")
+            listing = client.get(f"{self.BASE_URL}{self.LISTING_PATH}")
+            listing.raise_for_status()
+            categories = client.get(f"{self.BASE_URL}{self.CATEGORY_PATH}")
+            categories.raise_for_status()
 
-        events = self._parse_events(soup, now)
+        types = {
+            item["link"]: self.CATEGORY_TYPES[name]
+            for item in categories.json()
+            for name in item["class_list"]
+            if name in self.CATEGORY_TYPES
+        }
+        soup = BeautifulSoup(listing.json()["html"], "html.parser")
+        events = self._parse_events(soup, now, types)
         logger.info("Found %d events from %s", len(events), self.source_name)
         return events
 
-    def _parse_events(self, soup: BeautifulSoup, now: datetime) -> list[Event]:
+    def _parse_events(
+        self, soup: BeautifulSoup, now: datetime, types: dict[str, str]
+    ) -> list[Event]:
         """Parse each listed card; a card that cannot be read is counted."""
-        cards = soup.select(self.SELECTOR_EVENT)
         return self.parse_items(
-            cards[: self.max_events or len(cards)],
-            lambda card: self._parse_event(card, now),
+            soup.select(self.SELECTOR_EVENT),
+            lambda card: self._parse_event(card, now, types),
         )
 
-    def _parse_event(self, item: Tag, now: datetime) -> Event:
+    def _parse_event(self, item: Tag, now: datetime, types: dict[str, str]) -> Event:
         """Parse one card, raising when it lacks what an event needs."""
         title_elem = item.select_one(self.SELECTOR_TITLE)
         if not title_elem:
@@ -112,7 +112,7 @@ class ZAGArenaSource(BaseSource):
         if event_url and not event_url.startswith("http"):
             event_url = f"{self.BASE_URL}{event_url}"
 
-        event_type = self._determine_event_type(event_url)
+        event_type = types.get(event_url)
         return Event(
             title=title,
             date=start.at,
@@ -121,9 +121,8 @@ class ZAGArenaSource(BaseSource):
             category="radar",
             metadata={
                 **start.metadata(),
-                "event_type": event_type,
-                # "concert" is what a URL without a hint falls back to.
-                "event_type_assumed": event_type == "concert",
+                "event_type": event_type or "concert",
+                "event_type_assumed": event_type is None,
                 "image_url": self._extract_image_url(item),
                 "address": self.ADDRESS,
             },
@@ -171,20 +170,3 @@ class ZAGArenaSource(BaseSource):
         if image_url and not image_url.startswith("http"):
             image_url = f"{self.BASE_URL}{image_url}"
         return image_url
-
-    @staticmethod
-    def _determine_event_type(url: str) -> str:
-        """Determine event type from URL patterns.
-
-        Args:
-            url: Event URL.
-
-        Returns:
-            Event type string.
-        """
-        url_lower = url.lower()
-        if "sport" in url_lower:
-            return "sport"
-        if "show" in url_lower or "comedy" in url_lower:
-            return "show"
-        return "concert"
