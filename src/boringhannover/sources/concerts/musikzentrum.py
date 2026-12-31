@@ -6,29 +6,21 @@ near a month's end it hides gigs that are only days away.
 
 from __future__ import annotations
 
-import logging
-from datetime import timedelta
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import Any, ClassVar
 
 from boringhannover.availability import POSTPONED, listing_status
-from boringhannover.constants import EVENT_LOOKAHEAD_DAYS
 from boringhannover.date_parsing import parse_iso_start
 from boringhannover.models import Event
 from boringhannover.sanitize import to_plain_text
-from boringhannover.sources.base import BaseSource, create_http_client, register_source
-
-
-if TYPE_CHECKING:
-    from datetime import datetime
+from boringhannover.sources.base import register_source
+from boringhannover.sources.tribe_calendar import TribeCalendarSource
 
 
 __all__ = ["MusikZentrumSource"]
 
-logger = logging.getLogger(__name__)
-
 
 @register_source("musikzentrum")
-class MusikZentrumSource(BaseSource):
+class MusikZentrumSource(TribeCalendarSource):
     """Fetch gigs from https://musikzentrum-hannover.de/veranstaltungen/"""
 
     source_name: ClassVar[str] = "MusikZentrum"
@@ -38,28 +30,6 @@ class MusikZentrumSource(BaseSource):
         "https://musikzentrum-hannover.de/wp-json/tribe/events/v1/events"
     )
     ADDRESS: ClassVar[str] = "Emil-Meyer-Str. 26, 30165 Hannover"
-
-    def fetch(self, *, now: datetime) -> list[Event]:
-        """Fetch gigs inside the shared aggregation horizon."""
-        cutoff = now + timedelta(days=EVENT_LOOKAHEAD_DAYS)
-        with create_http_client() as client:
-            response = client.get(
-                self.API_URL,
-                params={
-                    "start_date": now.strftime("%Y-%m-%d"),
-                    "end_date": cutoff.strftime("%Y-%m-%d"),
-                    "per_page": "50",
-                },
-            )
-            response.raise_for_status()
-            payload = response.json()
-
-        events = self.parse_items(payload["events"], self._parse_event)
-        # One hall cannot fill a page in two weeks; say so if it ever does.
-        if payload["total_pages"] > 1:
-            self.note_incomplete("calendar has more than one page")
-        logger.info("Found %d events from %s", len(events), self.source_name)
-        return events
 
     def _parse_event(self, item: dict[str, Any]) -> Event:
         """Parse one gig, raising when it lacks what an event needs."""

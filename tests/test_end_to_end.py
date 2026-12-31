@@ -611,19 +611,21 @@ def test_scraped_events_reach_the_built_site(
             }
         ),
     )
-    local_site.pages["/kulturpalast.ics"] = (
+    local_site.pages["/kulturpalast"] = (
         200,
-        "\n".join(
-            [
-                "BEGIN:VCALENDAR",
-                "VERSION:2.0",
-                "PRODID:-//Test//EN",
-                "BEGIN:VEVENT",
-                f"DTSTART;TZID=Europe/Berlin:{in_three_days:%Y%m%d}T200000",
-                "SUMMARY:Pipeline Concert",
-                "END:VEVENT",
-                "END:VCALENDAR",
-            ]
+        json.dumps(
+            {
+                "events": [
+                    {
+                        "title": "Pipeline Concert",
+                        "url": "https://kulturpalast-hannover.de/event/pipeline/",
+                        "start_date": f"{in_three_days:%Y-%m-%d} 20:00:00",
+                        "all_day": False,
+                        "tags": [{"name": "Live Music"}],
+                    }
+                ],
+                "total_pages": 1,
+            }
         ),
     )
 
@@ -631,7 +633,7 @@ def test_scraped_events_reach_the_built_site(
         API_URL = f"{local_site.url}/astor"
 
     class LocalKulturpalast(KulturpalastLindenSource):
-        ICAL_URL = f"{local_site.url}/kulturpalast.ics"
+        API_URL = f"{local_site.url}/kulturpalast"
         # A source-owned occasion goes through the real discover_occasions().
         occasions = (
             OccasionDefinition(

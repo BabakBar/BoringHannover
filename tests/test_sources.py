@@ -232,15 +232,6 @@ def test_christmas_discovery_gaps_refuse_publication(
     assert refusal.startswith("incomplete occasion discovery:")
 
 
-# Real LUX description that used to publish as "...das ebenfalls de".
-LONG_DESCRIPTION = (
-    "Sean Koch kehrt mit einem brandneuen Album und einer noch nie dagewesenen "
-    "Show nach Europa zurück. Die „Time Will Tell“-Tour feiert die "
-    "Veröffentlichung von Seans drittem Studioalbum, das ebenfalls denselben "
-    "Namen trägt."
-)
-
-
 def test_every_source_module_is_discovered_and_registered() -> None:
     """A source the registry never sees silently disappears from the site."""
     expected = sorted(
@@ -826,13 +817,6 @@ class TestBroncos:
         assert len(self._fetch(local_site, cards)) == BroncosSource.max_events == 40
 
 
-def _ics(*events: list[str]) -> str:
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Test//EN"]
-    for event in events:
-        lines += ["BEGIN:VEVENT", *event, "END:VEVENT"]
-    return "\n".join([*lines, "END:VCALENDAR"])
-
-
 class TestHCVenues:
     """Capitol and Swiss Life Hall: one class, two sources (#160)."""
 
@@ -944,69 +928,46 @@ class TestHCVenues:
         assert event.url == "https://www.capitol-hannover.de/events/show/"
 
 
-class TestKulturpalastLinden:
-    @staticmethod
-    def _fetch(local_site: LocalSite, ics: str) -> list:
-        local_site.pages["/events/?ical=1"] = (200, ics)
+def test_kulturpalast_types_gigs_by_the_venues_tags(local_site: LocalSite) -> None:
+    payload = (FIXTURES / "kulturpalast_events.json").read_text(encoding="utf-8")
+    local_site.pages["/events"] = (200, payload)
 
-        class LocalKulturpalast(KulturpalastLindenSource):
-            ICAL_URL = f"{local_site.url}/events/?ical=1"
+    class LocalKulturpalast(KulturpalastLindenSource):
+        API_URL = f"{local_site.url}/events"
 
-        return LocalKulturpalast().fetch(now=NOW)
+    source = LocalKulturpalast()
+    events = source.fetch(now=datetime(2026, 12, 31, 3, 0, tzinfo=BERLIN_TZ))
 
-    def test_parses_feed_and_repairs_or_drops_broken_entries(
-        self, local_site: LocalSite
-    ) -> None:
-        events = self._fetch(
-            local_site,
-            _ics(
-                [
-                    "DTSTART:20260130T200000",
-                    "SUMMARY:Later Event",
-                ],
-                [
-                    "DTSTART;TZID=Europe/Berlin:20260124T200000",
-                    "DTEND;TZID=Europe/Berlin:20260124T230000",
-                    "SUMMARY:Test Event",
-                    "DESCRIPTION:Line 1\\nLine 2",
-                    "URL:https://example.com/event",
-                ],
-                # Ends "before" it starts on the same date: a cross-midnight
-                # party the feed writes wrongly. Must be repaired, not lost.
-                [
-                    "DTSTART:20260125T220000",
-                    "DTEND:20260125T020000",
-                    "SUMMARY:Late Night Party",
-                    f"DESCRIPTION:{LONG_DESCRIPTION}",
-                ],
-                # Ends on an earlier day: unrecoverable, dropped alone.
-                [
-                    "DTSTART:20260126T220000",
-                    "DTEND:20260125T020000",
-                    "SUMMARY:Invalid Event",
-                ],
-                ["DTSTART:20260127T200000", "SUMMARY:"],
-                ["DTSTART;VALUE=DATE:20260128", "SUMMARY:All Day Event"],
-            ),
-        )
-
-        assert [e.title for e in events] == [
-            "Test Event",
-            "Late Night Party",
-            "All Day Event",
-            "Later Event",
-        ]
-        test_event, party, all_day, later = events
-        assert test_event.url == "https://example.com/event"
-        assert test_event.venue == "Kulturpalast Linden"
-        assert test_event.metadata["description"] == "Line 1"
-        assert test_event.metadata["time"] == "20:00"
-        assert party.metadata["description"].endswith("ebenfalls…")
-        assert all_day.date.date().isoformat() == "2026-01-28"
-        assert later.url == "https://kulturpalast-hannover.de/events/"
-
-    def test_malformed_feed_yields_nothing(self, local_site: LocalSite) -> None:
-        assert self._fetch(local_site, "not valid ics data at all") == []
+    # The API leaves out its end date, and 14 January is still inside the horizon.
+    assert local_site.requests == [
+        "/events?start_date=2026-12-31&end_date=2027-01-15&per_page=50"
+    ]
+    assert [
+        (e.title, f"{e.date:%d.%m. %H:%M}", e.metadata["event_type"]) for e in events
+    ] == [
+        ("POPULAR MUSIC SESSION", "06.01. 20:00", "concert"),
+        ("LINDEN JAZZ SESSION", "07.01. 20:30", "concert"),
+        # Tagged "Musik" and "reggae" only: a DJ night, not a gig.
+        ("RUB A DUB FRIDAYS", "08.01. 21:00", "event"),
+        ("LESUNG MIT FELIX GEISER", "12.01. 19:30", "event"),
+        # No tags: unknown stays general.
+        (
+            "SUSANNE FOLK & VALENTIN SCHUSTER & SOPHIE KOEPPEN",
+            "13.01. 20:00",
+            "event",
+        ),
+        ("LINDEN JAZZ SESSION", "14.01. 20:30", "concert"),
+    ]
+    assert events[0].url == (
+        "https://kulturpalast-hannover.de/event/popular-music-session-37/"
+    )
+    assert events[0].metadata == {
+        "time": "20:00",
+        "time_confidence": CONFIRMED_TIME,
+        "event_type": "concert",
+        "address": KulturpalastLindenSource.ADDRESS,
+    }
+    assert source.items == ItemCounts(6)
 
 
 def test_musikzentrum_reads_past_the_end_of_the_month(local_site: LocalSite) -> None:
@@ -1022,7 +983,7 @@ def test_musikzentrum_reads_past_the_end_of_the_month(local_site: LocalSite) -> 
     events = source.fetch(now=datetime(2026, 12, 29, 10, 0, tzinfo=BERLIN_TZ))
 
     assert local_site.requests == [
-        "/events?start_date=2026-12-29&end_date=2027-01-12&per_page=50"
+        "/events?start_date=2026-12-29&end_date=2027-01-13&per_page=50"
     ]
     assert [(e.title, e.date, e.metadata.get("status")) for e in events] == [
         (
