@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "status": "succeeded",
+  "startedAt": "2027-01-01T10:00:14.149451+01:00",
+  "release": "d7decbf665bf6d30e98f44095e7cff56f8a61fda-53027990244-1",
+  "observedAt": "2027-01-01T10:03:59.995040+01:00",
+  "contentChangedAt": "2027-01-01T10:04:08.686330+01:00",
+  "revision": "46a5a10194473c41f1430fa9d46f4c62af0b2041",
+  "degraded": [
+    {
+      "source": "capitol_hannover",
+      "state": "failed",
+      "since": "2027-01-01T10:00:14.149451+01:00"
+    },
+    {
+      "source": "swiss_life_hall",
+      "state": "failed",
+      "since": "2027-01-01T10:00:14.149451+01:00"
+    }
+  ],
+  "finishedAt": "2027-01-01T10:04:09.871883+01:00"
+}
