@@ -15,6 +15,7 @@
   --color-text-data: var(--text-data);
 
   --color-accent: var(--accent);
+  --color-accent-on-secondary: var(--accent-on-secondary);
   --color-accent-hover: var(--accent-hover);
   --color-accent-dim: var(--accent-dim);
 
@@ -289,6 +290,8 @@
     /* 5.03:1 on #fafaf9 and 4.57:1 on #f0efed. */
     --text-data: #85673a;
     --accent: #dc2626;
+    /* --accent is only 4.2:1 on --bg-secondary; this is 5.0:1. */
+    --accent-on-secondary: #c81e1e;
     --accent-hover: #ef4444;
     --accent-dim: rgba(220, 38, 38, 0.1);
     --border: #e0dfdd;
@@ -328,6 +331,7 @@
     /* Muted gold for temporal data - "time is data" */
     --text-data: #e5c07b;
     --accent: #ff3b3b;
+    --accent-on-secondary: #ff3b3b;
     --accent-hover: #ff5555;
     --accent-dim: rgba(255, 59, 59, 0.13);
     --border: #2a2a2a;
@@ -506,6 +510,10 @@
   color: var(--text-primary);
   background: var(--accent-dim);
   border-color: var(--accent);
+}
+
+.radar-filter__button[aria-pressed='true'] span {
+  color: inherit;
 }
 
 .source-context {
