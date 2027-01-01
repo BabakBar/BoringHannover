@@ -9,7 +9,7 @@
     "name": "Weihnachtspyramide am Kröpcke",
     "kind": "festival",
     "startDate": "2026-11-23",
-    "endDate": "2027-01-03",
+    "endDate": "2027-01-09",
     "location": "Kröpcke",
     "description": "Weihnachtspyramide am Kröpcke at Kröpcke. See the source for details.",
     "sourceUrl": "https://www.hannover.de/Kultur-Freizeit/Freizeit-Sport/Feste-Saisonales/Weihnachten-in-der-Region-Hannover/Weihnachtsmärkte-in-der-Stadt-Hannover/Weihnachtspyramide-am-Kröpcke",
@@ -20,27 +20,42 @@
     "preview": [],
     "occurrences": [
       {
-        "date": "2026-12-29",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-12-30",
-        "startTime": "11:00",
-        "endTime": "21:00"
-      },
-      {
-        "date": "2026-12-31",
-        "startTime": "11:00",
-        "endTime": "15:00"
-      },
-      {
         "date": "2027-01-02",
         "startTime": "11:00",
         "endTime": "21:00"
       },
       {
         "date": "2027-01-03",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2027-01-04",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2027-01-05",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2027-01-06",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2027-01-07",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2027-01-08",
+        "startTime": "11:00",
+        "endTime": "21:00"
+      },
+      {
+        "date": "2027-01-09",
         "startTime": "11:00",
         "endTime": "21:00"
       }
@@ -55,15 +70,18 @@
     },
     "area": "city",
     "deadlines": {
-      "closesAt": 1799006400000,
-      "endedAt": 1799017200000,
-      "expiresAt": 1799622000000,
+      "closesAt": 1799524800000,
+      "endedAt": 1799535600000,
+      "expiresAt": 1800140400000,
       "calendar": {
-        "2026-12-29": 1798574400000,
-        "2026-12-30": 1798660800000,
-        "2026-12-31": 1798725600000,
         "2027-01-02": 1798920000000,
-        "2027-01-03": 1799006400000
+        "2027-01-03": 1799006400000,
+        "2027-01-04": 1799092800000,
+        "2027-01-05": 1799179200000,
+        "2027-01-06": 1799265600000,
+        "2027-01-07": 1799352000000,
+        "2027-01-08": 1799438400000,
+        "2027-01-09": 1799524800000
       }
     }
   },
