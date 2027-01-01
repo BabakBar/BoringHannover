@@ -6144,12 +6144,6 @@
       "timestamp": "2027-01-01T00:00:00Z",
       "paths": [
         {
-          "path": "/BabakBar/BoringHannover",
-          "title": "Overview",
-          "count": 1,
-          "uniques": 1
-        },
-        {
           "path": "/BabakBar/BoringHannover/commits",
           "title": "/commits",
           "count": 1,
