@@ -6180,6 +6180,12 @@
           "uniques": 1
         },
         {
+          "path": "/BabakBar/BoringHannover/issues/150",
+          "title": "/issues/150",
+          "count": 1,
+          "uniques": 1
+        },
+        {
           "path": "/BabakBar/BoringHannover/issues/4",
           "title": "/issues/4",
           "count": 1,
@@ -6657,6 +6663,16 @@
       "max_count": 1,
       "max_uniques": 1,
       "first_seen": "2026-12-31",
+      "last_seen": "2027-01-02"
+    },
+    {
+      "path": "/BabakBar/BoringHannover/issues/150",
+      "title": "/issues/150",
+      "latest_count": 1,
+      "latest_uniques": 1,
+      "max_count": 1,
+      "max_uniques": 1,
+      "first_seen": "2027-01-02",
       "last_seen": "2027-01-02"
     }
   ]
